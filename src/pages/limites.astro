@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import PaginaContenido from '../components/PaginaContenido.astro';
+import { pagina } from '../lib/contenido';
+import { imagen } from '../lib/imagenes';
+const p = await pagina('limites');
+---
+<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico} imagen={imagen(p.data.imagen)}>
+  <PaginaContenido entrada={p} />
+</Base>

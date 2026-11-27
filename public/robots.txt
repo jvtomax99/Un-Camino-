@@ -1,0 +1,4 @@
+# Crawlers may read every page; pages not yet reviewed by SOLCA carry
+# <meta name="robots" content="noindex"> so they stay out of search results.
+User-agent: *
+Allow: /

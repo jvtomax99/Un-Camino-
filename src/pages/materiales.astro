@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import PaginaContenido from '../components/PaginaContenido.astro';
+import Ilustracion from '../components/Ilustracion.astro';
+import { pagina } from '../lib/contenido';
+import { imagen } from '../lib/imagenes';
+const p = await pagina('materiales');
+const materiales = p.data.materiales ?? [];
+---
+<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico} imagen={imagen(materiales[0]?.imagen)}>
+  <PaginaContenido entrada={p}>
+    <ul class="tarjetas tres">
+      {materiales.map((m) => (
+        <li class="tarjeta">
+          <Ilustracion src={imagen(m.imagen)!} alt={m.imagen_alt} clase="" tamanos="(min-width: 64rem) 21rem, (min-width: 40rem) 50vw, 100vw" />
+          <div class="cuerpo">
+            <h2>{m.nombre}</h2>
+            <p>{m.texto}</p>
+            {m.archivo
+              ? <a class="boton boton-principal" href={m.archivo} download>Descargar (PDF)</a>
+              : <span class="etiqueta">Disponible pronto</span>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </PaginaContenido>
+</Base>

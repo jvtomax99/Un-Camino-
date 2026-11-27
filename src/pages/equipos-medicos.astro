@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import PaginaContenido from '../components/PaginaContenido.astro';
+import VideoYoutube from '../components/VideoYoutube.astro';
+import { pagina, idYoutube } from '../lib/contenido';
+import { imagen } from '../lib/imagenes';
+const p = await pagina('equipos-medicos');
+---
+<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico}>
+  <PaginaContenido entrada={p}>
+    <h2>El programa en video</h2>
+    <VideoYoutube id={idYoutube(p.data.video_youtube_id)} poster={imagen('/img/portada.webp')!} titulo="Un Camino de Esperanza" />
+  </PaginaContenido>
+</Base>

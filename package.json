@@ -1,0 +1,16 @@
+{
+  "name": "un-camino-de-esperanza",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "node .github/site-check.cjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/eb-garamond": "^5.3.0",
+    "@fontsource-variable/nunito-sans": "^5.3.0",
+    "astro": "^7.4.13"
+  }
+}

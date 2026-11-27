@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import PaginaContenido from '../components/PaginaContenido.astro';
+import Sesiones from '../components/Sesiones.astro';
+import { pagina } from '../lib/contenido';
+const p = await pagina('sesiones');
+---
+<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico}>
+  <PaginaContenido entrada={p}>
+    <Sesiones modo="todas" />
+  </PaginaContenido>
+</Base>

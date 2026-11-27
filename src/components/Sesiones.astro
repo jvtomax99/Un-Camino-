@@ -1,0 +1,61 @@
+---
+// Upcoming sessions. modo "proxima": only the next one for one talk (talk
+// pages and cards). modo "todas": every upcoming session (Sesiones page).
+// The script at the bottom re-checks dates in the visitor's browser, so a
+// past session disappears even if the site was built before it happened.
+import { pagina, charlasOrdenadas, nombreCorto } from '../lib/contenido';
+import { proximas, fechaISO, fechaLarga } from '../lib/sesiones';
+import { TEXTOS } from '../config';
+
+interface Props { modo: 'proxima' | 'todas'; charla?: number; compacto?: boolean }
+const { modo, charla, compacto = false } = Astro.props;
+
+const datos = (await pagina('sesiones')).data;
+const lista = proximas(datos.sesiones, charla);
+const charlas = await charlasOrdenadas();
+const nombre = (n: number) => nombreCorto(charlas.find((c) => c.data.numero === n)?.data.titulo ?? `Charla ${n}`);
+const Titulo = compacto ? 'h3' : 'h2';
+---
+{modo === 'proxima' ? (
+  <div class="sesion-proxima" data-sesiones data-solo style={charla ? `--color: var(--charla-${charla})` : undefined}>
+    <Titulo>Próxima sesión</Titulo>
+    <ul>
+      {lista.map((s, i) => (
+        <li data-fecha={fechaISO(s.fecha)} hidden={i > 0}>
+          <p><time datetime={fechaISO(s.fecha)}>{fechaLarga(s.fecha)}</time>, {s.hora}</p>
+          {!compacto && <p>{s.lugar}</p>}
+        </li>
+      ))}
+    </ul>
+    <p data-vacio hidden={lista.length > 0}>{TEXTOS.proximamente}</p>
+  </div>
+) : (
+  <div data-sesiones>
+    <ul class="lista-sesiones">
+      {lista.map((s) => (
+        <li data-fecha={fechaISO(s.fecha)}>
+          <p class="fecha"><time datetime={fechaISO(s.fecha)}>{fechaLarga(s.fecha)}</time></p>
+          <p class="detalle"><strong>{s.hora}</strong> · {s.lugar}</p>
+          <ul>
+            {s.charlas.map((n) => <li><a href={`/charlas/${n}`}>Charla {n}: {nombre(n)}</a></li>)}
+          </ul>
+        </li>
+      ))}
+    </ul>
+    <p class="vacio" data-vacio hidden={lista.length > 0}>{TEXTOS.proximamente}</p>
+  </div>
+)}
+
+<script>
+  const hoy = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Guayaquil', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date());
+  document.querySelectorAll<HTMLElement>('[data-sesiones]').forEach((caja) => {
+    const items = [...caja.querySelectorAll<HTMLElement>('[data-fecha]')];
+    items.forEach((li) => { li.hidden = (li.dataset.fecha ?? '') < hoy; });
+    const visibles = items.filter((li) => !li.hidden);
+    if (caja.hasAttribute('data-solo')) visibles.slice(1).forEach((li) => { li.hidden = true; });
+    const vacio = caja.querySelector<HTMLElement>('[data-vacio]');
+    if (vacio) vacio.hidden = visibles.length > 0;
+  });
+</script>

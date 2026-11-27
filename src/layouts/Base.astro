@@ -1,0 +1,123 @@
+---
+// Shared page frame: head tags (title, WhatsApp preview, noindex), header,
+// draft banner, the page, share button, clinical note and footer.
+import '@fontsource-variable/eb-garamond';
+import '@fontsource-variable/nunito-sans';
+import '../styles/global.css';
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { SITIO, MENU, PIE } from '../config';
+import { imagenPorDefecto } from '../lib/imagenes';
+import Borrador from '../components/Borrador.astro';
+import NotaClinica from '../components/NotaClinica.astro';
+import CompartirWhatsApp from '../components/CompartirWhatsApp.astro';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  revisado: boolean;
+  clinico: boolean;
+  imagen?: ImageMetadata;
+  compartir?: boolean;
+}
+const { titulo, descripcion, revisado, clinico, imagen, compartir = true } = Astro.props;
+
+const esInicio = Astro.url.pathname === '/';
+const tituloCompleto = esInicio ? SITIO.nombre : `${titulo} | ${SITIO.nombre}`;
+const canonica = new URL(Astro.url.pathname, Astro.site).href;
+
+// WhatsApp preview image: a small JPEG (WebP previews fail on some phones).
+const og = await getImage({
+  src: imagen ?? imagenPorDefecto(),
+  width: 800,
+  height: 420,
+  fit: 'cover',
+  position: 'top',
+  format: 'jpeg',
+  quality: 78,
+});
+const ogUrl = new URL(og.src, Astro.site).href;
+
+const actual = (ruta: string) =>
+  ruta === '/' ? Astro.url.pathname === '/' : Astro.url.pathname === ruta || Astro.url.pathname.startsWith(ruta + '/');
+---
+<!doctype html>
+<html lang={SITIO.idioma}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    {!revisado && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonica} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#12324A" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITIO.nombre} />
+    <meta property="og:locale" content={SITIO.locale} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(og.attributes.width ?? 800)} />
+    <meta property="og:image:height" content={String(og.attributes.height ?? 420)} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <header class="cabecera">
+      <div class="wrap">
+        <a class="marca" href="/">
+          <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="27" r="13" fill="#E8A33D"/><path d="M10 56c9-7 16-10 22-17 6 7 13 10 22 17" fill="none" stroke="#FBF7EF" stroke-width="5" stroke-linecap="round"/></svg>
+          <span>{SITIO.nombre}</span>
+        </a>
+        <details class="nav-movil">
+          <summary aria-label="Abrir el menú">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Menú
+          </summary>
+          <nav aria-label="Menú principal">
+            <ul>
+              {MENU.map((m) => (
+                <li><a href={m.ruta} aria-current={actual(m.ruta) ? 'page' : undefined}>{m.texto}</a></li>
+              ))}
+            </ul>
+          </nav>
+        </details>
+        <nav class="nav-escritorio" aria-label="Menú principal">
+          <ul>
+            {MENU.map((m) => (
+              <li><a href={m.ruta} aria-current={actual(m.ruta) ? 'page' : undefined}>{m.texto}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    {!revisado && <Borrador />}
+
+    <main id="contenido" tabindex="-1">
+      <slot />
+      {compartir && (
+        <div class="wrap">
+          <CompartirWhatsApp titulo={titulo} url={canonica} />
+        </div>
+      )}
+    </main>
+
+    {clinico && <NotaClinica />}
+
+    <footer class="pie">
+      <div class="wrap">
+        <p class="nombre">{SITIO.nombre}</p>
+        <nav aria-label="Más páginas">
+          <ul>
+            {PIE.map((m) => <li><a href={m.ruta}>{m.texto}</a></li>)}
+          </ul>
+        </nav>
+        <p>Guayaquil, Ecuador · {new Date().getFullYear()}</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+---
+// One illustration, sent at the size the phone needs (480, 800 or full width).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { src: ImageMetadata; alt: string; prioridad?: boolean; clase?: string; tamanos?: string }
+const { src, alt, prioridad = false, clase = 'ilustracion', tamanos = '(min-width: 56rem) 28rem, 100vw' } = Astro.props;
+const anchos = [480, 800, src.width].filter((w, i, a) => w <= src.width && a.indexOf(w) === i);
+---
+<figure class={clase}>
+  <Image
+    src={src}
+    alt={alt}
+    widths={anchos}
+    sizes={tamanos}
+    format="webp"
+    quality={78}
+    loading={prioridad ? 'eager' : 'lazy'}
+    fetchpriority={prioridad ? 'high' : 'auto'}
+  />
+</figure>

@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import PaginaContenido from '../../components/PaginaContenido.astro';
+import Sesiones from '../../components/Sesiones.astro';
+import { charlasOrdenadas, nombreCorto } from '../../lib/contenido';
+import { imagen } from '../../lib/imagenes';
+
+export async function getStaticPaths() {
+  const charlas = await charlasOrdenadas();
+  return charlas.map((c, i) => ({
+    params: { numero: String(c.data.numero) },
+    props: { c, anterior: charlas[i - 1], siguiente: charlas[i + 1] },
+  }));
+}
+const { c, anterior, siguiente } = Astro.props;
+---
+<Base titulo={c.data.titulo} descripcion={c.data.descripcion} revisado={c.data.revisado_por_solca} clinico={c.data.clinico} imagen={imagen(c.data.imagen)}>
+  <PaginaContenido entrada={c}>
+    <Sesiones modo="proxima" charla={c.data.numero} />
+    <nav class="entre-charlas" aria-label="Otras charlas">
+      {anterior ? <a href={`/charlas/${anterior.data.numero}`}><span>Anterior</span>{nombreCorto(anterior.data.titulo)}</a> : <span></span>}
+      {siguiente ? <a href={`/charlas/${siguiente.data.numero}`} class="sig"><span>Siguiente</span>{nombreCorto(siguiente.data.titulo)}</a> : <a href="/charlas" class="sig"><span>Volver</span>Las cinco charlas</a>}
+    </nav>
+  </PaginaContenido>
+</Base>
+
+<style>
+  .entre-charlas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin-top: var(--sp-6); max-width: var(--prose); }
+  .entre-charlas a { display: flex; flex-direction: column; min-height: var(--tap); padding: var(--sp-3) var(--sp-4); background: var(--white); border-radius: var(--radius-sm); box-shadow: var(--shadow); font-weight: 700; text-decoration: none; color: var(--navy); }
+  .entre-charlas a span { font-size: var(--fs-small); font-weight: 600; color: var(--ink-soft); }
+  .entre-charlas .sig { text-align: right; }
+</style>

@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import PaginaContenido from '../components/PaginaContenido.astro';
+import Recorrido from '../components/Recorrido.astro';
+import { pagina } from '../lib/contenido';
+const p = await pagina('recorrido');
+---
+<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico}>
+  <PaginaContenido entrada={p}>
+    <Recorrido etapas={p.data.etapas ?? []} />
+  </PaginaContenido>
+</Base>

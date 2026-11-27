@@ -1,0 +1,73 @@
+// The site's text lives in /content as Markdown, one file per page.
+// These schemas check every file at build time: a missing or misspelled
+// field stops the build with a message instead of publishing a broken page.
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const base = {
+  titulo: z.string(),
+  descripcion: z.string(),
+  imagen: z.string().optional(),
+  imagen_alt: z.string().optional(),
+  clinico: z.boolean(),
+  // Required on purpose: a page without this line must not build.
+  revisado_por_solca: z.boolean(),
+};
+
+const conAlt = (d: { imagen?: string; imagen_alt?: string }) => !d.imagen || !!d.imagen_alt?.trim();
+const mensajeAlt = { message: 'Toda imagen necesita imagen_alt (descripción en español).' };
+
+const paginas = defineCollection({
+  loader: glob({ pattern: '*.md', base: './content' }),
+  schema: z
+    .object({
+      ...base,
+      video_youtube_id: z.string().optional(),
+      materiales: z
+        .array(
+          z.object({
+            nombre: z.string(),
+            texto: z.string(),
+            imagen: z.string(),
+            imagen_alt: z.string().min(1),
+            archivo: z.string().nullable(),
+          }),
+        )
+        .optional(),
+      etapas: z
+        .array(
+          z.object({
+            nombre: z.string(),
+            cuando: z.string(),
+            texto: z.string(),
+            charla: z.number().int().min(1).max(5),
+          }),
+        )
+        .optional(),
+      sesiones: z
+        .array(
+          z.object({
+            fecha: z.coerce.date(),
+            hora: z.string({ message: 'La hora va entre comillas, por ejemplo "10:00".' }),
+            charlas: z.array(z.number().int().min(1).max(5)).min(1),
+            lugar: z.string(),
+          }),
+        )
+        .nullable()
+        .optional(),
+    })
+    .refine(conAlt, mensajeAlt),
+});
+
+const charlas = defineCollection({
+  loader: glob({ pattern: '*.md', base: './content/charlas' }),
+  schema: z
+    .object({
+      ...base,
+      numero: z.number().int().min(1).max(5),
+    })
+    .refine(conAlt, mensajeAlt),
+});
+
+export const collections = { paginas, charlas };

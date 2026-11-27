@@ -1,0 +1,18 @@
+---
+// A page built from one Markdown file: its illustration (if it names one),
+// its text exactly as written, and room for extras below (slot).
+import { render } from 'astro:content';
+import { imagen } from '../lib/imagenes';
+import Ilustracion from './Ilustracion.astro';
+import { htmlDe } from '../lib/html';
+interface Props { entrada: any; clase?: string }
+const { entrada, clase = '' } = Astro.props;
+const { Content } = await render(entrada);
+const img = imagen(entrada.data.imagen);
+const html = htmlDe(entrada);
+---
+<div class={`wrap pagina ${img ? 'con-imagen' : ''} ${clase}`}>
+  {img && <Ilustracion src={img} alt={entrada.data.imagen_alt} prioridad />}
+  {html !== null ? <article class="prose" set:html={html} /> : <article class="prose"><Content /></article>}
+  <div class="extras"><slot /></div>
+</div>

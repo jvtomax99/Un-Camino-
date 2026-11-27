@@ -1,0 +1,157 @@
+// Site check: runs on every pull request (.github/workflows/check.yml) and
+// before asking Jose to push. Reads the built site in dist/ and checks:
+//  1. Files and rules, page by page: every link to the site's own pages and
+//     files exists; every image has Spanish alt text; pages whose content
+//     file says revisado_por_solca: false carry the draft banner AND noindex
+//     (and reviewed ones carry neither); clinical pages carry the clinical
+//     note; every page has WhatsApp preview tags; no <form> anywhere.
+//  2. Browser: each page opens at 380 px and 1440 px with no script error,
+//     no failed request to the site's own files and no sideways scrolling;
+//     with JavaScript turned off it still shows its text and the menu opens.
+// Usage, after npm run build: node .github/site-check.cjs
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+
+const ROOT = path.resolve(process.env.SITE_ROOT || 'dist');
+const CONTENT = path.resolve('content');
+const BANNER = 'Borrador: este contenido aún no ha sido revisado por el equipo de SOLCA.';
+const CLINICAL = 'Contenido educativo. Siga siempre las indicaciones de su equipo de trasplante de SOLCA.';
+const problems = [];
+
+// ---------- which content file feeds which page ----------
+const front = (file) => {
+  const m = fs.readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---/);
+  const get = (k) => (m && (m[1].match(new RegExp(`^${k}:\\s*(\\S+)`, 'm')) || [])[1]) || null;
+  return { revisado: get('revisado_por_solca'), clinico: get('clinico') };
+};
+const pages = new Map(); // url path -> { file, revisado, clinico }
+for (const f of fs.readdirSync(CONTENT).filter((f) => f.endsWith('.md'))) {
+  const id = f.slice(0, -3);
+  pages.set(id === 'inicio' ? '/' : `/${id}`, { file: `content/${f}`, ...front(path.join(CONTENT, f)) });
+}
+for (const f of fs.readdirSync(path.join(CONTENT, 'charlas')).filter((f) => f.endsWith('.md'))) {
+  const n = (fs.readFileSync(path.join(CONTENT, 'charlas', f), 'utf8').match(/^numero:\s*(\d+)/m) || [])[1];
+  pages.set(`/charlas/${n}`, { file: `content/charlas/${f}`, ...front(path.join(CONTENT, 'charlas', f)) });
+}
+for (const [p, info] of pages) {
+  if (!['true', 'false'].includes(info.revisado)) problems.push(`${info.file}: revisado_por_solca must be true or false`);
+}
+
+const htmlFile = (urlPath) => {
+  const clean = urlPath.replace(/\/$/, '');
+  return clean === '' ? path.join(ROOT, 'index.html') : path.join(ROOT, clean, 'index.html');
+};
+const resolves = (ref) => {
+  const p = decodeURIComponent(ref.split(/[?#]/)[0]);
+  if (!p || p === '/') return fs.existsSync(path.join(ROOT, 'index.html'));
+  const direct = path.join(ROOT, p);
+  return (fs.existsSync(direct) && fs.statSync(direct).isFile()) || fs.existsSync(path.join(direct, 'index.html'));
+};
+
+// ---------- 1. Files and rules ----------
+for (const [urlPath, info] of pages) {
+  const file = htmlFile(urlPath);
+  if (!fs.existsSync(file)) { problems.push(`${urlPath}: page missing (from ${info.file})`); continue; }
+  const html = fs.readFileSync(file, 'utf8');
+  const tag = urlPath;
+
+  const re = /\b(?:src|href|srcset)\s*=\s*"([^"]+)"/gi;
+  let m;
+  while ((m = re.exec(html))) {
+    for (const part of m[1].split(',').map((s) => s.trim().split(/\s+/)[0])) {
+      if (!part || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(part)) continue;
+      if (!part.startsWith('/')) { problems.push(`${tag}: relative link (use one starting with "/"): ${part}`); continue; }
+      if (!resolves(part)) problems.push(`${tag}: broken link or missing file ${part}`);
+    }
+  }
+  for (const img of html.match(/<img\b[^>]*>/gi) || []) {
+    const alt = (img.match(/\balt="([^"]*)"/) || [])[1];
+    if (alt === undefined) problems.push(`${tag}: image without alt: ${img.slice(0, 80)}`);
+    // alt="" is allowed only for decorative images inside a link or box that has its own text (the video poster).
+    else if (!alt.trim() && !/video/.test(html.slice(Math.max(0, html.indexOf(img) - 300), html.indexOf(img)))) problems.push(`${tag}: empty alt text: ${img.slice(0, 80)}`);
+  }
+  const noindex = /<meta name="robots" content="noindex"/.test(html);
+  const banner = html.includes(BANNER);
+  if (info.revisado === 'false' && !(noindex && banner)) problems.push(`${tag}: not reviewed by SOLCA but missing ${noindex ? '' : 'noindex '}${banner ? '' : 'draft banner'}`);
+  if (info.revisado === 'true' && (noindex || banner)) problems.push(`${tag}: reviewed by SOLCA but still has ${noindex ? 'noindex ' : ''}${banner ? 'draft banner' : ''}`);
+  if (info.clinico === 'true' && !html.includes(CLINICAL)) problems.push(`${tag}: clinical page without the clinical note`);
+  for (const p of ['og:title', 'og:description', 'og:image', 'og:url']) {
+    if (!html.includes(`property="${p}"`)) problems.push(`${tag}: missing ${p} (WhatsApp preview)`);
+  }
+  if (!/<html lang="es"/.test(html)) problems.push(`${tag}: page language is not es`);
+  if (/<form\b/i.test(html)) problems.push(`${tag}: has a form (v1 has no forms)`);
+  if (/\[PENDIENTE/.test(html) && !/class="pendiente"/.test(html)) problems.push(`${tag}: [PENDIENTE] text not marked as a placeholder`);
+}
+const big = [];
+const walk = (d) => fs.readdirSync(d).forEach((f) => {
+  const p = path.join(d, f);
+  if (fs.statSync(p).isDirectory()) return walk(p);
+  if (/\.(webp|jpe?g|png)$/i.test(f) && fs.statSync(p).size > 300 * 1024) big.push(`${path.relative(ROOT, p)} ${(fs.statSync(p).size / 1024).toFixed(0)} KB`);
+});
+walk(ROOT);
+big.forEach((b) => problems.push(`image over 300 KB: ${b}`));
+
+// ---------- 2. Browser ----------
+let chromium;
+try { ({ chromium } = require('playwright')); } catch { console.log('(Playwright not installed: browser part skipped)'); }
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
+  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain' };
+const server = http.createServer((req, res) => {
+  const u = decodeURIComponent(req.url.split('?')[0]);
+  let p = path.join(ROOT, u);
+  if (!p.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+  if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');
+  if (!fs.existsSync(p)) { res.writeHead(404, { 'Content-Type': 'text/html' }); return fs.createReadStream(path.join(ROOT, '404.html')).pipe(res); }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(p).toLowerCase()] || 'application/octet-stream' });
+  fs.createReadStream(p).pipe(res);
+});
+
+(async () => {
+  if (chromium) {
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const browser = await chromium.launch();
+    for (const vp of [{ name: '380px', width: 380, height: 800 }, { name: 'desktop', width: 1440, height: 900 }]) {
+      const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+      const page = await ctx.newPage();
+      let where = '';
+      page.on('pageerror', (e) => problems.push(`${where}: script error: ${String(e.message || e).split('\n')[0]}`));
+      page.on('response', (r) => { if (r.url().startsWith(origin) && r.status() >= 400) problems.push(`${where}: ${r.status()} ${r.url().slice(origin.length)}`); });
+      for (const urlPath of pages.keys()) {
+        where = `${urlPath} (${vp.name})`;
+        try {
+          await page.goto(origin + urlPath, { waitUntil: 'load', timeout: 30000 });
+          const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+          if (wide > 1) problems.push(`${where}: scrolls sideways by ${wide}px`);
+          const small = await page.evaluate(() => [...document.querySelectorAll('main p, main li')]
+            .filter((e) => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 16).length);
+          if (small) problems.push(`${where}: ${small} text block(s) under 16px`);
+        } catch (e) { problems.push(`${where}: did not load: ${e.message.split('\n')[0]}`); }
+      }
+      await ctx.close();
+    }
+    // JavaScript off: the text is there and the phone menu still opens.
+    const ctx = await browser.newContext({ viewport: { width: 380, height: 800 }, javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    for (const urlPath of pages.keys()) {
+      await page.goto(origin + urlPath, { waitUntil: 'load' });
+      const h1 = await page.locator('main h1').first().isVisible().catch(() => false);
+      if (!h1) problems.push(`${urlPath} (no JavaScript): title not visible`);
+    }
+    await page.goto(origin + '/');
+    await page.locator('.nav-movil summary').click();
+    if (!(await page.locator('.nav-movil a[href="/contacto"]').isVisible())) problems.push('menu does not open without JavaScript');
+    await ctx.close();
+    await browser.close();
+    server.close();
+  }
+  const unique = [...new Set(problems)];
+  if (unique.length) {
+    console.log(`Site check found ${unique.length} problem(s):`);
+    unique.forEach((p) => console.log('  - ' + p));
+    process.exit(1);
+  }
+  console.log(`Site check passed: ${pages.size} pages${chromium ? ', 380px and desktop, JavaScript on and off' : ''}; links, alt text, draft banner, noindex, clinical note and preview tags all in place.`);
+})().catch((e) => { console.error(e); process.exit(1); });

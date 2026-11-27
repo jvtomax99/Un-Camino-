@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import PaginaContenido from '../components/PaginaContenido.astro';
+import { pagina } from '../lib/contenido';
+import { CONTACTO } from '../config';
+const p = await pagina('contacto');
+const mensaje = encodeURIComponent('Hola, quisiera información sobre Un Camino de Esperanza.');
+---
+<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico} compartir={false}>
+  <PaginaContenido entrada={p}>
+    <div class="contacto">
+      {CONTACTO.whatsapp
+        ? <a class="boton boton-whatsapp" href={`https://wa.me/${CONTACTO.whatsapp}?text=${mensaje}`} target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        : <span class="boton boton-desactivado">WhatsApp: número por confirmar</span>}
+      {CONTACTO.email
+        ? <a class="boton boton-secundario" href={`mailto:${CONTACTO.email}`}>Escribir un correo</a>
+        : <span class="boton boton-desactivado">Correo: por confirmar</span>}
+    </div>
+  </PaginaContenido>
+</Base>
+
+<style>
+  .contacto { display: grid; gap: var(--sp-3); max-width: 24rem; margin-top: var(--sp-5); }
+</style>

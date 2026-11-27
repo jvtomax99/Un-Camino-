@@ -1,0 +1,86 @@
+---
+// The six-stage journey: vertical on phones, horizontal on wide screens.
+// Each stage links to the talk that covers it (etapas in content/recorrido.md).
+import { charlasOrdenadas, nombreCorto } from '../lib/contenido';
+interface Props { etapas: { nombre: string; cuando: string; texto: string; charla: number }[] }
+const { etapas } = Astro.props;
+const charlas = await charlasOrdenadas();
+const nombre = (n: number) => nombreCorto(charlas.find((c) => c.data.numero === n)?.data.titulo ?? '');
+---
+<ol class="recorrido">
+  {etapas.map((e, i) => (
+    <li style={`--color: var(--charla-${e.charla})`}>
+      <span class="punto" aria-hidden="true">{i + 1}</span>
+      <div class="etapa">
+        <p class="cuando">{e.cuando}</p>
+        <h2>{e.nombre}</h2>
+        <p>{e.texto}</p>
+        <a href={`/charlas/${e.charla}`}>Charla {e.charla}: {nombre(e.charla)}</a>
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .recorrido {
+    list-style: none;
+    margin: var(--sp-6) 0 0;
+    padding: 0;
+    position: relative;
+  }
+  .recorrido li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: var(--sp-4);
+    padding-bottom: var(--sp-5);
+  }
+  /* the path between stages */
+  .recorrido li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 21px;
+    top: 44px;
+    bottom: 0;
+    width: 3px;
+    background: repeating-linear-gradient(to bottom, var(--line) 0 8px, transparent 8px 14px);
+  }
+  .punto {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--color);
+    color: var(--white);
+    font-family: var(--font-heading);
+    font-size: 1.375rem;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 0 4px var(--cream);
+    position: relative;
+  }
+  /* gold needs dark text to stay readable */
+  li[style*='charla-3'] .punto { color: var(--navy); }
+  .etapa {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border-top: 5px solid var(--color);
+    padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  }
+  .etapa h2 { font-size: var(--fs-h3); margin: 0 0 var(--sp-1); }
+  .etapa p { margin: 0 0 var(--sp-2); }
+  .cuando { font-size: var(--fs-small); font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; }
+  .etapa a { font-weight: 700; display: inline-flex; min-height: var(--tap); align-items: center; }
+
+  @media (min-width: 64rem) {
+    .recorrido { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-4); }
+    .recorrido li { grid-template-columns: 1fr; grid-template-rows: 44px 1fr; padding-bottom: 0; }
+    .recorrido li:not(:last-child)::before {
+      left: 44px; right: calc(-1 * var(--sp-4)); top: 21px; bottom: auto; width: auto; height: 3px;
+      background: repeating-linear-gradient(to right, var(--line) 0 8px, transparent 8px 14px);
+    }
+    .etapa { height: 100%; display: flex; flex-direction: column; }
+    .etapa a { margin-top: auto; }
+  }
+</style>
