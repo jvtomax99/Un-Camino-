@@ -1,0 +1,161 @@
+# SPEC: Un Camino de Esperanza
+
+What the site does, who it's for, and in what order it gets built. Written
+2026-11-27 from Richard's kit (`BUILD_GUIDE.md`, which holds the original
+plan and the comparison with NMDP, Mayo Clinic Connect and BMT InfoNet).
+Gaps marked TO FILL wait for Jose or Richard.
+
+## What it is
+
+A Spanish, mobile-first website for families of bone marrow and stem cell
+transplant patients at SOLCA Guayaquil. It explains the transplant journey
+in six stages, gives each of the five talks its own page, lists upcoming
+session dates, offers the printed handouts as downloads once approved, and
+has one page for SOLCA and other medical teams that explains the program
+with the narrated video. It supports the in-person talks; it doesn't
+replace them or the SOLCA team.
+
+## Who it's for
+
+1. **Families and caregivers** of SOLCA transplant patients, mostly on a
+   phone, often on mobile data, many arriving from a WhatsApp link.
+2. **SOLCA staff** and other medical teams deciding whether to work with
+   Richard.
+3. **Richard Caicedo**, the founder, who updates dates and text without
+   calling Jose (`docs/editar-contenido.md`).
+
+Jose builds and runs it. Who signs off: Jose for the build and pushes;
+Richard for words that speak for him and the program; SOLCA for every
+clinical page (the `revisado_por_solca` line).
+
+## Features
+
+### Pages from the content files
+Every page is built from one Markdown file in `content/`, so Richard edits
+text without touching code: Inicio, El programa, El camino del paciente,
+Las cinco charlas plus one page per talk, Sesiones, Materiales, Para
+equipos médicos, Contacto, Sobre Richard, Lo que el programa no es.
+- Done when: every file in `content/` has its page, each with its
+  illustration where the file names one, and a broken or missing field
+  stops the build with a message. ✅ 2026-11-27
+
+### Draft until SOLCA approves
+`revisado_por_solca: false` shows the draft banner and adds `noindex`;
+`true` removes both. `clinico: true` pages show the clinical note.
+`[PENDIENTE: ...]` lines show as a dashed box.
+- Done when: the site check passes, and flipping one page to `true`
+  removes its banner and `noindex` and nothing else. ✅ 2026-11-27
+  (site check, plus `programa.md` flipped to `true` and back in the
+  session, not committed)
+
+### The journey timeline
+The six stages from `content/recorrido.md`, vertical on phones and
+horizontal on desktop, each linking to the talk that covers it.
+- Done when: it reads top to bottom at 380 px and left to right at
+  1440 px, and every stage's link opens its talk. ✅ 2026-11-27
+
+### Session dates
+Dates live in `content/sesiones.md`. The Sesiones page lists every
+upcoming one; each talk page and card shows the next one for that talk,
+or "Próximamente". A past date disappears in the visitor's browser even if
+nobody rebuilds the site (without JavaScript it shows the dates as of the
+last build).
+- Done when: adding a date in `sesiones.md` shows it on Sesiones and on
+  the right talks, and a past date doesn't show. ✅ 2026-11-27 (tested with
+  made-up dates, then put back to empty)
+
+### Sharing and contact
+Every page has a "Compartir por WhatsApp" button and preview tags (title,
+description, an 800 by 420 JPEG of its illustration). Contacto has only a
+WhatsApp button and an email link, from Vercel's environment variables.
+- Done when: a page link pasted into WhatsApp shows its title, description
+  and picture. Not verified yet: needs the live address (phase 7).
+
+### Medical teams page and video
+`content/equipos-medicos.md` plus the unlisted YouTube video, which loads
+only when someone taps play. Without an ID it shows "Video disponible
+pronto".
+- Done when: with the real ID, tapping play starts the video and nothing
+  loads from YouTube before that. Not verified yet: the ID is TO FILL.
+
+### Light and fast
+- Done when: every published image is under 300 KB, every page works with
+  JavaScript off, and the live link opens quickly on Jose's phone over
+  mobile data. First two ✅ 2026-11-27 (site check); the last waits for the
+  deploy.
+
+## Not in v1
+
+- Accounts, logins or sign-ups.
+- Forms that collect anything about a patient's health. Contact is
+  WhatsApp and email only.
+- A chatbot, symptom checker or "ask a question" box. Clinical questions
+  go to the SOLCA team.
+- Clinical advice of Richard's own. Hygiene, diet and warning-sign content
+  stays a draft until SOLCA reviews it.
+- The Hackensack logo, or wording that suggests Hackensack backs the
+  project.
+- An English version.
+- Payments or donations.
+- Analytics or cookies.
+
+## Later
+
+- Alert card that works offline and can be saved to the phone's home
+  screen.
+- Downloadable, SOLCA-approved PDF handouts (the Materiales page already
+  shows a download button when a file is named in `materiales.md`).
+- Short videos per talk, same voice and illustrations.
+- Peer connection between caregivers, modeled on BMT InfoNet's Caring
+  Connections, once there are enough families.
+- English version for donors and supporters.
+- A daily rebuild (a Vercel deploy hook on a schedule), so visitors
+  without JavaScript never see a past session.
+
+## TO FILL (only Richard or SOLCA can give these)
+
+- [ ] Richard's WhatsApp number and public email (into Vercel, never the
+      repo)
+- [ ] Two or three lines on what he does on the unit (`sobre-richard.md`
+      has a `[PENDIENTE]` box)
+- [ ] Whether the talks are free for families
+- [ ] Session dates, once SOLCA agrees
+- [ ] SOLCA's approved clinical content, warning signs and the unit's
+      phone number (charlas 2, 3, 4 have `[PENDIENTE]` boxes)
+- [ ] An answer from HMH HR on outside projects and using the hospital's
+      name
+- [ ] The YouTube video ID (unlisted upload of the 90 MB video)
+- [ ] A domain name, if he wants one
+- [ ] Where the watercolor illustrations came from and their license
+      (`CREDITS.md`)
+- [ ] Asset budget (`docs/assets.md`, section 1)
+
+## Text written in the build, for Richard to check
+
+Not in the kit, written 2026-11-27 so every menu item has a page. All
+non-clinical, all still `revisado_por_solca: false`:
+- `content/charlas.md`: the Charlas overview's title and one line.
+- `content/contacto.md`: two lines, including "Por favor, no envíe por
+  aquí datos de salud del paciente."
+- Labels in the code: "Próxima sesión", "Próximamente", "Disponible
+  pronto", "Video disponible pronto", "Compartir por WhatsApp", "Escribir
+  por WhatsApp", "Escribir un correo", "por confirmar", "Vea en qué momento
+  del trasplante va cada charla", "Anterior", "Siguiente", "Página no
+  encontrada".
+
+## Phases
+
+From `BUILD_GUIDE.md`, section 7.
+
+1. [x] Set up the project (Astro, content, images). 2026-11-27
+2. [x] Layout and look: header, menu, footer, draft banner, clinical note.
+   2026-11-27
+3. [x] Pages from the content files. 2026-11-27
+4. [x] Journey diagram and sessions. 2026-11-27
+5. [x] Sharing and contact (WhatsApp preview not verified until live).
+   2026-11-27
+6. [x] Medical teams page and video (waits for the video ID). 2026-11-27
+7. [ ] Check and deploy. Checks done 2026-11-27 (380 px and desktop, Spanish
+   alt text, contrast, noindex, JavaScript off). Left: Vercel project,
+   `main` branch, environment variables, then the WhatsApp preview and
+   phone test on the live link.

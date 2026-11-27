@@ -1,0 +1,66 @@
+# Cómo cambiar textos y fechas (guía para Richard)
+
+Todo el texto del sitio está en la carpeta `content/` del repositorio, un
+archivo por página. Cuando usted guarda un cambio en GitHub, Vercel
+publica el sitio de nuevo en uno o dos minutos. No hace falta tocar
+código.
+
+## Cambiar un texto
+
+1. En GitHub, abra el repositorio y entre a `content/`.
+2. Abra el archivo de la página (por ejemplo `programa.md`) y toque el
+   lápiz ("Edit this file").
+3. Cambie el texto. No toque las líneas entre los dos `---` de arriba
+   salvo lo que se explica aquí.
+4. Abajo, toque "Commit changes". Escriba en una línea qué cambió.
+
+Si Jose le pidió trabajar en una rama, elija "Create a new branch" al
+guardar, y avísele.
+
+## Agregar una sesión
+
+En `content/sesiones.md`, cambie `sesiones: []` por la lista, con este
+formato exacto (los espacios al inicio importan):
+
+```
+sesiones:
+  - fecha: 2027-03-15
+    hora: "10:00"
+    charlas: [1, 2]
+    lugar: SOLCA Guayaquil, sala por confirmar
+```
+
+- La fecha va año-mes-día. La hora va entre comillas.
+- `charlas` son los números de las charlas de esa sesión.
+- Para otra sesión, repita el bloque desde el guion.
+- Las sesiones pasadas se ocultan solas; puede borrarlas cuando quiera.
+
+## Cuando SOLCA apruebe una página
+
+Arriba del archivo, cambie `revisado_por_solca: false` por
+`revisado_por_solca: true`. El aviso de "Borrador" desaparece de esa
+página y Google puede mostrarla. Hágalo solo con la aprobación de SOLCA
+para esa página.
+
+## Textos pendientes
+
+Las líneas que empiezan con `[PENDIENTE: ...]` se ven en el sitio como un
+recuadro. Cuando tenga el texto aprobado, reemplace la línea completa.
+
+## Fotos e ilustraciones
+
+Las imágenes están en `content/img/`. Para usar una nueva, súbala ahí
+(formato WebP o JPG) y en el archivo de la página escriba
+`imagen: /img/nombre.webp` y, debajo, `imagen_alt:` con una descripción
+corta de lo que se ve.
+
+## El video
+
+En `content/equipos-medicos.md`, cambie `PEGAR_ID_AQUI` por el código del
+video de YouTube (las 11 letras y números después de `v=` en el enlace).
+
+## Si algo sale mal
+
+Si el sitio no se actualiza, probablemente falta un espacio o una comilla
+arriba del archivo. Vercel muestra el error; Jose puede ver cuál es.
+Ningún cambio se pierde: GitHub guarda cada versión.

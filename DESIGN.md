@@ -1,0 +1,98 @@
+# DESIGN.md: Un Camino de Esperanza
+
+The look, taken from Richard's slide deck (palette and fonts in
+`BUILD_GUIDE.md`, section 3) and the ten watercolor illustrations that came
+with it. That deck is the base `docs/design-rules.md` asks for; no template
+was bought. Every value lives once as a CSS variable at the top of
+`src/styles/global.css`: take values from there or from here, and change
+both in the same commit.
+
+## The idea
+
+Warm, calm and local: cream paper, deep navy, a gold sunrise. The
+watercolors carry the feeling; the layout stays quiet around them. One idea
+per screen, big readable text, nothing that looks like a hospital form.
+The illustrations are painted on white and shown with `mix-blend-mode:
+multiply`, so the cream page shows through their edges.
+
+## Colors
+
+| Name | Value | Used for |
+|---|---|---|
+| `--navy` | `#12324A` | text, header, footer, main buttons |
+| `--cream` | `#FBF7EF` | page background, text on navy |
+| `--sand` | `#F3EADB` | quiet boxes (next session, clinical note) |
+| `--gold` | `#E8A33D` | draft banner background, focus ring, current menu item on navy, the sun |
+| `--teal` | `#2E7D8C` | list bullets, talk 1 (decoration only) |
+| `--coral` | `#D9644A` | the `[PENDIENTE]` box border, talk 4 (decoration only) |
+| `--purple` | `#7A5BA6` | talk 2 (decoration only) |
+| `--white` | `#FFFFFF` | cards |
+| `--teal-text` | `#23626E` | links (the deck's teal is too light for text) |
+| `--ink-soft` | `#4A5A66` | small labels |
+| `--whatsapp` | `#1F7A4D` | WhatsApp buttons (WhatsApp's own green fails contrast with white) |
+| `--line` | `#E4D8C4` | hairlines, the dashed path in the timeline |
+
+### Contrast pairs allowed for text
+
+Measured 2026-11-27 (WCAG ratio; 4.5 is the minimum for body text).
+
+| Text on background | Ratio |
+|---|---|
+| navy on cream | 12.4 |
+| navy on sand | 11.1 |
+| navy on white | 13.3 |
+| navy on gold (draft banner) | 6.2 |
+| cream on navy | 12.4 |
+| gold on navy (current menu item) | 6.2 |
+| teal-text on cream (links) | 6.5 |
+| teal-text on white | 6.9 |
+| ink-soft on cream / white | 6.7 / 7.1 |
+| white on whatsapp green | 5.3 |
+| white on teal, white on purple (timeline numbers) | 4.7, 5.4 (large bold text) |
+
+Never text: gold, coral or teal on cream or white (2.0, 3.4, 4.4).
+
+### One color per talk
+
+Used for the stripe on each talk card, the bar beside "Próxima sesión"
+and the timeline's numbered dots: talk 1 teal, talk 2 purple, talk 3 gold
+(dark number on it), talk 4 coral, talk 5 navy.
+
+## Fonts
+
+- Headings: **EB Garamond** (variable, weight 600), from npm
+  (`@fontsource-variable/eb-garamond`), Open Font License.
+- Body: **Nunito Sans** (variable), from npm
+  (`@fontsource-variable/nunito-sans`), Open Font License.
+- Bundled with the site, so nothing loads from Google's servers.
+
+## Sizes and spacing
+
+- Body 18 px (never smaller for reading text), labels and footer 16 px,
+  lead paragraph 21 px.
+- Headings: h1 36 px on phones, 48 px from 768 px; h2 26 / 32 px; h3 21 px.
+- Spacing scale `--sp-1` to `--sp-8`: 4, 8, 12, 16, 24, 32, 48, 72 px.
+- Side gutter 16 px on phones, 32 px from 768 px; content up to 68 rem
+  wide, reading text up to 40 rem.
+- Corners: 14 px cards and images, 8 px small boxes, round pills for
+  buttons. One soft shadow (`--shadow`) for cards.
+- Tap targets at least 44 px; buttons 48 px tall.
+
+## Page parts
+
+- **Header**: navy, the sun-and-path mark and the name in Garamond. On
+  phones a "Menú" pill opens the list (a plain `<details>`, works without
+  JavaScript); from 1024 px the menu sits in the header.
+- **Draft banner**: gold strip under the header with a warning triangle.
+- **Inicio**: on phones the painting fills the width and the title sits on
+  the painted sky over a navy fade; on desktop text left, painting right.
+  The three links become pill buttons, the first filled.
+- **Content pages with an illustration**: picture on top on phones; on
+  desktop text left, picture right and sticky.
+- **Cards**: white, rounded, shadow, a 6 px stripe in the talk's color;
+  the whole card is the link.
+- **Next session**: sand box with the talk's color as a left bar.
+- **Timeline**: numbered dots joined by a dashed path; white stage cards
+  with a top border in the talk's color.
+- **Clinical note**: sand strip above the footer, bold 16 px.
+- **Footer**: navy, the name, four links, "Guayaquil, Ecuador".
