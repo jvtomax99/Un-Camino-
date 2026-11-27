@@ -4,7 +4,8 @@ Written 2026-11-27 when the site was built. Update it when the structure
 changes.
 
 A static website built by **Astro 7** into plain HTML in `dist/`, hosted
-on Vercel. No database, no server code, no accounts. The text is Markdown
+on GitHub Pages in the `/Un-Camino-/` subfolder (moved off Vercel
+2026-11-27 to keep it separate from the Interpreter Hub). No database, no server code, no accounts. The text is Markdown
 in `content/`; the code in `src/` turns each file into a page.
 
 ## How a page gets made
@@ -36,7 +37,10 @@ in `content/`; the code in `src/` turns each file into a page.
     as `/img/name.webp`; `src/lib/imagenes.ts` finds them here.
 - `src/config.ts`: the one config file: site name, menu, footer links,
   fixed texts (draft banner, clinical note), and the contact details read
-  from Vercel's environment variables.
+  from the repo's Actions variables (passed in by `pages.yml`).
+- `src/lib/rutas.ts`: `ruta()` turns `/charlas` into `/Un-Camino-/charlas/`
+  (every link to the site's own pages goes through it); `esActual()`
+  marks the current menu item.
 - `src/layouts/Base.astro`: the shared page frame (above).
 - `src/pages/`: one file per address. `index.astro` (Inicio, its own hero
   layout), `programa`, `recorrido`, `sesiones`, `materiales`,
@@ -60,28 +64,34 @@ in `content/`; the code in `src/` turns each file into a page.
     (youtube-nocookie) loads only on tap; without JavaScript it's a link.
 - `src/lib/`: `contenido.ts` (find a page, the talks in order, the video
   ID check), `imagenes.ts`, `sesiones.ts` (today in Guayaquil, Spanish
-  dates, upcoming sessions), `html.ts`.
+  dates, upcoming sessions), `html.ts` (placeholders, and the subfolder
+  added to the content files' links), `rutas.ts`.
 - `src/styles/global.css`: every color, font and size as a variable
   (`DESIGN.md`), and the shared styles.
-- `public/`: copied as is: `favicon.svg`, `robots.txt`.
-- `astro.config.mjs`: the site's address (from Vercel at build time),
-  addresses without a trailing slash.
-- `vercel.json`: no trailing slash, safety headers, long caching for the
-  built `_astro/` files.
+- `public/`: copied as is: `favicon.svg`. (No `robots.txt`: in a
+  subfolder crawlers ignore it; the `noindex` tag does the work.)
+- `astro.config.mjs`: the site's address and subfolder
+  (`https://jvtomax99.github.io` and `/Un-Camino-/`; `SITE_URL` and
+  `BASE_PATH` override them for a custom domain), page addresses end
+  in `/`.
+- `vercel.json`: only for the old Vercel project while the move is
+  confirmed; delete it with that project.
+- `.github/workflows/pages.yml`: on every push to `main` and once a day,
+  build, site check, publish to Pages.
 - `.github/site-check.cjs` and `.github/workflows/check.yml`: the site
-  check, on every pull request.
+  check, on every pull request (served from `/Un-Camino-/` like Pages).
 - `tools/shots.cjs`: screenshots of every page at 380 px and 1440 px.
 - `BUILD_GUIDE.md`: Richard's original plan, kept as written.
 
 ## Gotchas
 
-- Links start with `/` (the site is at the root of its address), the
-  opposite of Jose's GitHub Pages projects.
+- Links in the code go through `ruta()`; a bare `/charlas` breaks in the
+  Pages subfolder. Content files keep root links (`/programa`) and
+  `html.ts` fixes them.
 - Astro 7 renders Markdown with its new processor; the old
   `rehypePlugins` setting needs an extra package, so placeholders are
   marked in `src/lib/html.ts` instead.
-- "Upcoming" sessions are worked out at build time and again in the
-  browser. Without JavaScript a visitor sees the list as of the last
-  build.
+- "Upcoming" sessions are worked out at build time (and the site rebuilds
+  once a day) and again in the browser.
 - Dates in `sesiones.md` are calendar days (`2027-03-15`); hours go in
   quotes (`"10:00"`).

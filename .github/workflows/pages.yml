@@ -1,0 +1,62 @@
+# Publishes the site on GitHub Pages at https://jvtomax99.github.io/Un-Camino-/
+# on every push to main: build, site check, then publish dist/. Merging into
+# main is going live. The repo's Settings, Pages, Source must be
+# "GitHub Actions" (a repo setting: Jose does it).
+# Contact details come from the repo's Settings, Secrets and variables,
+# Actions, Variables tab (PUBLIC_WHATSAPP_NUMBER, PUBLIC_CONTACT_EMAIL),
+# never from the code. With a custom domain later, add the variables
+# SITE_URL (https://the-domain) and BASE_PATH (/).
+name: Publish site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Once a day (06:17 Guayaquil): past session dates drop off even for
+    # visitors without JavaScript.
+    - cron: '17 11 * * *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    # Pinned: Playwright can't install its browser on Ubuntu 26.04 (Cruelty-Free-Beauty-, 2026-11).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
+      PUBLIC_WHATSAPP_NUMBER: ${{ vars.PUBLIC_WHATSAPP_NUMBER }}
+      PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      BASE_PATH: ${{ vars.BASE_PATH }}
+      BASE: ${{ vars.BASE_PATH || '/Un-Camino-/' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install the browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          timeout 180 npx playwright install --with-deps chromium || npx playwright install chromium
+      - name: Site check
+        run: node .github/site-check.cjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

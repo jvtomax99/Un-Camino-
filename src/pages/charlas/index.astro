@@ -5,19 +5,20 @@ import Ilustracion from '../../components/Ilustracion.astro';
 import Sesiones from '../../components/Sesiones.astro';
 import { pagina, charlasOrdenadas } from '../../lib/contenido';
 import { imagen } from '../../lib/imagenes';
+import { ruta } from '../../lib/rutas';
 const p = await pagina('charlas');
 const charlas = await charlasOrdenadas();
 ---
 <Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico} imagen={imagen(charlas[0]?.data.imagen)}>
   <PaginaContenido entrada={p}>
-    <p><a class="enlace-solo" href="/recorrido">Vea en qué momento del trasplante va cada charla</a></p>
+    <p><a class="enlace-solo" href={ruta('/recorrido')}>Vea en qué momento del trasplante va cada charla</a></p>
     <ol class="tarjetas tres">
       {charlas.map((c) => (
         <li class="tarjeta" style={`--color: var(--charla-${c.data.numero})`}>
           <div class="franja"></div>
           <Ilustracion src={imagen(c.data.imagen)!} alt={c.data.imagen_alt!} clase="" tamanos="(min-width: 64rem) 21rem, (min-width: 40rem) 50vw, 100vw" />
           <div class="cuerpo">
-            <h2><a class="cubre" href={`/charlas/${c.data.numero}`}>{c.data.titulo}</a></h2>
+            <h2><a class="cubre" href={ruta(`/charlas/${c.data.numero}`)}>{c.data.titulo}</a></h2>
             <p>{c.data.descripcion}</p>
             <Sesiones modo="proxima" charla={c.data.numero} compacto />
           </div>

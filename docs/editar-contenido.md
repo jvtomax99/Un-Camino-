@@ -1,8 +1,9 @@
 # Cómo cambiar textos y fechas (guía para Richard)
 
 Todo el texto del sitio está en la carpeta `content/` del repositorio, un
-archivo por página. Cuando usted guarda un cambio en GitHub, Vercel
-publica el sitio de nuevo en uno o dos minutos. No hace falta tocar
+archivo por página. Cuando usted guarda un cambio en GitHub, el sitio se
+publica de nuevo solo, en dos o tres minutos, en
+https://jvtomax99.github.io/Un-Camino-/ No hace falta tocar
 código.
 
 ## Cambiar un texto
@@ -61,12 +62,14 @@ video de YouTube (las 11 letras y números después de `v=` en el enlace).
 
 ## Su número de WhatsApp y su correo
 
-No van en el repositorio (es público). Jose los pone en Vercel. El número
+No van en los archivos (el repositorio es público). Jose los pone en la
+configuración del repositorio en GitHub. El número
 puede ir con el código del país (593991234567) o como se marca en Ecuador
 (0991234567); el sitio agrega el 593.
 
 ## Si algo sale mal
 
 Si el sitio no se actualiza, probablemente falta un espacio o una comilla
-arriba del archivo. Vercel muestra el error; Jose puede ver cuál es.
+arriba del archivo. GitHub marca el error con una X roja en la pestaña
+"Actions"; Jose puede ver cuál es.
 Ningún cambio se pierde: GitHub guarda cada versión.

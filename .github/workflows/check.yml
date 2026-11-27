@@ -1,12 +1,10 @@
-# Runs on every pull request (and on main): build the site, then the site
+# Runs on every pull request (main is checked by pages.yml before it publishes): build the site, then the site
 # check (every page at 380 px and desktop, JavaScript on and off, draft
 # banner and noindex on pages SOLCA hasn't reviewed). Must be green before
 # Jose is asked to push.
 name: Site checks
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

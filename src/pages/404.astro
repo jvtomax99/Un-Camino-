@@ -1,10 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
+import { ruta } from '../lib/rutas';
 ---
 <Base titulo="Página no encontrada" descripcion="Esta página no existe." revisado={true} noindex clinico={false} compartir={false}>
   <div class="wrap pagina prose">
     <h1>Página no encontrada</h1>
     <p>La dirección no existe o cambió.</p>
-    <p><a class="boton boton-principal" href="/">Ir al inicio</a></p>
+    <p><a class="boton boton-principal" href={ruta('/')}>Ir al inicio</a></p>
   </div>
 </Base>

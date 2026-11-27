@@ -2,6 +2,7 @@
 // The six-stage journey: vertical on phones, horizontal on wide screens.
 // Each stage links to the talk that covers it (etapas in content/recorrido.md).
 import { charlasOrdenadas, nombreCorto } from '../lib/contenido';
+import { ruta } from '../lib/rutas';
 interface Props { etapas: { nombre: string; cuando: string; texto: string; charla: number }[] }
 const { etapas } = Astro.props;
 const charlas = await charlasOrdenadas();
@@ -15,7 +16,7 @@ const nombre = (n: number) => nombreCorto(charlas.find((c) => c.data.numero === 
         <p class="cuando">{e.cuando}</p>
         <h2>{e.nombre}</h2>
         <p>{e.texto}</p>
-        <a href={`/charlas/${e.charla}`}>Charla {e.charla}: {nombre(e.charla)}</a>
+        <a href={ruta(`/charlas/${e.charla}`)}>Charla {e.charla}: {nombre(e.charla)}</a>
       </div>
     </li>
   ))}

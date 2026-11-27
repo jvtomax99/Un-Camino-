@@ -4,6 +4,7 @@ import PaginaContenido from '../../components/PaginaContenido.astro';
 import Sesiones from '../../components/Sesiones.astro';
 import { charlasOrdenadas, nombreCorto } from '../../lib/contenido';
 import { imagen } from '../../lib/imagenes';
+import { ruta } from '../../lib/rutas';
 
 export async function getStaticPaths() {
   const charlas = await charlasOrdenadas();
@@ -18,8 +19,8 @@ const { c, anterior, siguiente } = Astro.props;
   <PaginaContenido entrada={c}>
     <Sesiones modo="proxima" charla={c.data.numero} />
     <nav class="entre-charlas" aria-label="Otras charlas">
-      {anterior ? <a href={`/charlas/${anterior.data.numero}`}><span>Anterior</span>{nombreCorto(anterior.data.titulo)}</a> : <span></span>}
-      {siguiente ? <a href={`/charlas/${siguiente.data.numero}`} class="sig"><span>Siguiente</span>{nombreCorto(siguiente.data.titulo)}</a> : <a href="/charlas" class="sig"><span>Volver</span>Las cinco charlas</a>}
+      {anterior ? <a href={ruta(`/charlas/${anterior.data.numero}`)}><span>Anterior</span>{nombreCorto(anterior.data.titulo)}</a> : <span></span>}
+      {siguiente ? <a href={ruta(`/charlas/${siguiente.data.numero}`)} class="sig"><span>Siguiente</span>{nombreCorto(siguiente.data.titulo)}</a> : <a href={ruta('/charlas')} class="sig"><span>Volver</span>Las cinco charlas</a>}
     </nav>
   </PaginaContenido>
 </Base>

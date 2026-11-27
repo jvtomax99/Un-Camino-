@@ -22,12 +22,15 @@ this file wins. The rules shared by all of Jose's projects are in
 
 ## Status (2026-11-27)
 
-Built from Richard's kit in one cloud session and live since 2026-11-27
-at https://un-camino-de-esperanza.vercel.app (Vercel project
-`un-camino-de-esperanza`, team `language-services`). Every page is still
+Built from Richard's kit in one cloud session, live since 2026-11-27.
+Moving from Vercel to GitHub Pages (Jose, 2026-11-27: keep it fully
+separate from the Interpreter Hub, which lives in the same and only Vercel
+account). New address: https://jvtomax99.github.io/Un-Camino-/. The old
+Vercel project `un-camino-de-esperanza` stays up until Pages is confirmed
+live, then it gets deleted with Jose's OK. Every page is still
 `revisado_por_solca: false`, so every page shows the draft banner and is
 noindex. Share the link only with Richard until HMH HR answers. Next: the
-contact details in Vercel, then the TO FILL list in `SPEC.md`.
+contact details in the repo's Actions variables, then the TO FILL list in `SPEC.md`.
 
 ## Rules for this repo
 
@@ -58,13 +61,17 @@ contact details in Vercel, then the TO FILL list in `SPEC.md`.
   chatbot or "ask a question" box, no analytics that track people, no
   cookies. Contact is a WhatsApp button and an email link only.
 - **Contact details never go in the repo.** Richard's WhatsApp number and
-  email come from Vercel's Environment Variables `PUBLIC_WHATSAPP_NUMBER`
-  and `PUBLIC_CONTACT_EMAIL`, read in `src/config.ts` (the one config
-  file). Until they're set, Contacto shows "por confirmar".
-- **Links start with "/" here.** Unlike Jose's GitHub Pages projects, this
-  site is served from the root of its own address on Vercel, so `/charlas`
-  is right and the content files' links depend on it. The site check
-  fails on relative links.
+  email come from the repo's Actions variables `PUBLIC_WHATSAPP_NUMBER`
+  and `PUBLIC_CONTACT_EMAIL` (Settings, Secrets and variables, Actions,
+  Variables), passed in by `.github/workflows/pages.yml` and read in
+  `src/config.ts` (the one config file). Until they're set, Contacto shows
+  "por confirmar".
+- **Every link to the site's own pages goes through `ruta()`**
+  (`src/lib/rutas.ts`). The site lives in the `/Un-Camino-/` subfolder on
+  GitHub Pages, so a bare `/charlas` in the code breaks there; the site
+  check fails on any link outside `/Un-Camino-/`. Content files still
+  write links from the root (`/programa`): `src/lib/html.ts` adds the
+  subfolder, so Richard never has to. Page links end in `/`.
 - **Images**: originals in `content/img/` (WebP, named in the content
   files as `/img/name.webp`, each with Spanish `imagen_alt`). The build
   makes phone-sized copies and a small JPEG for WhatsApp previews; every
@@ -90,39 +97,46 @@ contact details in Vercel, then the TO FILL list in `SPEC.md`.
 
 ## Commands
 
-- `npm install`, then `npm run dev` while working (http://localhost:4321),
+- `npm install`, then `npm run dev` while working
+  (http://localhost:4321/Un-Camino-/),
   `npm run build` (into `dist/`), `npm run preview` to see the built site.
 - Site check, after a build: `node .github/site-check.cjs` (every page at
   380 px and desktop, JavaScript on and off, links, alt text, draft banner,
   noindex, clinical note, preview tags, image sizes).
 - Screenshots of every page: `npm run preview`, then
-  `node tools/shots.cjs http://localhost:4321 <out-folder> [scale]`.
+  `node tools/shots.cjs http://localhost:4321/Un-Camino-/ <out-folder> [scale]`.
 
 ## Preview, checks and going live
 
-- **Hosting: Vercel**, free tier, connected to this GitHub repo; production
-  is `main`. Address: https://un-camino-de-esperanza.vercel.app (a domain
-  like `uncaminodeesperanza.ec` later, if Richard wants one). Project
-  `un-camino-de-esperanza` in the `language-services` team. The
-  team-named aliases (`...-language-services.vercel.app`) and preview
-  links ask for a Vercel login; the main address is public. The site's own address for share links
-  and previews comes from Vercel at build time
-  (`VERCEL_PROJECT_PRODUCTION_URL`, or `PUBLIC_SITE_URL` if set).
-- **Preview.** Every pushed branch gets its own Vercel preview link (Vercel
-  asks for a login to open it unless protection is turned off for
-  previews: a project setting, Jose's call). Also send Playwright
-  screenshots at 380 px first, then 1440 px, plus a short "try this" list.
-  UI changes: before and after.
+- **Hosting: GitHub Pages**, at https://jvtomax99.github.io/Un-Camino-/
+  (the path is case-sensitive). `.github/workflows/pages.yml` builds, runs
+  the site check and publishes `dist/` on every push to `main` (so merging
+  is going live), and once a day so past session dates drop off. The
+  repo's Settings, Pages, Source must be "GitHub Actions" (a repo
+  setting: Jose does it). Not on Vercel on purpose: the Interpreter Hub
+  is in Jose's one Vercel account, and he wants the two fully separate.
+- **A domain later** (like `uncaminodeesperanza.ec`): add the Actions
+  variables `SITE_URL` (`https://` plus the domain) and `BASE_PATH` (`/`),
+  and set the domain in Settings, Pages. Nothing in the code changes.
+- **Shared address.** Jose's other Pages apps also live on
+  `jvtomax99.github.io` and share browser storage. This site stores
+  nothing in the browser and has no offline worker; keep it that way, or
+  name everything with the `/Un-Camino-/` path, as his other apps do.
+- **Preview.** There are no branch previews. Build, serve, and send
+  Playwright screenshots at 380 px first, then 1440 px, plus a short "try
+  this" list. UI changes: before and after.
 - **Checks.** `.github/workflows/check.yml` ("Site checks") builds and runs
   the site check on every pull request; it must be green before asking
   Jose to push.
 - **Into `main`.** A pull request, a phone notification naming the change
   and saying it needs his "push", and buttons ("Push" first). On "Push",
-  merge it, check the live site, then one line on how to undo it (Vercel,
-  Deployments, the previous one, "Promote to Production").
+  merge it, check the live site, then one line on how to undo it (revert
+  the merge on `main`; Pages republishes the previous version).
 
 ## Working with Jose
 
+- Settings he pastes (Actions variables): one code block per field, under
+  its name and where it goes.
 - Plain English, one step at a time; he reviews from his phone.
   Screenshots beat description.
 - Before a change that touches more than one page, say what will change

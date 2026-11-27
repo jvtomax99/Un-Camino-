@@ -24,7 +24,9 @@ replace them or the SOLCA team.
 3. **Richard Caicedo**, the founder, who updates dates and text without
    calling Jose (`docs/editar-contenido.md`).
 
-Jose builds and runs it. Who signs off: Jose for the build and pushes;
+Jose builds and runs it. Hosting: GitHub Pages,
+https://jvtomax99.github.io/Un-Camino-/ (moved off Vercel 2026-11-27 so it
+shares nothing with the Interpreter Hub). Who signs off: Jose for the build and pushes;
 Richard for words that speak for him and the program; SOLCA for every
 clinical page (the `revisado_por_solca` line).
 
@@ -59,7 +61,7 @@ Dates live in `content/sesiones.md`. The Sesiones page lists every
 upcoming one; each talk page and card shows the next one for that talk,
 or "Próximamente". A past date disappears in the visitor's browser even if
 nobody rebuilds the site (without JavaScript it shows the dates as of the
-last build).
+last build; the site rebuilds once a day, 2026-11-27).
 - Done when: adding a date in `sesiones.md` shows it on Sesiones and on
   the right talks, and a past date doesn't show. ✅ 2026-11-27 (tested with
   made-up dates, then put back to empty)
@@ -67,7 +69,7 @@ last build).
 ### Sharing and contact
 Every page has a "Compartir por WhatsApp" button and preview tags (title,
 description, an 800 by 420 JPEG of its illustration). Contacto has only a
-WhatsApp button and an email link, from Vercel's environment variables.
+WhatsApp button and an email link, from the repo's Actions variables.
 - Done when: a page link pasted into WhatsApp shows its title, description
   and picture. Not verified yet: needs the live address (phase 7).
 
@@ -109,13 +111,11 @@ pronto".
 - Peer connection between caregivers, modeled on BMT InfoNet's Caring
   Connections, once there are enough families.
 - English version for donors and supporters.
-- A daily rebuild (a Vercel deploy hook on a schedule), so visitors
-  without JavaScript never see a past session.
 
 ## TO FILL (only Richard or SOLCA can give these)
 
-- [ ] Richard's WhatsApp number and public email (into Vercel, never the
-      repo)
+- [ ] Richard's WhatsApp number and public email (into the repo's Actions
+      variables, never the code)
 - [ ] Two or three lines on what he does on the unit (`sobre-richard.md`
       has a `[PENDIENTE]` box)
 - [ ] Whether the talks are free for families
@@ -161,8 +161,8 @@ From `BUILD_GUIDE.md`, section 7.
    2026-11-27
 6. [x] Medical teams page and video (waits for the video ID). 2026-11-27
 7. [ ] Check and deploy. Checks done 2026-11-27 (380 px and desktop, Spanish
-   alt text, contrast, noindex, JavaScript off). Live 2026-11-27 at
-   https://un-camino-de-esperanza.vercel.app: every page answers, the
-   preview picture is a 45 KB JPEG on the real address. Left: the contact
-   details in Vercel, and Jose's test on his phone (WhatsApp preview,
-   speed on mobile data).
+   alt text, contrast, noindex, JavaScript off). Was live on Vercel
+   2026-11-27; moving to GitHub Pages the same day. Left: Pages switched
+   on, the contact details in the Actions variables, Jose's test on his
+   phone (WhatsApp preview, speed on mobile data), then deleting the
+   Vercel project.

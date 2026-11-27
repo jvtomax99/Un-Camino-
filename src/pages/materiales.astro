@@ -4,6 +4,7 @@ import PaginaContenido from '../components/PaginaContenido.astro';
 import Ilustracion from '../components/Ilustracion.astro';
 import { pagina } from '../lib/contenido';
 import { imagen } from '../lib/imagenes';
+import { ruta } from '../lib/rutas';
 const p = await pagina('materiales');
 const materiales = p.data.materiales ?? [];
 ---
@@ -17,7 +18,7 @@ const materiales = p.data.materiales ?? [];
             <h2>{m.nombre}</h2>
             <p>{m.texto}</p>
             {m.archivo
-              ? <a class="boton boton-principal" href={m.archivo} download>Descargar (PDF)</a>
+              ? <a class="boton boton-principal" href={ruta(m.archivo)} download>Descargar (PDF)</a>
               : <span class="etiqueta">Disponible pronto</span>}
           </div>
         </li>

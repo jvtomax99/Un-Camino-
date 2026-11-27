@@ -8,6 +8,8 @@
 //  2. Browser: each page opens at 380 px and 1440 px with no script error,
 //     no failed request to the site's own files and no sideways scrolling;
 //     with JavaScript turned off it still shows its text and the menu opens.
+// The site is served from a subfolder like GitHub Pages does (BASE, default
+// /Un-Camino-/; BASE=/ for a custom domain).
 // Usage, after npm run build: node .github/site-check.cjs
 const fs = require('fs');
 const path = require('path');
@@ -15,6 +17,7 @@ const http = require('http');
 
 const ROOT = path.resolve(process.env.SITE_ROOT || 'dist');
 const CONTENT = path.resolve('content');
+const BASE = (process.env.BASE || '/Un-Camino-/').replace(/\/?$/, '/');
 const BANNER = 'Borrador: este contenido aún no ha sido revisado por el equipo de SOLCA.';
 const CLINICAL = 'Contenido educativo. Siga siempre las indicaciones de su equipo de trasplante de SOLCA.';
 const problems = [];
@@ -28,22 +31,20 @@ const front = (file) => {
 const pages = new Map(); // url path -> { file, revisado, clinico }
 for (const f of fs.readdirSync(CONTENT).filter((f) => f.endsWith('.md'))) {
   const id = f.slice(0, -3);
-  pages.set(id === 'inicio' ? '/' : `/${id}`, { file: `content/${f}`, ...front(path.join(CONTENT, f)) });
+  pages.set(id === 'inicio' ? BASE : `${BASE}${id}/`, { file: `content/${f}`, ...front(path.join(CONTENT, f)) });
 }
 for (const f of fs.readdirSync(path.join(CONTENT, 'charlas')).filter((f) => f.endsWith('.md'))) {
   const n = (fs.readFileSync(path.join(CONTENT, 'charlas', f), 'utf8').match(/^numero:\s*(\d+)/m) || [])[1];
-  pages.set(`/charlas/${n}`, { file: `content/charlas/${f}`, ...front(path.join(CONTENT, 'charlas', f)) });
+  pages.set(`${BASE}charlas/${n}/`, { file: `content/charlas/${f}`, ...front(path.join(CONTENT, 'charlas', f)) });
 }
 for (const [p, info] of pages) {
   if (!['true', 'false'].includes(info.revisado)) problems.push(`${info.file}: revisado_por_solca must be true or false`);
 }
 
-const htmlFile = (urlPath) => {
-  const clean = urlPath.replace(/\/$/, '');
-  return clean === '' ? path.join(ROOT, 'index.html') : path.join(ROOT, clean, 'index.html');
-};
+const inside = (urlPath) => urlPath.slice(BASE.length);
+const htmlFile = (urlPath) => path.join(ROOT, inside(urlPath), 'index.html');
 const resolves = (ref) => {
-  const p = decodeURIComponent(ref.split(/[?#]/)[0]);
+  const p = '/' + decodeURIComponent(ref.split(/[?#]/)[0]).slice(BASE.length);
   if (!p || p === '/') return fs.existsSync(path.join(ROOT, 'index.html'));
   const direct = path.join(ROOT, p);
   return (fs.existsSync(direct) && fs.statSync(direct).isFile()) || fs.existsSync(path.join(direct, 'index.html'));
@@ -61,7 +62,7 @@ for (const [urlPath, info] of pages) {
   while ((m = re.exec(html))) {
     for (const part of m[1].split(',').map((s) => s.trim().split(/\s+/)[0])) {
       if (!part || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(part)) continue;
-      if (!part.startsWith('/')) { problems.push(`${tag}: relative link (use one starting with "/"): ${part}`); continue; }
+      if (!part.startsWith(BASE)) { problems.push(`${tag}: link outside ${BASE} (breaks on Pages; use ruta()): ${part}`); continue; }
       if (!resolves(part)) problems.push(`${tag}: broken link or missing file ${part}`);
     }
   }
@@ -83,7 +84,7 @@ for (const [urlPath, info] of pages) {
   if (og) {
     const u = new URL(og);
     if (!/\.jpe?g$/i.test(u.pathname)) problems.push(`${tag}: og:image is not a JPEG: ${og}`);
-    if (!fs.existsSync(path.join(ROOT, u.pathname))) problems.push(`${tag}: og:image file missing: ${u.pathname}`);
+    if (!u.pathname.startsWith(BASE) || !fs.existsSync(path.join(ROOT, u.pathname.slice(BASE.length)))) problems.push(`${tag}: og:image file missing: ${u.pathname}`);
     if (process.env.VERCEL && u.protocol !== 'https:') problems.push(`${tag}: og:image is not https: ${og}`);
   }
   if (!/<html lang="es"/.test(html)) problems.push(`${tag}: page language is not es`);
@@ -107,7 +108,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
   '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain' };
 const server = http.createServer((req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]);
-  let p = path.join(ROOT, u);
+  if (!u.startsWith(BASE)) { res.writeHead(404); return res.end(); }
+  let p = path.join(ROOT, u.slice(BASE.length));
   if (!p.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
   if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');
   if (!fs.existsSync(p)) { res.writeHead(404, { 'Content-Type': 'text/html' }); return fs.createReadStream(path.join(ROOT, '404.html')).pipe(res); }
@@ -147,9 +149,9 @@ const server = http.createServer((req, res) => {
       const h1 = await page.locator('main h1').first().isVisible().catch(() => false);
       if (!h1) problems.push(`${urlPath} (no JavaScript): title not visible`);
     }
-    await page.goto(origin + '/');
+    await page.goto(origin + BASE);
     await page.locator('.nav-movil summary').click();
-    if (!(await page.locator('.nav-movil a[href="/contacto"]').isVisible())) problems.push('menu does not open without JavaScript');
+    if (!(await page.locator(`.nav-movil a[href="${BASE}contacto/"]`).isVisible())) problems.push('menu does not open without JavaScript');
     await ctx.close();
     await browser.close();
     server.close();

@@ -4,9 +4,11 @@ import { render } from 'astro:content';
 import { Image } from 'astro:assets';
 import { pagina } from '../lib/contenido';
 import { imagen } from '../lib/imagenes';
+import { htmlDe } from '../lib/html';
 const p = await pagina('inicio');
 const { Content } = await render(p);
 const img = imagen(p.data.imagen)!;
+const html = htmlDe(p);
 ---
 <Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico} imagen={img}>
   <div class="inicio">
@@ -15,7 +17,7 @@ const img = imagen(p.data.imagen)!;
       <Image src={img} alt={p.data.imagen_alt!} widths={[480, 848]} sizes="(min-width: 56rem) 34rem, 100vw" format="webp" quality={78} loading="eager" fetchpriority="high" />
     </div>
     <div class="texto wrap-texto">
-      <article class="prose"><Content /></article>
+      {html !== null ? <article class="prose" set:html={html} /> : <article class="prose"><Content /></article>}
     </div>
   </div>
 </Base>
