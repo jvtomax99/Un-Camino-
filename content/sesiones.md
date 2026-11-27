@@ -4,7 +4,8 @@ descripcion: Fechas y lugares de las próximas charlas en Guayaquil.
 clinico: false
 revisado_por_solca: false
 sesiones: []
-# Ejemplo de cómo agregar una sesión (borre el # para activarla):
+# Para agregar sesiones, REEMPLACE la línea "sesiones: []" de arriba por
+# estas líneas, sin los # (guía: docs/editar-contenido.md):
 # sesiones:
 #   - fecha: 2027-03-15
 #     hora: "10:00"

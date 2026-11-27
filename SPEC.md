@@ -141,7 +141,12 @@ non-clinical, all still `revisado_por_solca: false`:
   pronto", "Video disponible pronto", "Compartir por WhatsApp", "Escribir
   por WhatsApp", "Escribir un correo", "por confirmar", "Vea en qué momento
   del trasplante va cada charla", "Anterior", "Siguiente", "Página no
-  encontrada".
+  encontrada", "La dirección no existe o cambió.", "Ir al inicio", "Volver",
+  "Saltar al contenido", "Abrir el menú", "Ver el video: ...", "Descargar
+  (PDF)", "WhatsApp: número por confirmar", "Correo: por confirmar".
+- Speaks for the program: the heading "El programa en video" (Para
+  equipos médicos) and the WhatsApp message Contacto fills in, "Hola,
+  quisiera información sobre Un Camino de Esperanza."
 
 ## Phases
 

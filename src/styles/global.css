@@ -24,7 +24,7 @@
   --muted: var(--ink-soft);
   --link: var(--teal-text);
   --line: #e4d8c4;
-  --focus: var(--gold);
+  --focus: var(--navy);       /* on light backgrounds; gold on navy (below) */
 
   /* One color per talk (decoration only: dots, bars, borders) */
   --charla-1: var(--teal);
@@ -125,6 +125,8 @@ a:hover { text-decoration-thickness: 2px; }
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+.cabecera :focus-visible, .pie :focus-visible, .skip:focus-visible { outline-color: var(--gold); }
 
 .skip {
   position: absolute;
@@ -268,6 +270,8 @@ main:focus { outline: none; }
 .prose li::marker { color: var(--teal); }
 .prose ol li::marker { font-weight: 700; }
 .prose h1 + p { font-size: var(--fs-lead); line-height: 1.5; }
+/* A link alone on its line gets a full-size tap area */
+.prose p > a:only-child, .enlace-solo { display: inline-flex; align-items: center; min-height: var(--tap); }
 
 .pendiente {
   border: 2px dashed var(--coral);
@@ -409,6 +413,8 @@ main:focus { outline: none; }
 .lista-sesiones .fecha { font-family: var(--font-heading); font-size: var(--fs-h3); font-weight: 600; margin: 0; }
 .lista-sesiones .detalle { margin: var(--sp-1) 0 0; }
 .lista-sesiones ul { margin: var(--sp-2) 0 0; padding-left: 1.2em; }
+.lista-sesiones ul a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.lista-sesiones ul li { margin: 0; }
 .vacio {
   background: var(--sand);
   border-radius: var(--radius);

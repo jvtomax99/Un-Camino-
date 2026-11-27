@@ -3,9 +3,13 @@
 // so share links and WhatsApp previews point at the live site.
 import { defineConfig } from 'astro/config';
 
-const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-const site = process.env.PUBLIC_SITE_URL
-  || (vercelUrl ? `https://${vercelUrl}` : 'http://localhost:4321');
+const conHttps = (u) => (/^https?:\/\//.test(u) ? u : `https://${u}`).replace(/\/+$/, '');
+const elegida = process.env.PUBLIC_SITE_URL?.trim() || process.env.VERCEL_PROJECT_PRODUCTION_URL;
+if (process.env.VERCEL && !elegida) {
+  // Without it every share link and WhatsApp preview would point at localhost.
+  throw new Error('Falta la dirección del sitio: active System Environment Variables en Vercel o defina PUBLIC_SITE_URL.');
+}
+const site = elegida ? conHttps(elegida) : 'http://localhost:4321';
 
 export default defineConfig({
   site,

@@ -79,6 +79,13 @@ for (const [urlPath, info] of pages) {
   for (const p of ['og:title', 'og:description', 'og:image', 'og:url']) {
     if (!html.includes(`property="${p}"`)) problems.push(`${tag}: missing ${p} (WhatsApp preview)`);
   }
+  const og = (html.match(/property="og:image" content="([^"]+)"/) || [])[1];
+  if (og) {
+    const u = new URL(og);
+    if (!/\.jpe?g$/i.test(u.pathname)) problems.push(`${tag}: og:image is not a JPEG: ${og}`);
+    if (!fs.existsSync(path.join(ROOT, u.pathname))) problems.push(`${tag}: og:image file missing: ${u.pathname}`);
+    if (process.env.VERCEL && u.protocol !== 'https:') problems.push(`${tag}: og:image is not https: ${og}`);
+  }
   if (!/<html lang="es"/.test(html)) problems.push(`${tag}: page language is not es`);
   if (/<form\b/i.test(html)) problems.push(`${tag}: has a form (v1 has no forms)`);
   if (/\[PENDIENTE/.test(html) && !/class="pendiente"/.test(html)) problems.push(`${tag}: [PENDIENTE] text not marked as a placeholder`);

@@ -47,9 +47,11 @@ const Titulo = compacto ? 'h3' : 'h2';
 )}
 
 <script>
-  const hoy = new Intl.DateTimeFormat('en-CA', {
+  const partes = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/Guayaquil', year: 'numeric', month: '2-digit', day: '2-digit',
-  }).format(new Date());
+  }).formatToParts(new Date());
+  const p = (t: string) => partes.find((x) => x.type === t)?.value ?? '';
+  const hoy = `${p('year')}-${p('month')}-${p('day')}`;
   document.querySelectorAll<HTMLElement>('[data-sesiones]').forEach((caja) => {
     const items = [...caja.querySelectorAll<HTMLElement>('[data-fecha]')];
     items.forEach((li) => { li.hidden = (li.dataset.fecha ?? '') < hoy; });

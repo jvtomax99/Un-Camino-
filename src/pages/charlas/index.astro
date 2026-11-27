@@ -10,7 +10,7 @@ const charlas = await charlasOrdenadas();
 ---
 <Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico} imagen={imagen(charlas[0]?.data.imagen)}>
   <PaginaContenido entrada={p}>
-    <p><a href="/recorrido">Vea en qué momento del trasplante va cada charla</a></p>
+    <p><a class="enlace-solo" href="/recorrido">Vea en qué momento del trasplante va cada charla</a></p>
     <ol class="tarjetas tres">
       {charlas.map((c) => (
         <li class="tarjeta" style={`--color: var(--charla-${c.data.numero})`}>

@@ -59,6 +59,12 @@ corta de lo que se ve.
 En `content/equipos-medicos.md`, cambie `PEGAR_ID_AQUI` por el código del
 video de YouTube (las 11 letras y números después de `v=` en el enlace).
 
+## Su número de WhatsApp y su correo
+
+No van en el repositorio (es público). Jose los pone en Vercel. El número
+puede ir con el código del país (593991234567) o como se marca en Ecuador
+(0991234567); el sitio agrega el 593.
+
 ## Si algo sale mal
 
 Si el sitio no se actualiza, probablemente falta un espacio o una comilla

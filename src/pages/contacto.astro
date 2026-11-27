@@ -6,7 +6,7 @@ import { CONTACTO } from '../config';
 const p = await pagina('contacto');
 const mensaje = encodeURIComponent('Hola, quisiera información sobre Un Camino de Esperanza.');
 ---
-<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico} compartir={false}>
+<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico}>
   <PaginaContenido entrada={p}>
     <div class="contacto">
       {CONTACTO.whatsapp

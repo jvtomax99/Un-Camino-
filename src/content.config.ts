@@ -49,7 +49,9 @@ const paginas = defineCollection({
         .array(
           z.object({
             fecha: z.coerce.date(),
-            hora: z.string({ message: 'La hora va entre comillas, por ejemplo "10:00".' }),
+            hora: z
+              .string({ message: 'La hora va entre comillas, por ejemplo "10:00".' })
+              .regex(/^\d{1,2}:\d{2}$/, 'La hora se escribe así: "10:00" o "15:30".'),
             charlas: z.array(z.number().int().min(1).max(5)).min(1),
             lugar: z.string(),
           }),

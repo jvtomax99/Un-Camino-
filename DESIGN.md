@@ -19,10 +19,10 @@ multiply`, so the cream page shows through their edges.
 
 | Name | Value | Used for |
 |---|---|---|
-| `--navy` | `#12324A` | text, header, footer, main buttons |
+| `--navy` | `#12324A` | text, header, footer, main buttons, focus ring on light backgrounds |
 | `--cream` | `#FBF7EF` | page background, text on navy |
 | `--sand` | `#F3EADB` | quiet boxes (next session, clinical note) |
-| `--gold` | `#E8A33D` | draft banner background, focus ring, current menu item on navy, the sun |
+| `--gold` | `#E8A33D` | draft banner background, focus ring on navy (header, footer), current menu item on navy, the sun |
 | `--teal` | `#2E7D8C` | list bullets, talk 1 (decoration only) |
 | `--coral` | `#D9644A` | the `[PENDIENTE]` box border, talk 4 (decoration only) |
 | `--purple` | `#7A5BA6` | talk 2 (decoration only) |
@@ -84,8 +84,9 @@ and the timeline's numbered dots: talk 1 teal, talk 2 purple, talk 3 gold
   phones a "Menú" pill opens the list (a plain `<details>`, works without
   JavaScript); from 1024 px the menu sits in the header.
 - **Draft banner**: gold strip under the header with a warning triangle.
-- **Inicio**: on phones the painting fills the width and the title sits on
-  the painted sky over a navy fade; on desktop text left, painting right.
+- **Inicio**: on phones the painting fills the width and the title sits at
+  its bottom over a navy fade (picture and title share one grid cell, so
+  enlarged text grows the picture instead of spilling onto the cream); on desktop text left, painting right.
   The three links become pill buttons, the first filled.
 - **Content pages with an illustration**: picture on top on phones; on
   desktop text left, picture right and sticky.

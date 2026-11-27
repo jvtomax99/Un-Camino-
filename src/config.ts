@@ -32,7 +32,9 @@ const limpio = (v: string | undefined) => {
   return !s || s === 'YOUR_VALUE_HERE' ? null : s;
 };
 
-const numero = limpio(import.meta.env.PUBLIC_WHATSAPP_NUMBER)?.replace(/\D/g, '') || null;
+// Ecuadorian numbers typed the local way (0991234567) get the country code 593.
+const digitos = limpio(import.meta.env.PUBLIC_WHATSAPP_NUMBER)?.replace(/\D/g, '') || '';
+const numero = digitos.startsWith('0') ? `593${digitos.slice(1)}` : digitos || null;
 const email = limpio(import.meta.env.PUBLIC_CONTACT_EMAIL);
 
 export const CONTACTO = {
