@@ -22,11 +22,12 @@ this file wins. The rules shared by all of Jose's projects are in
 
 ## Status (2026-11-27)
 
-Built from Richard's kit in one cloud session: BUILD_GUIDE phases 1 to 6
-done, phase 7's checks done, not yet deployed (no Vercel project, no
-`main` branch yet). Every page is still `revisado_por_solca: false`. Next:
-connect Vercel and go live on the free `*.vercel.app` address (see
-`SPEC.md`, Phases).
+Built from Richard's kit in one cloud session and live since 2026-11-27
+at https://un-camino-de-esperanza.vercel.app (Vercel project
+`un-camino-de-esperanza`, team `language-services`). Every page is still
+`revisado_por_solca: false`, so every page shows the draft banner and is
+noindex. Share the link only with Richard until HMH HR answers. Next: the
+contact details in Vercel, then the TO FILL list in `SPEC.md`.
 
 ## Rules for this repo
 
@@ -100,8 +101,11 @@ connect Vercel and go live on the free `*.vercel.app` address (see
 ## Preview, checks and going live
 
 - **Hosting: Vercel**, free tier, connected to this GitHub repo; production
-  is `main`. Address: TO FILL (the `*.vercel.app` one first, a domain like
-  `uncaminodeesperanza.ec` later). The site's own address for share links
+  is `main`. Address: https://un-camino-de-esperanza.vercel.app (a domain
+  like `uncaminodeesperanza.ec` later, if Richard wants one). Project
+  `un-camino-de-esperanza` in the `language-services` team. The
+  team-named aliases (`...-language-services.vercel.app`) and preview
+  links ask for a Vercel login; the main address is public. The site's own address for share links
   and previews comes from Vercel at build time
   (`VERCEL_PROJECT_PRODUCTION_URL`, or `PUBLIC_SITE_URL` if set).
 - **Preview.** Every pushed branch gets its own Vercel preview link (Vercel

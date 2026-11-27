@@ -161,6 +161,8 @@ From `BUILD_GUIDE.md`, section 7.
    2026-11-27
 6. [x] Medical teams page and video (waits for the video ID). 2026-11-27
 7. [ ] Check and deploy. Checks done 2026-11-27 (380 px and desktop, Spanish
-   alt text, contrast, noindex, JavaScript off). Left: Vercel project,
-   `main` branch, environment variables, then the WhatsApp preview and
-   phone test on the live link.
+   alt text, contrast, noindex, JavaScript off). Live 2026-11-27 at
+   https://un-camino-de-esperanza.vercel.app: every page answers, the
+   preview picture is a 45 KB JPEG on the real address. Left: the contact
+   details in Vercel, and Jose's test on his phone (WhatsApp preview,
+   speed on mobile data).
