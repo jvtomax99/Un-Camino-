@@ -396,6 +396,7 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
         audio!.currentTime = t; ultimaBusqueda = performance.now();
       }
       dialogo!.classList.toggle('sin-barras', t >= BRILLO);
+      if (t > 1.15) dialogo!.classList.remove('destello');
       if (t >= POSA && !posado) posar();
       if (t >= FIN) { terminar(true); return; }
       pulso = window.setTimeout(vigilar, 100);
@@ -473,7 +474,6 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
       armar();
       dialogo!.classList.remove('en-titulo');
       dialogo!.classList.add('en-cine', 'destello');
-      setTimeout(() => dialogo!.classList.remove('destello'), 1150);
       sonido.focus({ preventScroll: true });
       // All the movements start on the same frame, from the same clock.
       inicio = document.timeline.currentTime as number;
