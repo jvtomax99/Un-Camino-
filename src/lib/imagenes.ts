@@ -17,3 +17,5 @@ export function imagen(ruta?: string | null): ImageMetadata | undefined {
 }
 
 export const imagenPorDefecto = () => imagen('/img/guayaquil.webp')!;
+// Same words as programa.md, which shows this picture.
+export const IMAGEN_POR_DEFECTO_ALT = 'Acuarela del cerro Santa Ana con su faro, casas de colores y el río Guayas.';

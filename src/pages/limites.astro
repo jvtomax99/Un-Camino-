@@ -5,6 +5,6 @@ import { pagina } from '../lib/contenido';
 import { imagen } from '../lib/imagenes';
 const p = await pagina('limites');
 ---
-<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico} imagen={imagen(p.data.imagen)}>
+<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico} imagen={imagen(p.data.imagen)} imagenAlt={p.data.imagen_alt}>
   <PaginaContenido entrada={p} />
 </Base>

@@ -61,7 +61,9 @@ and the timeline's numbered dots: talk 1 teal, talk 2 purple, talk 3 gold
 ## Fonts
 
 - Headings: **EB Garamond** (variable, weight 600), from npm
-  (`@fontsource-variable/eb-garamond`), Open Font License.
+  (`@fontsource-variable/eb-garamond`), Open Font License. Its real italic
+  is loaded too, for the home page's tagline only (never let the browser
+  fake a slant).
 - Body: **Nunito Sans** (variable), from npm
   (`@fontsource-variable/nunito-sans`), Open Font License.
 - Bundled with the site, so nothing loads from Google's servers.
@@ -94,6 +96,10 @@ and the timeline's numbered dots: talk 1 teal, talk 2 purple, talk 3 gold
   the whole card is the link.
 - **Next session**: sand box with the talk's color as a left bar.
 - **Timeline**: numbered dots joined by a dashed path; white stage cards
-  with a top border in the talk's color.
+  with a top border in the talk's color. Vertical on phones; from 1024 px
+  left to right in two rows of three (six in a row was too cramped).
 - **Clinical note**: sand strip above the footer, bold 16 px.
-- **Footer**: navy, the name, four links, "Guayaquil, Ecuador".
+- **Footer**: navy, the name (Garamond 600, like the header), four links,
+  "Guayaquil, Ecuador". It sits at the bottom of the screen even on short
+  pages.
+- **404**: the title, "Ir al inicio", and the main pages as a list.
