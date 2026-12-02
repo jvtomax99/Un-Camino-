@@ -62,6 +62,8 @@ El botón "Comenzar" de la página de inicio abre una introducción de unos
 programa y la frase de `inicio.md`, y los títulos de las charlas 1, 2, 3
 y 5. Si cambia uno de esos títulos, la introducción cambia sola. No hace
 falta tocar nada más.
+Escriba esa frase de `inicio.md` sin negritas, cursivas ni enlaces: en la
+introducción se muestra como texto simple.
 
 ## El video
 

@@ -109,25 +109,48 @@ const musica = ruta('/sonidos/introduccion.m4a');
     const saltar = dialogo.querySelector<HTMLButtonElement>('[data-saltar]')!;
     const quieto = matchMedia('(prefers-reduced-motion: reduce)');
     let audio: HTMLAudioElement | null = null;
-    let inicio = 0;          // clock when there is no music
+    let reloj = 0;           // the intro's own time, in seconds
+    let ultimoFrame = 0;
+    let ultimaBusqueda = 0;
     let corriendo = false;
     let usaMusica = false;
+    let sinSonido = false;   // the person's choice, for this visit only (never saved)
     let cuadro = 0;
     let quien: HTMLElement | null = null;
     let cerrando = false;
+    let volviendo = false;   // our own history.back() is on its way
+    let disuelto = false;
+    const restaurar = history.scrollRestoration;
 
     abrir.forEach((b) => { b.hidden = false; });
+    // A reload while the intro was open leaves its history entry behind.
+    if (history.state && history.state.intro) history.replaceState(null, '');
 
     const suave = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
     const entre = (t: number, a: number, b: number) => suave((t - a) / (b - a));
     const mezcla = (a: number[], b: number[], p: number) => a.map((v, i) => v + (b[i] - v) * p);
 
-    const ahora = () => (usaMusica && audio && !audio.paused ? audio.currentTime : (performance.now() - inicio) / 1000);
+    // The pictures never wait for the music. They keep their own time; while
+    // the music plays smoothly they follow it, and if it falls behind (slow
+    // data) it is moved to where the pictures are. If it never arrives, the
+    // intro simply plays without it.
+    function avanzar(ahora: number) {
+      const dt = Math.min(0.1, Math.max(0, (ahora - ultimoFrame) / 1000));
+      ultimoFrame = ahora;
+      const sana = !!audio && usaMusica && !audio.paused && !audio.ended && audio.readyState >= 3;
+      if (sana && audio!.currentTime > reloj - 0.3) reloj = audio!.currentTime;
+      else {
+        reloj += dt;
+        if (sana && ahora - ultimaBusqueda > 1500 && reloj < 35) { audio!.currentTime = reloj; ultimaBusqueda = ahora; }
+      }
+      return reloj;
+    }
 
     function cargar(i: number) {
       const img = cuadros[i];
       if (!img || img.src) return img?.decode?.().catch(() => {});
-      const grande = innerWidth > 900 || Math.max(innerWidth, innerHeight) * devicePixelRatio > 2200;
+      // Phones always get the light copies (mobile data); big screens the full ones.
+      const grande = innerWidth > 900;
       img.src = (grande ? img.dataset.grande : img.dataset.chica) || '';
       return img.decode?.().catch(() => {});
     }
@@ -202,7 +225,13 @@ const musica = ruta('/sonidos/introduccion.m4a');
       nombre.style.opacity = String(on);
       nombre.style.transform = mover ? `translateY(${(1 - on) * 10}px)` : 'none';
       lugar.style.opacity = String(entre(t, BRILLO + 1.9, BRILLO + 2.9));
-      // then everything dissolves onto the home page
+      // then everything dissolves onto the home page's text, already in
+      // place behind the intro
+      if (t >= FIN - 0.9 && !disuelto) {
+        disuelto = true;
+        document.querySelector<HTMLElement>('.inicio .texto')?.scrollIntoView({ block: 'start' });
+        dialogo!.classList.add('disolviendo');
+      }
       dialogo!.style.opacity = String(1 - entre(t, FIN - 0.6, FIN));
       barra.style.transform = `scaleX(${Math.min(1, t / FIN)})`;
     }
@@ -220,7 +249,7 @@ const musica = ruta('/sonidos/introduccion.m4a');
       alta = { desde: vh - h, hasta: Math.min(0, Math.max(vh - h, 0.4 * vh - 0.28 * h)) };
     }
     cuadros[cuadros.length - 1].addEventListener('load', medir);
-    addEventListener('resize', () => { if (dialogo!.open) medir(); });
+    addEventListener('resize', medir);
 
     // Where the sun of the last painting is on screen right now. It sits
     // about 32% across and 27% down the painting.
@@ -239,9 +268,9 @@ const musica = ruta('/sonidos/introduccion.m4a');
       return [r.left + px * z, r.top + py * z];
     }
 
-    function cuadroSiguiente() {
+    function cuadroSiguiente(ahora: number) {
       if (!corriendo) return;
-      const t = ahora();
+      const t = avanzar(ahora);
       // load the next pictures a little ahead
       const i = Math.floor(t / ESCENA);
       cargar(i + 1); cargar(i + 2);
@@ -250,47 +279,71 @@ const musica = ruta('/sonidos/introduccion.m4a');
       cuadro = requestAnimationFrame(cuadroSiguiente);
     }
 
+    function sinMusica() {
+      usaMusica = false;
+      sonido.disabled = true;
+      sonido.setAttribute('aria-pressed', 'true');
+      sonido.querySelector('span')!.textContent = 'Sin música';
+    }
+
     function empezar() {
       if (corriendo || cerrando) return;
       corriendo = true;
       dialogo!.classList.remove('esperando');
-      inicio = performance.now();
+      reloj = 0;
+      ultimoFrame = performance.now();
       if (audio && usaMusica) {
         audio.currentTime = 0;
-        audio.play().catch(() => { usaMusica = false; inicio = performance.now(); });
+        audio.muted = sinSonido;
+        audio.play().catch(sinMusica);
       }
       cuadro = requestAnimationFrame(cuadroSiguiente);
     }
 
-    function poner(sinSonido: boolean) {
-      if (audio) audio.muted = sinSonido;
-      sonido.setAttribute('aria-pressed', String(sinSonido));
-      sonido.querySelector('span')!.textContent = sinSonido ? 'Activar sonido' : 'Silenciar';
+    function poner(v: boolean) {
+      sinSonido = v;
+      if (audio && corriendo) audio.muted = v;
+      sonido.setAttribute('aria-pressed', String(v));
+      sonido.querySelector('span')!.textContent = v ? 'Activar sonido' : 'Silenciar';
     }
 
     function abrirIntro(ev: Event) {
+      if (volviendo || dialogo!.open) return;
       quien = ev.currentTarget as HTMLElement;
       cerrando = false;
       corriendo = false;
+      disuelto = false;
       dialogo!.style.opacity = '1';
+      dialogo!.classList.remove('disolviendo');
       dialogo!.classList.add('esperando');
+      medir();
       pintar(0);
       dialogo!.showModal();
+      history.scrollRestoration = 'manual';
       history.pushState({ intro: true }, '');
-      // The tap unlocks sound on phones: start the music now (muted until
-      // the first picture is ready), then restart it with the pictures.
+      // The tap unlocks sound on phones: start the music now, silent and from
+      // the start, then restart it with the pictures.
       usaMusica = true;
-      if (!audio) {
+      if (!audio || audio.error) {
         audio = new Audio(dialogo!.dataset.musica);
         audio.preload = 'auto';
-        audio.addEventListener('error', () => { usaMusica = false; });
+        audio.addEventListener('error', sinMusica);
       }
-      poner(false);
-      audio.volume = 0.9;
-      const listo = audio.play().then(() => { if (!corriendo) audio!.pause(); }).catch(() => { usaMusica = false; });
-      // Start when the first picture is ready, or after 4 s whatever happens.
-      const primera = Promise.all([cargar(0), listo, new Promise((r) => setTimeout(r, 600))]);
-      Promise.race([primera, new Promise((r) => setTimeout(r, 4000))]).then(empezar);
+      sonido.disabled = false;
+      poner(sinSonido);
+      const a = audio;
+      a.muted = true;
+      a.currentTime = 0;
+      a.play().then(() => { if (!corriendo) a.pause(); }).catch(() => {});
+      const musicaLista = new Promise<void>((r) => {
+        if (a.readyState >= 3) r();
+        a.addEventListener('canplay', () => r(), { once: true });
+        a.addEventListener('error', () => r(), { once: true });
+      });
+      // Start when the first picture and the music are ready, or after 4 s
+      // whatever happens (the pictures never wait longer than that).
+      const listos = Promise.all([cargar(0), musicaLista, new Promise((r) => setTimeout(r, 600))]);
+      Promise.race([listos, new Promise((r) => setTimeout(r, 4000))]).then(empezar);
       cargar(1);
     }
 
@@ -299,30 +352,29 @@ const musica = ruta('/sonidos/introduccion.m4a');
       cerrando = true;
       corriendo = false;
       cancelAnimationFrame(cuadro);
-      if (audio) { audio.pause(); }
+      if (audio) audio.pause();
       if (dialogo!.open) dialogo!.close();
       const luego = () => {
+        history.scrollRestoration = restaurar;
         if (alFinal) {
-          // land on the home page's text, as if the sun had opened it
-          const texto = document.querySelector<HTMLElement>('.inicio .texto');
-          texto?.scrollIntoView({ behavior: quieto.matches ? 'auto' : 'smooth', block: 'start' });
+          // already on the home page's text (moved there behind the intro)
           document.getElementById('contenido')?.focus({ preventScroll: true });
         } else {
           quien?.focus({ preventScroll: true });
         }
       };
-      // Going back in history restores the old scroll: move only after it.
       if (history.state && history.state.intro) {
-        addEventListener('popstate', () => setTimeout(luego, 30), { once: true });
+        volviendo = true;
+        addEventListener('popstate', () => { volviendo = false; luego(); }, { once: true });
         history.back();
       } else luego();
     }
 
     abrir.forEach((b) => b.addEventListener('click', abrirIntro));
     saltar.addEventListener('click', () => terminar(false));
-    sonido.addEventListener('click', () => poner(!(audio?.muted)));
+    sonido.addEventListener('click', () => poner(!sinSonido));
     dialogo.addEventListener('cancel', (ev) => { ev.preventDefault(); terminar(false); });
-    addEventListener('popstate', () => { if (dialogo!.open) terminar(false); });
+    addEventListener('popstate', () => { if (!volviendo && dialogo!.open) terminar(false); });
   }
 </script>
 
@@ -332,6 +384,8 @@ const musica = ruta('/sonidos/introduccion.m4a');
     margin: 0; padding: 0; border: 0; background: var(--navy); color: var(--cream); overflow: hidden;
   }
   .intro::backdrop { background: var(--navy); }
+  /* The last half second: the page shows through as the intro fades. */
+  .intro.disolviendo, .intro.disolviendo::backdrop { background: transparent; }
   .intro-escena-caja { position: absolute; inset: 0; overflow: hidden; }
   .intro-cuadro {
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
@@ -423,6 +477,7 @@ const musica = ruta('/sonidos/introduccion.m4a');
     border-radius: 999px; border: 1.5px solid rgb(251 247 239 / 0.6); background: rgb(18 50 74 / 0.82);
     color: var(--cream); font: 700 var(--fs-small) / 1 var(--font-body); cursor: pointer;
   }
+  .intro-boton:disabled { opacity: 0.7; cursor: default; }
   .intro-boton:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .intro-boton .sin, .intro-boton[aria-pressed="true"] .con { display: none; }
   .intro-boton[aria-pressed="true"] .sin { display: block; }

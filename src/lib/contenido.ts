@@ -29,7 +29,11 @@ export async function escenasIntro() {
   const charlas = await charlasOrdenadas();
   const charla = (n: number) => charlas.find((c) => c.data.numero === n);
   // The tagline: the first paragraph after the title in inicio.md.
-  const lema = (inicio.body ?? '').split(/\n\s*\n/).map((s) => s.trim()).find((s) => s && !s.startsWith('#')) ?? '';
+  // Plain text only: bold, italics or a link in it would otherwise show their marks.
+  const lema = ((inicio.body ?? '').split(/\n\s*\n/).map((s) => s.trim()).find((s) => s && !s.startsWith('#')) ?? '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`]+/g, '')
+    .replace(/\s+/g, ' ');
   const deCharla = (n: number) => {
     const c = charla(n);
     return { imagen: c?.data.imagen, alt: c?.data.imagen_alt, texto: c ? nombreCorto(c.data.titulo) : '' };

@@ -129,9 +129,12 @@ edge. Without JavaScript it isn't there.
   6.2). Then everything dissolves onto the home page's text. (Jose,
   2026-12-02: the first ending, a plain cream-to-gold screen with the
   name in navy, was "bland".)
-- **Lines**: EB Garamond 600, cream on a navy fade at the bottom (the
-  tagline in the real italic); 32 px on phones, 44 px from 896 px.
-- **Controls**: "Silenciar" and "Saltar" pills, navy at 82% with a cream
+- **Lines**: EB Garamond 600, cream on a navy fade at the bottom. Talk
+  titles 32 px on phones, 44 px from 896 px; the program's name about
+  42 px (11vw at most) and 56 px; the tagline, in the real italic, 24 px
+  and 32 px.
+- **Controls**: "Silenciar" ("Sin música" and dimmed if the music can't
+  load) and "Saltar" pills, navy at 82% with a cream
   border, 48 px tall, always on screen; a 3 px gold progress line at the
   bottom.
 - **Reduced motion**: no camera moves, light drift or wash growth; the

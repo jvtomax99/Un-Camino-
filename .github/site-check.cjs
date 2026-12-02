@@ -229,8 +229,28 @@ const server = http.createServer((req, res) => {
           await page.waitForTimeout(400);
           if (await page.evaluate(() => document.querySelector('[data-intro]')?.open)) problems.push('home intro: "Saltar" does not close it');
           if (!(await page.evaluate(() => document.activeElement?.classList.contains('comenzar')))) problems.push('home intro: after "Saltar" the focus is not back on "Comenzar"');
+          if (await page.evaluate(() => history.state && history.state.intro)) problems.push('home intro: closing it leaves its entry in the history (Back would do nothing)');
+          // Esc closes it too.
+          await boton.click();
+          await page.waitForTimeout(800);
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(400);
+          if (await page.evaluate(() => document.querySelector('[data-intro]')?.open)) problems.push('home intro: Esc does not close it');
         }
       }
+      await ctx.close();
+    }
+    // The intro on slow mobile data: the music never arrives. The pictures
+    // must still play (silently), never a blank screen.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 380, height: 800 } });
+      const page = await ctx.newPage();
+      await page.route('**/*.m4a', () => {}); // never answers
+      await page.goto(origin + BASE, { waitUntil: 'load' });
+      await page.locator('.comenzar').click();
+      await page.waitForTimeout(7000);
+      const shown = await page.evaluate(() => Math.max(...[...document.querySelectorAll('.intro-cuadro')].map((i) => +getComputedStyle(i).opacity)));
+      if (shown < 0.5) problems.push('home intro: with the music stuck downloading, the intro shows no picture after 7 s');
       await ctx.close();
     }
     await browser.close();

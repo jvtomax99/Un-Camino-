@@ -88,11 +88,11 @@ name, the talk titles of talks 1, 2, 3 and 5, and the tagline). Jose,
 2026-12-02: home page only, tap to start, the watercolors animated in the
 page (no video file). "Saltar" and the sound button are always on screen;
 Esc and Back close it. It ends on the home page's text. Nothing of it
-downloads before the tap (about 360 KB of pictures plus 250 KB of music
-on a phone after it), nothing is saved on the phone, and without
+downloads before the tap (after it, about 360 KB of pictures plus 250 KB
+of music on a phone; about 1 MB of pictures on a computer), nothing is saved on the phone, and without
 JavaScript the button isn't shown.
 - Done when: on a 380 px phone, tapping Comenzar plays the intro with
-  music; Saltar and the sound button work at any moment; it ends on the
+  music, and still plays (silent) if the music is slow or never arrives; Saltar and the sound button work at any moment; it ends on the
   home page's text; with JavaScript off the home page is unchanged;
   nothing of the intro downloads before the tap; every published file is
   under 300 KB; the site check is green. ✅ 2026-12-02 (site check,
@@ -169,7 +169,8 @@ non-clinical, all still `revisado_por_solca: false`:
   equipos médicos) and the WhatsApp message Contacto fills in, "Hola,
   quisiera información sobre Un Camino de Esperanza."
 - Added 2026-12-02 (the intro): "Comenzar", "Introducción con música, 35
-  segundos", "Saltar", "Silenciar", "Activar sonido", "Guayaquil, Ecuador" (the footer's words, on the
+  segundos", "Saltar", "Silenciar", "Activar sonido", "Sin música" (when the music
+  can't load), "Guayaquil, Ecuador" (the footer's words, on the
   intro's last screen), and the intro's name
   for screen readers, "Introducción: Un Camino de Esperanza". The intro's
   lines themselves are Richard's (from the content files), but showing
