@@ -1,7 +1,8 @@
 ---
-// The intro on the home page: about 35 seconds of the watercolors with slow
-// camera moves, a drifting gold light and an original soft music track
-// (tools/musica/compose.py). Opt-in: nothing of it downloads until someone
+// The intro on the home page: a title screen, then about 32 seconds of the
+// watercolors (four of them gently animated clips) with slow camera moves,
+// sun shafts and dust, and a soft music track, ending as the last painting
+// glides into the home page's own painting. Opt-in: nothing of it downloads until someone
 // taps "Comenzar", nothing is saved on the phone, and without JavaScript the
 // button stays hidden and the home page is as before. "Saltar", the sound
 // button, Esc and Back close it at any moment. The lines come from the
@@ -52,8 +53,30 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
     <div class="intro-papel"></div>
     <div class="intro-sombra"></div>
     <div class="intro-velo"></div>
+    <div class="intro-haces"></div>
+    <canvas class="intro-polvo"></canvas>
   </div>
-  <div class="intro-espera" aria-hidden="true"></div>
+  <i class="intro-barra arriba" aria-hidden="true"></i>
+  <i class="intro-barra abajo" aria-hidden="true"></i>
+  <i class="intro-destello" aria-hidden="true"></i>
+  {/* The title screen: the mark, the name, the music loading, then the choice. */}
+  <div class="intro-titulo">
+    <svg class="titulo-marca" width="96" height="96" viewBox="0 0 64 64" aria-hidden="true">
+      <circle class="tm-sol" cx="32" cy="27" r="13" fill="#E8A33D" />
+      <path class="tm-trazo" d="M10 56c9-7 16-10 22-17" pathLength="1" fill="none" stroke="#FBF7EF" stroke-width="4.5" stroke-linecap="round" />
+      <path class="tm-trazo" d="M54 56c-9-7-16-10-22-17" pathLength="1" fill="none" stroke="#FBF7EF" stroke-width="4.5" stroke-linecap="round" />
+    </svg>
+    <p class="titulo-nombre">{SITIO.nombre}</p>
+    <p class="titulo-sub">Charlas para familias de trasplante</p>
+    <div class="titulo-carga" role="status"><div class="carga-barra"><i></i></div><span>Preparando el camino</span></div>
+    <div class="titulo-entrar" hidden>
+      <button type="button" class="entrar" data-entrar="musica">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Comenzar con música
+      </button>
+      <button type="button" class="entrar simple" data-entrar="silencio">Comenzar sin sonido</button>
+    </div>
+  </div>
   <div class="intro-lineas">
     {escenas.map((e, i) => (
       <p class:list={['intro-linea', { 'es-titulo': e.titulo, 'es-lema': e.lema }]} data-n={i}>{e.texto}</p>
@@ -84,13 +107,14 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
 </dialog>
 
 <script>
-  // Timings follow the music: 72 beats a minute in 3/4, a bar is 2.5 s, each
-  // picture is two bars. The sunrise chord lands at 30 s.
+  // Timings follow the music (public/sonidos/introduccion-2.m4a): it is
+  // fullest at about 23 to 27 s and fades out by 31 s.
   const ESCENA = 4.5;  // one picture (the music is about 31 s; the pictures follow it)
   const CRUCE = 0.8; // half of a crossfade, either side of a scene change
   const SOL = 25.4;   // the tagline gives way at SOL + 2.2
   const BRILLO = 27.2; // dawn, as the music opens up: light grows from the painted sun, the mark draws itself
-  const FIN = 31.8;    // the intro closes (the music has faded out by 32.6)
+  const FIN = 31.9;    // the intro closes (the music has faded out by 32.6)
+  const POSA = FIN - 1.1; // the film settles into the home page's painting (then dissolves)
 
   // Camera for each picture: [scale, x %, y %] at the start and at the end.
   // Translations stay within (scale - 1) / (2 * scale) so no edge ever shows.
@@ -125,6 +149,11 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
     const luz = dialogo.querySelector<HTMLElement>('.intro-luz')!;
     const lavado = dialogo.querySelector<HTMLElement>('.intro-lavado')!;
     const barra = dialogo.querySelector<HTMLElement>('.intro-progreso span')!;
+    const finBloque = dialogo.querySelector<HTMLElement>('.intro-fin')!;
+    const polvo = dialogo.querySelector<HTMLCanvasElement>('.intro-polvo')!;
+    const carga = dialogo.querySelector<HTMLElement>('.carga-barra i')!;
+    const entrarCaja = dialogo.querySelector<HTMLElement>('.titulo-entrar')!;
+    const entrar = [...dialogo.querySelectorAll<HTMLButtonElement>('[data-entrar]')];
     const sonido = dialogo.querySelector<HTMLButtonElement>('[data-sonido]')!;
     const saltar = dialogo.querySelector<HTMLButtonElement>('[data-saltar]')!;
     const quieto = matchMedia('(prefers-reduced-motion: reduce)');
@@ -139,7 +168,6 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
     let quien: HTMLElement | null = null;
     let cerrando = false;
     let volviendo = false;   // our own history.back() is on its way
-    let disuelto = false;
     const restaurar = history.scrollRestoration;
 
     abrir.forEach((b) => { b.hidden = false; });
@@ -168,14 +196,46 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
 
     // A clip loads ahead; its painting only if the clip may not be ready in
     // time (or for the first picture, so the intro can start at once).
-    function cargarClip(i: number) {
-      const v = clips[i];
-      if (!v || !conClips() || v.src) return;
-      v.preload = 'auto';
-      v.src = v.dataset.clip || '';
-      v.load();
+    // The clips download one at a time, in order, as whole files, and only
+    // then go into their player: a clip that is used has fully arrived, so it
+    // can't stall halfway, and phones can't hold back its loading. A picture
+    // that has already started as a painting skips its clip. Kept for this
+    // visit only (in memory), never saved.
+    const clipUrl: (string | undefined)[] = [];
+    const clipParte: number[] = [];
+    let clipCola = 0;
+    let clipAbort: AbortController | null = null;
+    let clipBajando = false;
+    function bajarClips() {
+      if (clipBajando || !conClips() || !window.fetch) return;
+      while (clipCola < cuadros.length && (!clips[clipCola] || clipUrl[clipCola] || decidido[clipCola])) clipCola++;
+      if (clipCola >= cuadros.length) return;
+      const i = clipCola, v = clips[i]!;
+      clipBajando = true;
+      clipAbort = new AbortController();
+      fetch(v.dataset.clip || '', { signal: clipAbort.signal }).then(async (res) => {
+        if (!res.ok || !res.body) throw new Error('clip');
+        const total = Number(res.headers.get('content-length')) || 0;
+        const trozos: Uint8Array[] = [];
+        let n = 0;
+        const lector = res.body.getReader();
+        for (;;) {
+          const { done, value } = await lector.read();
+          if (done) break;
+          trozos.push(value); n += value.length;
+          if (total) clipParte[i] = n / total;
+        }
+        clipUrl[i] = URL.createObjectURL(new Blob(trozos, { type: 'video/mp4' }));
+        v.src = clipUrl[i]!;
+        v.load();
+      }).catch(() => {}).finally(() => {
+        clipParte[i] = 1;
+        clipBajando = false;
+        clipCola = Math.max(clipCola, i + 1);
+        if (dialogo!.open && !cerrando) bajarClips();
+      });
     }
-    function clipListo(i: number) { const v = clips[i]; return !!v && !!v.src && v.readyState >= 3 && !v.error; }
+    function clipListo(i: number) { const v = clips[i]; return !!v && !!clipUrl[i] && v.readyState >= 3 && !v.error; }
     function cargar(i: number) {
       const img = cuadros[i];
       if (!img || img.src) return img?.decode?.().catch(() => {});
@@ -188,6 +248,7 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
     function pintar(t: number) {
       const mover = !quieto.matches;
       cuadros.forEach((pintura, i) => {
+        if (posado && i === cuadros.length - 1) return; // it is gliding into the page
         const a = i * ESCENA, b = (i + 1) * ESCENA;
         const ultima = i === cuadros.length - 1;
         // Clip or painting: decided once, when the picture starts to show,
@@ -196,7 +257,12 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
         if (v && !decidido[i] && t >= (i === 0 ? 0 : a - CRUCE)) {
           decidido[i] = true;
           usaClip[i] = conClips() && clipListo(i);
-          if (usaClip[i]) { v.currentTime = 0; v.play().catch(() => { usaClip[i] = false; }); }
+          if (usaClip[i]) {
+            v.style.visibility = 'visible';
+            v.currentTime = 0;
+            // refused (an iPhone in Low Power Mode): the painting, loaded ahead, plays instead
+            v.play().catch(() => { usaClip[i] = false; cargar(i); });
+          }
         }
         const img: HTMLElement = v && usaClip[i] ? v : pintura;
         const otro: HTMLElement | undefined = v ? (img === v ? pintura : v) : undefined;
@@ -267,14 +333,16 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
       nombre.style.opacity = String(on);
       nombre.style.transform = mover ? `translateY(${(1 - on) * 10}px)` : 'none';
       lugar.style.opacity = String(entre(t, BRILLO + 1.9, BRILLO + 2.9));
-      // then everything dissolves onto the home page's text, already in
-      // place behind the intro
-      if (t >= FIN - 0.9 && !disuelto) {
-        disuelto = true;
-        document.querySelector<HTMLElement>('.inicio .texto')?.scrollIntoView({ block: 'start' });
-        dialogo!.classList.add('disolviendo');
-      }
-      dialogo!.style.opacity = String(1 - entre(t, FIN - 0.6, FIN));
+      // The ending gives way, and the film settles into the home painting.
+      const cede = 1 - entre(t, POSA - 0.7, POSA);
+      finBloque.style.opacity = String(cede);
+      velo.style.opacity = String(entre(t, BRILLO, BRILLO + 1.4) * cede);
+      alba.style.opacity = String((donde ? e : 0) * (0.35 + 0.65 * cede));
+      if (t >= POSA && !posado) posar();
+      // The letterbox bars open for the dawn.
+      dialogo!.classList.toggle('sin-barras', t >= BRILLO);
+      if (mover) dibujarPolvo(t);
+      dialogo!.style.opacity = String(1 - entre(t, FIN - 0.3, FIN));
       barra.style.transform = `scaleX(${Math.min(1, t / FIN)})`;
     }
 
@@ -310,18 +378,88 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
       return [r.left + px * z, r.top + py * z];
     }
 
+    // Dust in the light: a few warm motes drifting up, drawn on one canvas.
+    const motas = Array.from({ length: 34 }, (_, k) => ({
+      x: (k * 0.6180339) % 1, y: (k * 0.4142135) % 1, r: 0.6 + ((k * 7) % 5) * 0.45,
+      v: 0.006 + ((k * 13) % 7) * 0.0018, f: (k * 1.7) % 6.28,
+    }));
+    function dibujarPolvo(t: number) {
+      const k = Math.min(devicePixelRatio || 1, 1.5);
+      const w = Math.round(innerWidth * k), h = Math.round(innerHeight * k);
+      if (polvo.width !== w || polvo.height !== h) { polvo.width = w; polvo.height = h; }
+      const c = polvo.getContext('2d');
+      if (!c) return;
+      c.clearRect(0, 0, w, h);
+      for (const m of motas) {
+        const y = ((m.y - t * m.v) % 1 + 1) % 1;
+        const x = m.x + Math.sin(t * 0.4 + m.f) * 0.02;
+        const a = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 1.3 + m.f));
+        c.fillStyle = `rgba(255, 236, 196, ${a})`;
+        c.beginPath(); c.arc(x * w, y * h, m.r * k * 1.6, 0, 6.2832); c.fill();
+      }
+    }
+
+    // The landing: the page goes back to its top, behind the intro, and the
+    // last painting glides into the home page's painting (same place, same
+    // crop, same corners) while everything else fades, so the film becomes
+    // the page.
+    let posado = false;
+    function posar() {
+      posado = true;
+      scrollTo(0, 0);
+      dialogo!.classList.add('disolviendo', 'posando');
+      const img = cuadros[cuadros.length - 1];
+      const destino = document.querySelector<HTMLImageElement>('.portada img');
+      if (!destino || quieto.matches || !img.animate) return;
+      const a = img.getBoundingClientRect(), r = destino.getBoundingClientRect();
+      const cs = getComputedStyle(destino);
+      const desde = getComputedStyle(img).objectPosition;
+      img.classList.remove('a-lo-ancho');
+      Object.assign(img.style, { inset: 'auto', transform: 'none', objectFit: 'cover', zIndex: '30' });
+      const caja = (b: DOMRect) => ({ left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
+      img.animate([
+        { ...caja(a), objectPosition: desde, borderRadius: '0px' },
+        { ...caja(r), objectPosition: cs.objectPosition, borderRadius: cs.borderRadius },
+      ], { duration: (FIN - 0.3 - POSA) * 1000, easing: 'cubic-bezier(.6, 0, .25, 1)', fill: 'forwards' });
+    }
+
+    // The title screen: shows how much of the start has arrived (the music,
+    // the first clips and pictures), then the two ways in. Never waits more
+    // than 5 s: what isn't there by then plays as a still or in silence.
+    let espera = 0;
+    function mirarCarga(desde: number) {
+      if (!dialogo!.open || corriendo) return;
+      const parte = (m?: HTMLMediaElement) => {
+        if (!m || !m.src || m.error) return 1;
+        if (m.readyState >= 4) return 1;
+        const d = m.duration, b = m.buffered.length ? m.buffered.end(m.buffered.length - 1) : 0;
+        return d > 0 ? Math.min(1, b / Math.min(d, 8)) : 0;
+      };
+      const img0 = cuadros[0];
+      const deClip = (i: number) => (!clips[i] || !conClips() ? 1 : clipParte[i] || 0);
+      const partes = [parte(audio ?? undefined), deClip(0), deClip(1), img0.complete && img0.naturalWidth ? 1 : 0];
+      const hecho = partes.reduce((a, b) => a + b, 0) / partes.length;
+      carga.style.transform = `scaleX(${hecho})`;
+      const pasado = performance.now() - desde;
+      // the buttons come after the name has appeared (about 3 s), never later than 5 s
+      if ((hecho >= 0.999 && pasado > 3000) || pasado > 5000) {
+        dialogo!.classList.add('listo');
+        entrarCaja.hidden = false;
+        if (!entrarCaja.contains(document.activeElement)) entrar[0].focus({ preventScroll: true });
+        return;
+      }
+      espera = window.setTimeout(() => mirarCarga(desde), 150);
+    }
+
     function cuadroSiguiente(ahora: number) {
       if (!corriendo) return;
       const t = avanzar(ahora);
       // load the next pictures a little ahead
       const i = Math.floor(t / ESCENA);
-      for (const k of [i + 1, i + 2]) {
-        if (clips[k] && conClips()) {
-          cargarClip(k);
-          // the clip is late: fetch the painting too, as a stand-in
-          if (t > k * ESCENA - 3 && !clipListo(k)) cargar(k);
-        } else cargar(k);
-      }
+      // the paintings always load a little ahead: they are small, and they
+      // stand in for any clip that isn't there in time
+      cargar(i + 1); cargar(i + 2);
+      bajarClips();
       pintar(t);
       if (t >= FIN) { terminar(true); return; }
       cuadro = requestAnimationFrame(cuadroSiguiente);
@@ -337,7 +475,11 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
     function empezar() {
       if (corriendo || cerrando) return;
       corriendo = true;
-      dialogo!.classList.remove('esperando');
+      clearTimeout(espera);
+      dialogo!.classList.remove('esperando', 'en-titulo');
+      dialogo!.classList.add('en-cine', 'destello');
+      setTimeout(() => dialogo!.classList.remove('destello'), 900);
+      sonido.focus({ preventScroll: true });
       reloj = 0;
       ultimoFrame = performance.now();
       if (audio && usaMusica) {
@@ -360,17 +502,21 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
       quien = ev.currentTarget as HTMLElement;
       cerrando = false;
       corriendo = false;
-      disuelto = false;
+      posado = false;
       dialogo!.style.opacity = '1';
-      dialogo!.classList.remove('disolviendo');
-      dialogo!.classList.add('esperando');
+      dialogo!.getAnimations?.({ subtree: true }).forEach((a) => a.cancel());
+      cuadros[cuadros.length - 1].style.cssText = '';
+      dialogo!.classList.remove('posando', 'disolviendo', 'en-cine', 'listo', 'sin-barras', 'destello');
+      dialogo!.classList.add('en-titulo');
+      entrarCaja.hidden = true;
+      carga.style.transform = 'scaleX(0)';
       medir();
       pintar(0);
       dialogo!.showModal();
       history.scrollRestoration = 'manual';
       history.pushState({ intro: true }, '');
-      // The tap unlocks sound on phones: start the music now, silent and from
-      // the start, then restart it with the pictures.
+      // Load the start while the title shows; the music plays from the second
+      // tap ("Comenzar con música"), which is what lets a phone play sound.
       usaMusica = true;
       if (!audio || audio.error) {
         audio = new Audio(dialogo!.dataset.musica);
@@ -378,30 +524,13 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
         audio.addEventListener('error', sinMusica);
       }
       sonido.disabled = false;
-      poner(sinSonido);
-      const a = audio;
-      a.muted = true;
-      a.currentTime = 0;
-      a.play().then(() => { if (!corriendo) a.pause(); }).catch(() => {});
-      const musicaLista = new Promise<void>((r) => {
-        if (a.readyState >= 3) r();
-        a.addEventListener('canplay', () => r(), { once: true });
-        a.addEventListener('error', () => r(), { once: true });
-      });
-      // Start when the first picture and the music are ready, or after 4 s
-      // whatever happens (the pictures never wait longer than that).
+      audio.load();
       decidido.length = 0; usaClip.length = 0;
-      cargarClip(0); cargarClip(1);
-      const clipCero = new Promise<void>((r) => {
-        const v = clips[0];
-        if (!v || !v.src || v.readyState >= 3) return r();
-        v.addEventListener('canplay', () => r(), { once: true });
-        v.addEventListener('error', () => r(), { once: true });
-        setTimeout(r, 1500); // never wait long for it: the painting can open instead
-      });
-      const listos = Promise.all([cargar(0), musicaLista, clipCero, new Promise((r) => setTimeout(r, 600))]);
-      Promise.race([listos, new Promise((r) => setTimeout(r, 4000))]).then(empezar);
-      if (!clips[1] || !conClips()) cargar(1);
+      cargar(0); cargar(cuadros.length - 1);
+      clipCola = 0;
+      cargar(1);
+      bajarClips();
+      mirarCarga(performance.now());
     }
 
     function terminar(alFinal: boolean) {
@@ -409,17 +538,16 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
       cerrando = true;
       corriendo = false;
       cancelAnimationFrame(cuadro);
+      clearTimeout(espera);
       if (audio) audio.pause();
       clips.forEach((v) => v?.pause());
+      clipAbort?.abort();
       if (dialogo!.open) dialogo!.close();
       const luego = () => {
         history.scrollRestoration = restaurar;
-        if (alFinal) {
-          // already on the home page's text (moved there behind the intro)
-          document.getElementById('contenido')?.focus({ preventScroll: true });
-        } else {
-          quien?.focus({ preventScroll: true });
-        }
+        // the intro became the home painting: back on the button under it
+        quien?.focus({ preventScroll: true });
+        if (alFinal) scrollTo(0, 0);
       };
       if (history.state && history.state.intro) {
         volviendo = true;
@@ -429,6 +557,16 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
     }
 
     abrir.forEach((b) => b.addEventListener('click', abrirIntro));
+    entrar.forEach((b) => b.addEventListener('click', () => {
+      poner(b.dataset.entrar === 'silencio');
+      // Start the music inside this tap, so phones allow the sound.
+      if (audio && usaMusica) {
+        audio.muted = sinSonido;
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      }
+      empezar();
+    }));
     saltar.addEventListener('click', () => terminar(false));
     sonido.addEventListener('click', () => poner(!sinSonido));
     dialogo.addEventListener('cancel', (ev) => { ev.preventDefault(); terminar(false); });
@@ -444,6 +582,10 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
   .intro::backdrop { background: var(--navy); }
   /* The last half second: the page shows through as the intro fades. */
   .intro.disolviendo, .intro.disolviendo::backdrop { background: transparent; }
+  /* The landing: only the gliding painting stays. */
+  .intro.posando :is(.intro-escena-caja > :not(img[data-n="5"]), .intro-lineas, .intro-fin, .intro-controles, .intro-progreso, .intro-barra) {
+    opacity: 0 !important; transition: opacity .45s ease-out;
+  }
   .intro-escena-caja { position: absolute; inset: 0; overflow: hidden; }
   .intro-cuadro {
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
@@ -488,14 +630,6 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
     position: absolute; inset: auto 0 0 0; height: 62%; z-index: 14; opacity: 0; pointer-events: none;
     background: linear-gradient(to bottom, rgb(18 50 74 / 0), rgb(18 50 74 / 0.85) 38%, var(--navy) 75%);
   }
-  /* Waiting for the first picture: a small sun breathing on navy. */
-  .intro-espera {
-    position: absolute; z-index: 16; top: 50%; left: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px;
-    border-radius: 50%; background: var(--gold); display: none;
-    animation: intro-respira 1.6s ease-in-out infinite alternate;
-  }
-  .intro.esperando .intro-espera { display: block; }
-  @keyframes intro-respira { from { transform: scale(0.85); opacity: 0.6; } to { transform: scale(1.1); opacity: 1; } }
 
   .intro-lineas {
     position: absolute; inset: auto 0 0 0; z-index: 15; display: grid;
@@ -535,6 +669,83 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
     border-radius: 999px; border: 1.5px solid rgb(251 247 239 / 0.6); background: rgb(18 50 74 / 0.82);
     color: var(--cream); font: 700 var(--fs-small) / 1 var(--font-body); cursor: pointer;
   }
+  /* ---------- The title screen ---------- */
+  .intro-titulo {
+    position: absolute; inset: 0; z-index: 18; display: none; place-content: center; justify-items: center;
+    gap: var(--sp-3); padding: var(--sp-7) var(--gutter); text-align: center;
+  }
+  .intro.en-titulo .intro-titulo { display: grid; }
+  /* Behind it, the home painting drifting under a navy dusk. */
+  .intro.en-titulo img.intro-cuadro[data-n="5"] {
+    opacity: 1 !important; visibility: visible !important; z-index: 1 !important;
+    animation: titulo-deriva 16s ease-out both;
+  }
+  .intro.en-titulo .intro-escena-caja::after {
+    content: ''; position: absolute; inset: 0; z-index: 15;
+    background: radial-gradient(120% 70% at 50% 42%, rgb(18 50 74 / 0.45), rgb(18 50 74 / 0.88) 70%, #0b2133);
+  }
+  @keyframes titulo-deriva { from { transform: scale(1.18) translateY(-3%); } to { transform: scale(1.06) translateY(1%); } }
+  .titulo-marca { overflow: visible; filter: drop-shadow(0 0 18px rgb(232 163 61 / 0.45)); }
+  .tm-trazo { stroke-dasharray: 1; stroke-dashoffset: 1; animation: tm-traza 1.4s cubic-bezier(.5, 0, .2, 1) .2s forwards; }
+  .tm-sol { opacity: 0; transform-box: fill-box; transform-origin: center; animation: tm-sale 1.1s cubic-bezier(.2, 1.2, .35, 1) 1.2s both; }
+  @keyframes tm-traza { to { stroke-dashoffset: 0; } }
+  @keyframes tm-sale { from { opacity: 0; transform: translateY(10px) scale(.7); } to { opacity: 1; transform: none; } }
+  .titulo-nombre {
+    margin: var(--sp-2) 0 0; max-width: 12ch; font-family: var(--font-heading); font-weight: 600; line-height: 1.02;
+    font-size: min(3.6rem, 14vw); color: var(--cream); text-shadow: 0 2px 2px rgb(11 33 51 / 0.4), 0 14px 44px rgb(11 33 51 / 0.7);
+    animation: titulo-nombre 1.6s cubic-bezier(.2, .8, .2, 1) 1.5s both;
+  }
+  @keyframes titulo-nombre { from { opacity: 0; transform: translateY(14px) scale(.96); letter-spacing: .05em; } }
+  .titulo-sub {
+    margin: 0; display: flex; align-items: center; gap: var(--sp-3); color: var(--gold);
+    font-size: var(--fs-small); font-weight: 700; letter-spacing: .06em;
+    animation: titulo-entra 1s ease-out 2.4s both;
+  }
+  .titulo-sub::before, .titulo-sub::after { content: ''; width: 28px; height: 1px; background: currentColor; opacity: .6; }
+  @media (max-width: 26rem) { .titulo-sub::before, .titulo-sub::after { display: none; } }
+  @keyframes titulo-entra { from { opacity: 0; transform: translateY(8px); } }
+  .titulo-carga { display: grid; justify-items: center; gap: var(--sp-3); margin-top: var(--sp-6); color: var(--cream); font-size: var(--fs-small); animation: titulo-entra .8s ease-out 2.6s both; }
+  .carga-barra { width: min(240px, 60vw); height: 4px; border-radius: 4px; background: rgb(251 247 239 / 0.18); overflow: hidden; }
+  .carga-barra i { display: block; height: 100%; background: linear-gradient(90deg, #f3c77d, var(--gold)); transform-origin: left; transform: scaleX(0); transition: transform .3s; }
+  .intro.listo .titulo-carga { display: none; }
+  .titulo-entrar { display: grid; justify-items: center; gap: var(--sp-3); margin-top: var(--sp-6); animation: titulo-entra .7s ease-out both; }
+  .entrar {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+    min-width: min(290px, 80vw); min-height: 52px; padding: var(--sp-3) var(--sp-6); border: 0; border-radius: 999px;
+    background: linear-gradient(180deg, #fff6e6, #f6d39a); color: var(--navy); font: 800 var(--fs-body) / 1.2 var(--font-body);
+    box-shadow: 0 10px 34px rgb(232 163 61 / 0.35), inset 0 1px 0 #fff; cursor: pointer;
+  }
+  .entrar.simple { min-height: 48px; background: none; border: 1.5px solid rgb(251 247 239 / 0.5); color: var(--cream); box-shadow: none; font-weight: 700; }
+  .entrar:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .intro.en-titulo [data-sonido], .intro.en-titulo .intro-progreso, .intro.en-titulo .intro-lineas, .intro.en-titulo .intro-fin { visibility: hidden; }
+
+  /* ---------- Film framing ---------- */
+  .intro-barra {
+    position: absolute; left: 0; right: 0; z-index: 17; height: 0; background: #08141f; pointer-events: none;
+    transition: height .6s cubic-bezier(.6, 0, .2, 1);
+  }
+  .intro-barra.arriba { top: 0; }
+  .intro-barra.abajo { bottom: 0; }
+  .intro.en-cine .intro-barra.arriba { height: calc(7vh + env(safe-area-inset-top)); }
+  .intro.en-cine .intro-barra.abajo { height: calc(7vh + env(safe-area-inset-bottom)); }
+  .intro.sin-barras .intro-barra { height: 0 !important; transition-duration: 1.6s; }
+  .intro-destello {
+    position: absolute; inset: 0; z-index: 19; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at 50% 45%, #fffaf0, #fbe7c2 60%, #f3c77d);
+  }
+  .intro.destello .intro-destello { animation: destello .9s ease-out; }
+  @keyframes destello { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
+  /* Sun shafts from the upper left, drifting slowly; dust in the light. */
+  .intro-haces {
+    position: absolute; inset: -20%; z-index: 12; pointer-events: none; opacity: .55;
+    background: repeating-linear-gradient(112deg, rgb(255 236 196 / 0) 0 60px, rgb(255 236 196 / 0.13) 60px 110px, rgb(255 236 196 / 0) 110px 190px);
+    -webkit-mask-image: radial-gradient(70% 60% at 22% 12%, #000, transparent 75%);
+    mask-image: radial-gradient(70% 60% at 22% 12%, #000, transparent 75%);
+    animation: haces 18s linear infinite alternate;
+  }
+  @keyframes haces { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
+  .intro-polvo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 13; pointer-events: none; }
+
   .intro-boton:disabled { opacity: 0.7; cursor: default; }
   .intro-boton:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .intro-boton .sin, .intro-boton[aria-pressed="true"] .con { display: none; }

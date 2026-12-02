@@ -110,7 +110,7 @@ big.forEach((b) => problems.push(`file over 300 KB: ${b}`));
 {
   const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const files = [...home.matchAll(/data-(?:chica|grande|musica|clip)="([^"]+)"/g)].map((m) => m[1]);
-  if (files.length < 13) problems.push(`home: the intro names ${files.length} files (expected 6 pictures twice, the clips and the music)`);
+  if (files.length < 17) problems.push(`home: the intro names ${files.length} files (expected 6 pictures twice, 4 clips and the music)`);
   for (const u of files) {
     if (!u.startsWith(BASE)) problems.push(`home: intro file outside ${BASE}: ${u}`);
     else if (!fs.existsSync(path.join(ROOT, u.slice(BASE.length)))) problems.push(`home: intro file missing: ${u}`);
@@ -159,6 +159,9 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(p).pipe(res);
 });
 
+// In the page: is a picture really on screen (shown, and with something in it)?
+const seen = () => [...document.querySelectorAll('[data-intro] .intro-cuadro')].some((e) => +getComputedStyle(e).opacity > 0.5
+  && getComputedStyle(e).visibility !== 'hidden' && (e.tagName === 'VIDEO' ? e.readyState >= 2 : e.complete && e.naturalWidth > 0));
 (async () => {
   if (chromium) {
     await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -221,6 +224,11 @@ const server = http.createServer((req, res) => {
         const open = await page.waitForFunction(() => document.querySelector('[data-intro]')?.open, null, { timeout: 5000 }).then(() => true, () => false);
         if (!open) problems.push('home: tapping "Comenzar" does not open the intro');
         else {
+          // The title screen: its two ways in appear within 5 s.
+          const entra = page.locator('[data-intro] [data-entrar="musica"]');
+          const ver = await entra.waitFor({ state: 'visible', timeout: 7000 }).then(() => true, () => false);
+          if (!ver) problems.push('home intro: the title screen never shows "Comenzar con música"');
+          else await entra.click();
           await page.waitForTimeout(1500);
           const saltar = page.locator('[data-intro] [data-saltar]');
           if (!(await saltar.isVisible())) problems.push('home intro: "Saltar" not visible');
@@ -248,9 +256,27 @@ const server = http.createServer((req, res) => {
       await page.route('**/*.m4a', () => {}); // never answers
       await page.goto(origin + BASE, { waitUntil: 'load' });
       await page.locator('.comenzar').click();
-      await page.waitForTimeout(7000);
-      const shown = await page.evaluate(() => Math.max(...[...document.querySelectorAll('.intro-cuadro')].map((i) => +getComputedStyle(i).opacity)));
-      if (shown < 0.5) problems.push('home intro: with the music stuck downloading, the intro shows no picture after 7 s');
+      await page.locator('[data-intro] [data-entrar="musica"]').click({ timeout: 8000 }).catch(() => problems.push('home intro: with the music stuck, the title screen never lets you in'));
+      await page.waitForTimeout(4000);
+      if (!(await page.evaluate(seen))) problems.push('home intro: with the music stuck downloading, the intro shows no picture 4 s after going in');
+      await ctx.close();
+    }
+    // The intro when the phone refuses to play the clips (an iPhone in Low
+    // Power Mode): each picture still shows, as its painting.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 380, height: 800 } });
+      const page = await ctx.newPage();
+      await page.addInitScript(() => {
+        const play = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = function () { return this.tagName === 'VIDEO' ? Promise.reject(new DOMException('no', 'NotAllowedError')) : play.call(this); };
+      });
+      await page.goto(origin + BASE, { waitUntil: 'load' });
+      await page.locator('.comenzar').click();
+      await page.locator('[data-intro] [data-entrar="silencio"]').click({ timeout: 8000 }).catch(() => {});
+      for (const at of [3, 7.5, 12, 16.5]) {
+        await page.waitForTimeout(at === 3 ? 3000 : 4500);
+        if (!(await page.evaluate(seen))) problems.push(`home intro: with clips refused, nothing shows at about ${at} s`);
+      }
       await ctx.close();
     }
     await browser.close();

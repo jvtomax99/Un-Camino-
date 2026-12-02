@@ -68,9 +68,14 @@ in `content/`; the code in `src/` turns each file into a page.
     `index.astro` (`data-intro-abrir`, `hidden` until the script shows
     it). Nothing loads until the tap: the six pictures are in `data-chica`
     (800 px, phones) and `data-grande` (1280 px), the four clips in
-    `data-clip` (`<video>`, used only if ready when their picture starts;
-    not with reduced motion or data saver), the music in `data-musica`. The clock is the music's own time, so pictures and
-    music stay together; without sound it runs on its own clock.
+    `data-clip` (downloaded whole with `fetch`, one at a time, then put
+    in their `<video>` as an in-memory file; used only if there when their
+    picture starts; the paintings always load ahead as stand-ins; not with
+    reduced motion or Android data saver), the music in `data-musica`.
+    Stages, as classes on the dialog: `en-titulo` (the title screen, while
+    the start downloads), `en-cine` (the film), `sin-barras` (the dawn),
+    `posando` (the last painting glides into `.portada img`). The
+    pictures keep their own clock and the music follows it.
     `escenasIntro()` in `src/lib/contenido.ts` picks the pictures and
     lines from the content files. Saves nothing on the phone.
   - `VideoYoutube.astro`: poster plus play button; the YouTube player
