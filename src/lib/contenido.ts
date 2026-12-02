@@ -36,7 +36,7 @@ export async function escenasIntro() {
     .replace(/\s+/g, ' ');
   const deCharla = (n: number) => {
     const c = charla(n);
-    return { imagen: c?.data.imagen, alt: c?.data.imagen_alt, texto: c ? nombreCorto(c.data.titulo) : '' };
+    return { imagen: c?.data.imagen, alt: c?.data.imagen_alt, texto: c ? nombreCorto(c.data.titulo) : '', etiqueta: c ? `Charla ${c.data.numero}` : '' };
   };
   return [
     { imagen: '/img/guayaquil.webp', alt: programa.data.imagen === '/img/guayaquil.webp' ? programa.data.imagen_alt : undefined, texto: inicio.data.titulo, titulo: true },
