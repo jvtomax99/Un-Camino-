@@ -21,13 +21,23 @@ import '@fontsource/great-vibes/latin-400.css';
 // be used, the painting is shown still with the camera move.
 const CLIPS: Record<string, string> = {
   '/img/guayaquil.webp': 'intro-guayaquil',
-  '/img/charla-1-antes.webp': 'intro-charla-1',
-  '/img/charla-2-hospital.webp': 'intro-charla-2',
-  '/img/charla-3-casa.webp': 'intro-charla-3',
+  '/img/intro-familia-1.webp': 'intro-familia-1',
+  '/img/intro-familia-2.webp': 'intro-familia-2',
+  '/img/intro-familia-3.webp': 'intro-familia-3',
+  '/img/intro-familia-4.webp': 'intro-familia-4',
+};
+// The talks' scenes follow one family, always seen from behind, from their
+// front door to coming home (made for the intro with Runway; CREDITS.md).
+// The talks' own pages keep their paintings.
+const FAMILIA: Record<number, { imagen: string; alt: string }> = {
+  1: { imagen: '/img/intro-familia-1.webp', alt: 'Acuarela de una familia, vista de espaldas, saliendo de su casa al amanecer con una maleta pequeña.' },
+  2: { imagen: '/img/intro-familia-2.webp', alt: 'Acuarela de la misma familia caminando de la mano por un pasillo luminoso del hospital.' },
+  3: { imagen: '/img/intro-familia-3.webp', alt: 'Acuarela de la familia entrando juntos a su casa, llena de luz cálida.' },
+  4: { imagen: '/img/intro-familia-4.webp', alt: 'Acuarela de los padres descansando en un balcón al atardecer; él con la mano en el hombro de ella.' },
 };
 const clipDe = (img?: string) => (img && CLIPS[img] ? ruta(`/videos/${CLIPS[img]}.mp4`) : null);
 const escenas = await Promise.all(
-  (await escenasIntro()).map(async (e) => {
+  (await escenasIntro()).map((e, i) => (FAMILIA[i] ? { ...e, ...FAMILIA[i] } : e)).map(async (e) => {
     const src = imagen(e.imagen) ?? imagenPorDefecto();
     // Phones get a light copy (watercolor hides the softness); big screens
     // the full painting. The home painting reuses the copy the home page has
