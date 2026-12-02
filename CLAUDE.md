@@ -20,14 +20,15 @@ where it and this file differ (it assumed Windows and a local folder),
 this file wins. The rules shared by all of Jose's projects are in
 `.claude/rules/general.md`; where this file differs, this file wins.
 
-## Status (2026-11-27)
+## Status (2026-12-02)
 
-Built from Richard's kit in one cloud session, live since 2026-11-27.
-Moving from Vercel to GitHub Pages (Jose, 2026-11-27: keep it fully
-separate from the Interpreter Hub, which lives in the same and only Vercel
-account). New address: https://jvtomax99.github.io/Un-Camino-/. The old
-Vercel project `un-camino-de-esperanza` stays up until Pages is confirmed
-live, then it gets deleted with Jose's OK. Every page is still
+Built from Richard's kit in one cloud session on 2026-11-27. Live on
+GitHub Pages since 2026-12-02 at https://jvtomax99.github.io/Un-Camino-/
+(moved off Vercel to keep it fully separate from the Interpreter Hub,
+which lives in Jose's one Vercel account). Jose OK'd deleting the old
+Vercel project `un-camino-de-esperanza` on 2026-12-02 and deletes it
+himself in the Vercel dashboard; once it's gone, delete `vercel.json`
+too. Every page is still
 `revisado_por_solca: false`, so every page shows the draft banner and is
 noindex. Share the link only with Richard until HMH HR answers. Next: the
 contact details in the repo's Actions variables, then the TO FILL list in `SPEC.md`.
@@ -113,7 +114,11 @@ contact details in the repo's Actions variables, then the TO FILL list in `SPEC.
   the site check and publishes `dist/` on every push to `main` (so merging
   is going live), and once a day so past session dates drop off. The
   repo's Settings, Pages, Source must be "GitHub Actions" (a repo
-  setting: Jose does it). Not on Vercel on purpose: the Interpreter Hub
+  setting: Jose does it). If it is ever "Deploy from a branch", GitHub
+  runs its own Jekyll publisher ("pages build and deployment"), which
+  fails on the `.astro` files, and every "Publish site" run fails with
+  "Branch main is not allowed to deploy to github-pages"; the site
+  then shows GitHub's 404 page. Not on Vercel on purpose: the Interpreter Hub
   is in Jose's one Vercel account, and he wants the two fully separate.
 - **A domain later** (like `uncaminodeesperanza.ec`): add the Actions
   variables `SITE_URL` (`https://` plus the domain) and `BASE_PATH` (`/`),
