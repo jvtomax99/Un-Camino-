@@ -63,6 +63,28 @@ in `content/`; the code in `src/` turns each file into a page.
   - `Sesiones.astro`: "next session" for one talk, or the full list. Its
     small script re-checks the dates in the visitor's browser (Guayaquil
     time) and hides past ones.
+  - `Introduccion.astro`: the home page's intro (the full-screen
+    `<dialog>`, its styles and script). The "Comenzar" button is in
+    `index.astro` (`data-intro-abrir`, `hidden` until the script shows
+    it). Nothing loads until the tap: the six pictures are in `data-chica`
+    (800 px, phones) and `data-grande` (1280 px), the four clips in
+    `data-clip` (downloaded whole with `fetch`, one at a time, then put
+    in their `<video>` as an in-memory file; used only if there when their
+    picture starts; the paintings always load ahead as stand-ins; not with
+    reduced motion or Android data saver), the music in `data-musica`.
+    Stages, as classes on the dialog: `en-titulo` (the title screen, while
+    the start downloads), `en-cine` (the film), `sin-barras` (the dawn),
+    `posando` (the last painting glides into `.portada img`). Each
+    picture is a `.intro-plano` (painting plus clip; `con-clip` when the
+    clip plays). `armar()` builds every movement as a Web Animation on
+    one 0 to `FIN` timeline (keyframes at second marks), all started on
+    the same frame; `vigilar()` runs ten times a second for what the
+    browser can't do (clip or painting, loading ahead, music sync, the
+    letterbox, the landing, the end). The pictures lead and the music
+    follows. `window.__introT` (only set by `tools/intro-video.cjs`)
+    steps the clock by hand.
+    `escenasIntro()` in `src/lib/contenido.ts` picks the pictures and
+    lines from the content files. Saves nothing on the phone.
   - `VideoYoutube.astro` (shown only once `video_youtube_id` is a real
     ID): poster plus play button; the YouTube player
     (youtube-nocookie) loads only on tap; without JavaScript it's a link.
@@ -72,6 +94,11 @@ in `content/`; the code in `src/` turns each file into a page.
   added to the content files' links), `rutas.ts`.
 - `src/styles/global.css`: every color, font and size as a variable
   (`DESIGN.md`), and the shared styles.
+- `public/sonidos/introduccion-2.m4a`: the intro's music (ElevenLabs,
+  trimmed and compressed with ffmpeg); `public/videos/intro-*.mp4`: its
+  four clips (Runway, slowed to 6.2 s with generated in-between frames
+  at 30 fps, H.264, under 300 KB each). A new
+  take gets a new file name.
 - `public/`: copied as is: `favicon.svg`, plus `favicon-32.png` and
   `apple-touch-icon.png` drawn from it by `tools/icons.cjs` (iPhones ignore
   SVG icons). (No `robots.txt`: in a subfolder crawlers ignore it; the
@@ -87,6 +114,9 @@ in `content/`; the code in `src/` turns each file into a page.
 - `.github/site-check.cjs` and `.github/workflows/check.yml`: the site
   check, on every pull request (served from `/Un-Camino-/` like Pages).
 - `tools/shots.cjs`: screenshots of every page at 380 px and 1440 px.
+- `tools/intro-video.cjs`: a frame-perfect video of the intro with its
+  music (every frame set and photographed, so it never stutters the way
+  a live recording in a test browser does). Needs ffmpeg.
 - `tools/icons.cjs`: redraws the PNG icons after `favicon.svg` changes.
 - `BUILD_GUIDE.md`: Richard's original plan, kept as written.
 
@@ -100,5 +130,9 @@ in `content/`; the code in `src/` turns each file into a page.
   marked in `src/lib/html.ts` instead.
 - "Upcoming" sessions are worked out at build time (and the site rebuilds
   once a day) and again in the browser.
+- The intro's timing is tied to the music: six pictures of 4.5 s, the
+  dawn from 27.2 s as the music opens up, the end at 31.8 s
+  (`ESCENA`, `BRILLO`, `FIN` in `Introduccion.astro`). New music means
+  checking those three numbers.
 - Dates in `sesiones.md` are calendar days (`2027-03-15`); hours go in
   quotes (`"10:00"`).

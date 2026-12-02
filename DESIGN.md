@@ -103,3 +103,78 @@ and the timeline's numbered dots: talk 1 teal, talk 2 purple, talk 3 gold
   "Guayaquil, Ecuador". It sits at the bottom of the screen even on short
   pages.
 - **404**: the title, "Ir al inicio", and the main pages as a list.
+
+## The intro (home page)
+
+Opt-in, from the "Comenzar" button, in two parts like Mochi's intro: a
+title screen, then about 32 s of film. The button: a cream pill with a navy
+play circle (a slow gold heartbeat around it) and "Introducción con
+música, 30 segundos" in `--ink-soft`. On phones it sits under the title on
+the painting's navy fade; on desktop it floats on the painting's lower
+edge. Without JavaScript it isn't there.
+
+- **Pictures**: six watercolors full screen, `object-fit: cover`, each
+  with a slow camera move (scale 1.04 to 1.3, never showing an edge).
+  The last, tall one is fitted across on wide screens and climbs from the
+  steps to the sun. Four pictures play as gentle clips instead (Runway,
+  `public/videos/`: palms and water, steam and a glance up, a nurse
+  washing his hands, curtains and steam), slowed to fill their 6.2 s
+  with the in-between frames generated, so they play at a true 30 fps,
+  under the same camera move. The caregivers stay still: in every
+  animated try his hand left her shoulder, which is the point of the
+  painting. A clip is used only if it is ready when its picture starts,
+  never switched in mid-picture. 4.5 s per picture. Talk 4's picture is left out (wrong note for a
+  welcome).
+- **Change of picture**: a 1.6 s crossfade with a cream wash of light
+  opening from the middle, like water spreading on paper.
+- **Light**: a gold glow (`--gold` at 32%) drifts across the whole intro;
+  a fixed paper grain at 12%.
+- **The ending (dawn)**: the painting stays. Warm light and slow turning
+  rays grow from the painted sun itself (found on screen each frame); the
+  bottom deepens to navy; the site's mark draws itself (the two paths
+  meet, then the gold sun rises over them); the name in cream Garamond;
+  "GUAYAQUIL, ECUADOR" in gold, 16 px, spaced capitals (gold on navy,
+  6.2). Then the ending fades, the page goes back to its top behind the
+  intro, and the last painting glides (0.8 s) into the home painting's
+  exact place, crop and corners while everything else fades: the film
+  becomes the page. (Jose,
+  2026-12-02: the first ending, a plain cream-to-gold screen with the
+  name in navy, was "bland".)
+- **Lines**: EB Garamond 600, cream on a navy fade at the bottom. Talk
+  titles 32 px on phones, 44 px from 896 px; the program's name about
+  42 px (11vw at most) and 56 px; the tagline, in the real italic, 24 px
+  and 32 px.
+- **Controls**: "Silenciar" ("Sin música" and dimmed if the music can't
+  load) and "Saltar" pills, navy at 82% with a cream
+  border, 48 px tall, always on screen; a 3 px gold progress line at the
+  bottom.
+- **Reduced motion**: no camera moves, light drift or wash growth; the
+  crossfades, lines and music stay.
+- **Title screen**: the home painting full screen, drifting under a navy
+  dusk; the mark draws itself (paths meet, the sun rises), the name in
+  cream Garamond (up to 56 px, 14vw), "Charlas para familias de
+  trasplante" in gold 16 px; a gold bar that fills while the music and
+  first clips download ("Preparando el camino"), then two buttons
+  (after at least 3 s, at most 5 s): "Comenzar con música" (cream-to-sand
+  pill) and "Comenzar sin sonido" (outline). Saltar is there; the sound
+  button isn't. Going in: a warm flash, then the film.
+- **Film framing**: letterbox bars (`#08141f`, 7vh) that open at the dawn;
+  sun shafts (diagonal cream bands, upper left, 13%, drifting); 18 dust
+  specks, each a tiny element drifting up and swaying. No shafts' drift or
+  dust with reduced motion.
+- **Fluid by construction** (Jose, 2026-12-02: "glitchy, I want fluid
+  animations"): every movement (camera, fades, words, wash, light, dawn,
+  bars, progress) is a browser animation on one shared timeline, so the
+  phone's graphics chip runs it even while a clip or picture is loading;
+  the script only checks in ten times a second (clips, music sync, the
+  landing). Only transform and opacity move, except the mark's two short
+  strokes. Layers kept small: the dawn glow is drawn at 64vmax and scaled
+  up. The last picture's camera and the glow are rebuilt if that painting
+  arrives late or the screen turns mid-film. The rays turn once every two
+  minutes.
+- **Music**: made with ElevenLabs Music (instrumental, asked for a slow
+  3/4 nylon guitar in the spirit of a pasillo, cello, violin and piano,
+  rising to a hopeful close in D major). Its fullest part is about 23 to
+  27 s and it fades out by 31 s, so the dawn starts at 27.2 s and the
+  intro ends at 31.8 s. Trimmed to 32.6 s, about -18 LUFS, AAC 64 kbps,
+  about 265 KB.

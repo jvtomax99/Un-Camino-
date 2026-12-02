@@ -81,6 +81,35 @@ broken to the medical teams).
 - Done when: with the real ID, tapping play starts the video and nothing
   loads from YouTube before that. Not verified yet: the ID is TO FILL.
 
+### The intro on the home page
+A "Comenzar" button on the home painting opens an intro of about 32
+seconds: six of the watercolors with slow camera moves (four of them
+gently animated: palms, water, steam, a hand being washed) and a soft
+guitar and strings track, each with a line from the content files (the program's
+name, the talk titles of talks 1, 2, 3 and 5, and the tagline). Jose,
+2026-12-02: home page only, tap to start, the watercolors animated in the
+page; later the same day: music made with ElevenLabs, four paintings
+animated with Runway (on his existing credits). "Saltar" and the sound button are always on screen;
+Esc and Back close it. Later that day, after Mochi's intro (Jose: "too
+simple"): a title screen first (the mark draws itself, the name, a bar
+that fills while the start downloads, then "Comenzar con música" or
+"Comenzar sin sonido"), letterbox bars, sun shafts and dust, and an
+ending where the last painting glides into the home page's own painting.
+Nothing of it
+downloads before the tap (after it, on a phone: about 830 KB of clips,
+about 100 KB of pictures and 265 KB of music; Android phones in data-saver
+mode and reduced motion get the still pictures only; iPhones don't report
+Low Data Mode), nothing is saved on the phone, and without
+JavaScript the button isn't shown.
+- Done when: on a 380 px phone, tapping Comenzar plays the intro with
+  music, and still plays (silent) if the music is slow or never arrives; Saltar and the sound button work at any moment; it ends with
+  its last painting settling into the home page's painting; a clip that is
+  late or refused shows its painting, never an empty picture; with JavaScript off the home page is unchanged;
+  nothing of the intro downloads before the tap; every published file is
+  under 300 KB; the site check is green. ✅ 2026-12-02 (site check,
+  Playwright at 380 px and 1440 px, 60 frames a second at 4x slower
+  processor). Music not yet heard on a real phone: Jose and Richard.
+
 ### Richard's video on the home page
 A 62-second Spanish video about Richard and the program (made 2026-12-02
 with Runway and ElevenLabs from his photos; AI images and an AI narrator
@@ -113,6 +142,8 @@ ID is real. The video file itself is not in the repo.
 - An English version.
 - Payments or donations.
 - Analytics or cookies.
+- An intro that starts by itself, remembers who watched it, or stands
+  in front of any page other than the home page.
 
 ## Later
 
@@ -162,6 +193,15 @@ non-clinical, all still `revisado_por_solca: false`:
 - Speaks for the program: the heading "El programa en video" (Para
   equipos médicos and, with Richard's video, Inicio) and the WhatsApp message Contacto fills in, "Hola,
   quisiera información sobre Un Camino de Esperanza."
+- Added 2026-12-02 (the intro): "Comenzar", "Introducción con música, 30
+  segundos", "Saltar", "Silenciar", "Activar sonido", "Charlas para familias de trasplante", "Preparando el
+  camino", "Comenzar con música", "Comenzar sin sonido", "Sin música" (when the music
+  can't load), "Guayaquil, Ecuador" (the footer's words, on the
+  intro's last screen), and the intro's name
+  for screen readers, "Introducción: Un Camino de Esperanza". The intro's
+  lines themselves are Richard's (from the content files), but showing
+  them this way speaks for the program: Richard should watch it before it
+  goes live.
 - Speaks for Richard: everything in his home-page video (2026-12-02). The
   narration, read by an AI narrator (not Richard): "Cuando alguien que usted
   ama necesita un trasplante de médula ósea, el camino puede sentirse

@@ -6,6 +6,7 @@ import VideoYoutube from '../components/VideoYoutube.astro';
 import { pagina, idYoutube } from '../lib/contenido';
 import { imagen } from '../lib/imagenes';
 import { htmlDe } from '../lib/html';
+import Introduccion from '../components/Introduccion.astro';
 const p = await pagina('inicio');
 const { Content } = await render(p);
 const img = imagen(p.data.imagen)!;
@@ -17,7 +18,14 @@ const video = idYoutube(p.data.video_youtube_id);
 <Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico} imagen={img} imagenAlt={p.data.imagen_alt} tituloPestana={`${p.data.titulo} | Charlas para familias de trasplante en Guayaquil`}>
   <div class="inicio">
     <div class="portada">
-      <p class="titulo-portada" aria-hidden="true">{p.data.titulo}</p>
+      <div class="pie-portada">
+        <p class="titulo-portada" aria-hidden="true">{p.data.titulo}</p>
+        {/* The start: hidden until the intro's script shows it (never without JavaScript). */}
+        <button type="button" class="comenzar" data-intro-abrir hidden>
+          <span class="comenzar-icono" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+          <span class="comenzar-texto"><span class="comenzar-que">Comenzar</span><span class="comenzar-nota">Introducción con música, 30&nbsp;segundos</span></span>
+        </button>
+      </div>
       <Image src={img} alt={p.data.imagen_alt!} widths={[480, 848]} sizes="(min-width: 56rem) 34rem, 100vw" format="webp" quality={78} loading="eager" fetchpriority="high" />
     </div>
     <div class="texto wrap-texto">
@@ -30,6 +38,7 @@ const video = idYoutube(p.data.video_youtube_id);
       <VideoYoutube id={video} poster={imagen('/img/video-richard.webp')!} titulo="Un Camino de Esperanza" />
     </section>
   )}
+  <Introduccion />
 </Base>
 
 <style>
@@ -37,7 +46,7 @@ const video = idYoutube(p.data.video_youtube_id);
   /* Picture and title share one grid cell: if the text is enlarged, the
      cell (and the picture, cropped) grows with it, never the other way. */
   .portada { display: grid; background: var(--navy); }
-  .portada > :global(img), .titulo-portada { grid-area: 1 / 1; }
+  .portada > :global(img), .pie-portada { grid-area: 1 / 1; }
   .portada > :global(img) { width: 100%; height: 100%; min-height: 110vw; object-fit: cover; object-position: center 30%; }
   /* A phone turned sideways: keep the title on the first screen. */
   @media (orientation: landscape) and (max-width: 55.99rem) {
@@ -52,14 +61,39 @@ const video = idYoutube(p.data.video_youtube_id);
     content: ''; position: absolute; inset: auto 0 0 0; height: 55%;
     background: linear-gradient(to bottom, rgb(18 50 74 / 0), rgb(18 50 74 / 0.94) 70%);
   }
-  .titulo-portada {
-    align-self: end; position: relative; z-index: 1; margin: 0;
+  .pie-portada {
+    align-self: end; position: relative; z-index: 1;
     padding: var(--sp-4) var(--gutter) var(--sp-5);
+    background: linear-gradient(to bottom, rgb(18 50 74 / 0), rgb(18 50 74 / 0.75) 45%);
+  }
+  .titulo-portada {
+    margin: 0;
     font-family: var(--font-heading); font-weight: 600; font-size: 2.5rem; line-height: 1.1;
     /* very large phone text: "Esperanza" still fits the screen */
     font-size: min(2.5rem, 11vw);
     color: var(--cream); text-shadow: 0 2px 12px rgb(18 50 74 / 0.7);
-    background: linear-gradient(to bottom, rgb(18 50 74 / 0), rgb(18 50 74 / 0.75) 45%);
+  }
+  /* The start button: a cream pill on the painting's navy fade. */
+  .comenzar {
+    display: inline-flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-4);
+    min-height: 56px; padding: var(--sp-2) var(--sp-5) var(--sp-2) var(--sp-2);
+    border: 0; border-radius: 999px; background: var(--cream); color: var(--navy);
+    box-shadow: 0 6px 24px rgb(18 50 74 / 0.35); cursor: pointer; text-align: left;
+    font-family: var(--font-body);
+  }
+  .comenzar:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .comenzar-icono {
+    flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    background: var(--navy); color: var(--cream); padding-left: 2px;
+    animation: comenzar-late 2.8s ease-in-out infinite;
+  }
+  .comenzar-texto { display: grid; }
+  .comenzar-que { font-weight: 800; font-size: var(--fs-body); line-height: 1.2; }
+  .comenzar-nota { font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.3; }
+  /* A slow heartbeat of gold around the play button. */
+  @keyframes comenzar-late {
+    0%, 100% { box-shadow: 0 0 0 0 rgb(232 163 61 / 0.55); }
+    50% { box-shadow: 0 0 0 9px rgb(232 163 61 / 0); }
   }
   .inicio :global(.prose h1) {
     position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0;
@@ -80,6 +114,13 @@ const video = idYoutube(p.data.video_youtube_id);
     .portada { order: 2; }
     .portada::after, .titulo-portada { display: none; }
     .portada { display: block; background: none; }
+    /* Desktop: the start button floats on the painting's lower edge. */
+    .pie-portada {
+      position: absolute; inset: auto 0 0 0; z-index: 2; display: flex; justify-content: center;
+      padding: var(--sp-7) var(--sp-5) var(--sp-5); border-radius: 0 0 var(--radius) var(--radius);
+      background: linear-gradient(to bottom, rgb(18 50 74 / 0), rgb(18 50 74 / 0.55));
+    }
+    .pie-portada:has(.comenzar[hidden]) { display: none; }
     .portada > :global(img) { height: auto; min-height: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
     .wrap-texto { padding: 0; }
     .inicio :global(.prose h1) { position: static !important; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; color: var(--navy); font-size: 3.5rem; margin: 0 0 var(--sp-4); }

@@ -80,8 +80,9 @@ contact details in the repo's Actions variables, then the TO FILL list in `SPEC.
 - **Mobile first.** Design for a 380 px phone, then desktop. Body text at
   least 18 px, tap targets at least 44 px, text only in the contrast pairs
   `DESIGN.md` marks "text". Every page works with JavaScript off (the menu
-  is a plain `<details>`; scripts only add the session-date re-check and
-  the video player).
+  is a plain `<details>`; scripts only add the session-date re-check, the
+  video player and the home page's intro, whose button stays hidden
+  without JavaScript).
 - **Packages**: Astro and the two font packages only
   (`@fontsource-variable/eb-garamond`, `@fontsource-variable/nunito-sans`).
   Anything else: ask Jose first and say why. Playwright is used by the
@@ -106,6 +107,9 @@ contact details in the repo's Actions variables, then the TO FILL list in `SPEC.
   noindex, clinical note, preview tags, image sizes).
 - Screenshots of every page: `npm run preview`, then
   `node tools/shots.cjs http://localhost:4321/Un-Camino-/ <out-folder> [scale]`.
+- A smooth video of the home intro, with its music: `npm run preview`, then
+  `node tools/intro-video.cjs http://localhost:4321/Un-Camino-/ out.mp4`
+  (send this, not a live screen recording: those stutter in the test browser).
 
 ## Preview, checks and going live
 
