@@ -103,3 +103,34 @@ and the timeline's numbered dots: talk 1 teal, talk 2 purple, talk 3 gold
   "Guayaquil, Ecuador". It sits at the bottom of the screen even on short
   pages.
 - **404**: the title, "Ir al inicio", and the main pages as a list.
+
+## The intro (home page)
+
+Opt-in, about 35 s, from the "Comenzar" button: a cream pill with a navy
+play circle (a slow gold heartbeat around it) and "Introducción con
+música, 35 segundos" in `--ink-soft`. On phones it sits under the title on
+the painting's navy fade; on desktop it floats on the painting's lower
+edge. Without JavaScript it isn't there.
+
+- **Pictures**: six watercolors full screen, `object-fit: cover`, each
+  with a slow camera move (scale 1.04 to 1.3, never showing an edge).
+  The last, tall one is fitted across on wide screens and climbs from the
+  steps to the sun. Talk 4's picture is left out (wrong note for a
+  welcome).
+- **Change of picture**: a 1.6 s crossfade with a cream wash of light
+  opening from the middle, like water spreading on paper.
+- **Light**: a gold glow (`--gold` at 32%) drifts across the whole intro;
+  a fixed paper grain at 12%. At the end the sun's light (cream to gold)
+  fills the screen and the name appears in navy on it, then everything
+  dissolves onto the home page's text.
+- **Lines**: EB Garamond 600, cream on a navy fade at the bottom (the
+  tagline in the real italic); 32 px on phones, 44 px from 896 px.
+- **Controls**: "Silenciar" and "Saltar" pills, navy at 82% with a cream
+  border, 48 px tall, always on screen; a 3 px gold progress line at the
+  bottom.
+- **Reduced motion**: no camera moves, light drift or wash growth; the
+  crossfades, lines and music stay.
+- **Music**: original, `tools/musica/compose.py`: slow 3/4 nylon guitar
+  (a nod to the pasillo), low strings, a few piano notes, a violin for the
+  climb; D major; one picture per two bars at 72 beats a minute; about
+  -18 LUFS, AAC 56 kbps, about 250 KB.

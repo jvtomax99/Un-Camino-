@@ -55,6 +55,14 @@ Las imágenes están en `content/img/`. Para usar una nueva, súbala ahí
 `imagen: /img/nombre.webp` y, debajo, `imagen_alt:` con una descripción
 corta de lo que se ve.
 
+## La introducción de la página de inicio
+
+El botón "Comenzar" de la página de inicio abre una introducción de unos
+35 segundos con música. Sus frases salen de los archivos: el nombre del
+programa y la frase de `inicio.md`, y los títulos de las charlas 1, 2, 3
+y 5. Si cambia uno de esos títulos, la introducción cambia sola. No hace
+falta tocar nada más.
+
 ## El video
 
 En `content/equipos-medicos.md`, cambie `PEGAR_ID_AQUI` por el código del

@@ -80,6 +80,25 @@ pronto".
 - Done when: with the real ID, tapping play starts the video and nothing
   loads from YouTube before that. Not verified yet: the ID is TO FILL.
 
+### The intro on the home page
+A "Comenzar" button on the home painting opens an intro of about 35
+seconds: six of the watercolors with slow camera moves and an original
+soft music track, each with a line from the content files (the program's
+name, the talk titles of talks 1, 2, 3 and 5, and the tagline). Jose,
+2026-12-02: home page only, tap to start, the watercolors animated in the
+page (no video file). "Saltar" and the sound button are always on screen;
+Esc and Back close it. It ends on the home page's text. Nothing of it
+downloads before the tap (about 360 KB of pictures plus 250 KB of music
+on a phone after it), nothing is saved on the phone, and without
+JavaScript the button isn't shown.
+- Done when: on a 380 px phone, tapping Comenzar plays the intro with
+  music; Saltar and the sound button work at any moment; it ends on the
+  home page's text; with JavaScript off the home page is unchanged;
+  nothing of the intro downloads before the tap; every published file is
+  under 300 KB; the site check is green. ✅ 2026-12-02 (site check,
+  Playwright at 380 px and 1440 px, 60 frames a second at 4x slower
+  processor). Music not yet heard on a real phone: Jose and Richard.
+
 ### Light and fast
 - Done when: every published image is under 300 KB, every page works with
   JavaScript off, and the live link opens quickly on Jose's phone over
@@ -100,6 +119,8 @@ pronto".
 - An English version.
 - Payments or donations.
 - Analytics or cookies.
+- An intro that starts by itself, remembers who watched it, or stands
+  in front of any page other than the home page.
 
 ## Later
 
@@ -147,6 +168,12 @@ non-clinical, all still `revisado_por_solca: false`:
 - Speaks for the program: the heading "El programa en video" (Para
   equipos médicos) and the WhatsApp message Contacto fills in, "Hola,
   quisiera información sobre Un Camino de Esperanza."
+- Added 2026-12-02 (the intro): "Comenzar", "Introducción con música, 35
+  segundos", "Saltar", "Silenciar", "Activar sonido", and the intro's name
+  for screen readers, "Introducción: Un Camino de Esperanza". The intro's
+  lines themselves are Richard's (from the content files), but showing
+  them this way speaks for the program: Richard should watch it before it
+  goes live.
 - Added 2026-12-02 (polish pass): the home page's browser-tab title "Un
   Camino de Esperanza | Charlas para familias de trasplante en Guayaquil";
   the search and WhatsApp descriptions of `limites.md` ("Lo que el programa

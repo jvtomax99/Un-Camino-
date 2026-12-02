@@ -61,6 +61,15 @@ in `content/`; the code in `src/` turns each file into a page.
   - `Sesiones.astro`: "next session" for one talk, or the full list. Its
     small script re-checks the dates in the visitor's browser (Guayaquil
     time) and hides past ones.
+  - `Introduccion.astro`: the home page's intro (the full-screen
+    `<dialog>`, its styles and script). The "Comenzar" button is in
+    `index.astro` (`data-intro-abrir`, `hidden` until the script shows
+    it). Nothing loads until the tap: the six pictures are in `data-chica`
+    (800 px, phones) and `data-grande` (1280 px), the music in
+    `data-musica`. The clock is the music's own time, so pictures and
+    music stay together; without sound it runs on its own clock.
+    `escenasIntro()` in `src/lib/contenido.ts` picks the pictures and
+    lines from the content files. Saves nothing on the phone.
   - `VideoYoutube.astro`: poster plus play button; the YouTube player
     (youtube-nocookie) loads only on tap; without JavaScript it's a link.
 - `src/lib/`: `contenido.ts` (find a page, the talks in order, the video
@@ -69,6 +78,9 @@ in `content/`; the code in `src/` turns each file into a page.
   added to the content files' links), `rutas.ts`.
 - `src/styles/global.css`: every color, font and size as a variable
   (`DESIGN.md`), and the shared styles.
+- `public/sonidos/introduccion.m4a`: the intro's music, made by
+  `tools/musica/compose.py` (how, at the top of that file). A new take
+  gets a new file name.
 - `public/`: copied as is: `favicon.svg`, plus `favicon-32.png` and
   `apple-touch-icon.png` drawn from it by `tools/icons.cjs` (iPhones ignore
   SVG icons). (No `robots.txt`: in a subfolder crawlers ignore it; the
@@ -87,6 +99,8 @@ in `content/`; the code in `src/` turns each file into a page.
   check, on every pull request (served from `/Un-Camino-/` like Pages).
 - `tools/shots.cjs`: screenshots of every page at 380 px and 1440 px.
 - `tools/icons.cjs`: redraws the PNG icons after `favicon.svg` changes.
+- `tools/musica/compose.py`: writes the intro's music (Python with numpy,
+  then ffmpeg; run once on a computer, not in the build).
 - `BUILD_GUIDE.md`: Richard's original plan, kept as written.
 
 ## Gotchas
@@ -99,5 +113,7 @@ in `content/`; the code in `src/` turns each file into a page.
   marked in `src/lib/html.ts` instead.
 - "Upcoming" sessions are worked out at build time (and the site rebuilds
   once a day) and again in the browser.
+- The intro's timing is tied to the music: six pictures of 5 s (two bars
+  at 72 beats a minute). Changing the number of pictures means new music.
 - Dates in `sesiones.md` are calendar days (`2027-03-15`); hours go in
   quotes (`"10:00"`).

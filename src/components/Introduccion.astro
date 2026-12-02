@@ -1,0 +1,365 @@
+---
+// The intro on the home page: about 35 seconds of the watercolors with slow
+// camera moves, a drifting gold light and an original soft music track
+// (tools/musica/compose.py). Opt-in: nothing of it downloads until someone
+// taps "Comenzar", nothing is saved on the phone, and without JavaScript the
+// button stays hidden and the home page is as before. "Saltar", the sound
+// button, Esc and Back close it at any moment. The lines come from the
+// content files (escenasIntro in src/lib/contenido.ts).
+import { getImage } from 'astro:assets';
+import { escenasIntro } from '../lib/contenido';
+import { imagen, imagenPorDefecto, IMAGEN_POR_DEFECTO_ALT } from '../lib/imagenes';
+import { ruta } from '../lib/rutas';
+import { SITIO } from '../config';
+
+const escenas = await Promise.all(
+  (await escenasIntro()).map(async (e) => {
+    const src = imagen(e.imagen) ?? imagenPorDefecto();
+    // Phones get a light copy (watercolor hides the softness); big screens
+    // the full painting. The home painting reuses the copy the home page has
+    // already downloaded (same size and quality as index.astro), so it costs nothing.
+    const esPortada = e.imagen === '/img/portada.webp';
+    const chica = esPortada
+      ? await getImage({ src, width: 848, format: 'webp', quality: 78 })
+      : await getImage({ src, width: 800, format: 'webp', quality: 60 });
+    const grande = await getImage({ src, width: Math.min(1280, src.width), format: 'webp', quality: 76 });
+    return { ...e, chica: chica.src, grande: grande.src, alt: e.alt ?? IMAGEN_POR_DEFECTO_ALT };
+  }),
+);
+const musica = ruta('/sonidos/introduccion.m4a');
+---
+<dialog class="intro" aria-label={`Introducción: ${SITIO.nombre}`} data-intro data-musica={musica}>
+  <div class="intro-escena-caja" aria-hidden="true">
+    {escenas.map((e, i) => (
+      <img class="intro-cuadro" data-chica={e.chica} data-grande={e.grande} alt={e.alt} data-n={i} decoding="async" />
+    ))}
+    <div class="intro-luz"></div>
+    <div class="intro-lavado"></div>
+    <div class="intro-papel"></div>
+    <div class="intro-sombra"></div>
+  </div>
+  <div class="intro-sol" aria-hidden="true"></div>
+  <div class="intro-espera" aria-hidden="true"></div>
+  <div class="intro-lineas">
+    {escenas.map((e, i) => (
+      <p class:list={['intro-linea', { 'es-titulo': e.titulo, 'es-lema': e.lema }]} data-n={i}>{e.texto}</p>
+    ))}
+  </div>
+  <div class="intro-centro">
+    <p class="intro-linea es-titulo es-final">{SITIO.nombre}</p>
+  </div>
+  <div class="intro-controles">
+    <button type="button" class="intro-boton" data-sonido aria-pressed="false">
+      <svg class="con" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="sin" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Silenciar</span>
+    </button>
+    <button type="button" class="intro-boton" data-saltar>
+      <span>Saltar</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l8 7-8 7M16 5v14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <div class="intro-progreso" aria-hidden="true"><span></span></div>
+</dialog>
+
+<script>
+  // Timings follow the music: 72 beats a minute in 3/4, a bar is 2.5 s, each
+  // picture is two bars. The sunrise chord lands at 30 s.
+  const ESCENA = 5;
+  const CRUCE = 0.8; // half of a crossfade, either side of a scene change
+  const SOL = 30;    // the sunrise chord: the tagline starts to give way
+  const BRILLO = 32.6; // the sun's light starts to fill the screen
+  const FIN = 36.2;  // the intro closes (the music has faded out by 35.5)
+
+  // Camera for each picture: [scale, x %, y %] at the start and at the end.
+  // Translations stay within (scale - 1) / (2 * scale) so no edge ever shows.
+  const CAMARA: [number[], number[]][] = [
+    [[1.08, 2, 0], [1.2, -3, -2]],      // Guayaquil: drift in toward the lighthouse
+    [[1.2, 2, -2], [1.08, 0, 0]],       // the family: pull back to see the table
+    [[1.14, 4, 0], [1.14, -4, 0]],      // the hospital: a slow pan across the room
+    [[1.06, 0, 0], [1.2, -3, 1]],       // home: in toward the ready room
+    [[1.1, -2, 2], [1.22, 1, -2]],      // the caregivers: closer, quietly
+    [[1.3, 0, -10], [1.04, 0, 1]],      // the path: from the steps, back to see the sun (phones)
+  ];
+
+  const dialogo = document.querySelector<HTMLDialogElement>('[data-intro]');
+  const abrir = [...document.querySelectorAll<HTMLButtonElement>('[data-intro-abrir]')];
+  if (dialogo && abrir.length && typeof dialogo.showModal === 'function') {
+    const cuadros = [...dialogo.querySelectorAll<HTMLImageElement>('.intro-cuadro')];
+    const lineas = [...dialogo.querySelectorAll<HTMLElement>('.intro-lineas .intro-linea')];
+    const final = dialogo.querySelector<HTMLElement>('.es-final')!;
+    const luz = dialogo.querySelector<HTMLElement>('.intro-luz')!;
+    const lavado = dialogo.querySelector<HTMLElement>('.intro-lavado')!;
+    const sol = dialogo.querySelector<HTMLElement>('.intro-sol')!;
+    const barra = dialogo.querySelector<HTMLElement>('.intro-progreso span')!;
+    const sonido = dialogo.querySelector<HTMLButtonElement>('[data-sonido]')!;
+    const saltar = dialogo.querySelector<HTMLButtonElement>('[data-saltar]')!;
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+    let audio: HTMLAudioElement | null = null;
+    let inicio = 0;          // clock when there is no music
+    let corriendo = false;
+    let usaMusica = false;
+    let cuadro = 0;
+    let quien: HTMLElement | null = null;
+    let cerrando = false;
+
+    abrir.forEach((b) => { b.hidden = false; });
+
+    const suave = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
+    const entre = (t: number, a: number, b: number) => suave((t - a) / (b - a));
+    const mezcla = (a: number[], b: number[], p: number) => a.map((v, i) => v + (b[i] - v) * p);
+
+    const ahora = () => (usaMusica && audio && !audio.paused ? audio.currentTime : (performance.now() - inicio) / 1000);
+
+    function cargar(i: number) {
+      const img = cuadros[i];
+      if (!img || img.src) return img?.decode?.().catch(() => {});
+      const grande = innerWidth > 900 || Math.max(innerWidth, innerHeight) * devicePixelRatio > 2200;
+      img.src = (grande ? img.dataset.grande : img.dataset.chica) || '';
+      return img.decode?.().catch(() => {});
+    }
+
+    function pintar(t: number) {
+      const mover = !quieto.matches;
+      cuadros.forEach((img, i) => {
+        const a = i * ESCENA, b = (i + 1) * ESCENA;
+        const ultima = i === cuadros.length - 1;
+        // fade in around its start; fade out around its end (the last stays)
+        const op = i === 0 ? entre(t, 0, 1.2) : entre(t, a - CRUCE, a + CRUCE);
+        const fuera = ultima ? 0 : entre(t, b - CRUCE, b + CRUCE);
+        const visible = op * (1 - fuera);
+        // the outgoing picture stays fully drawn under the incoming one
+        const o = i < cuadros.length - 1 && t >= b - CRUCE && t < b + CRUCE ? op : visible;
+        img.style.opacity = String(o);
+        img.style.visibility = o > 0.001 ? 'visible' : 'hidden';
+        img.style.zIndex = String(i);
+        if (o > 0.001) {
+          const fin = ultima ? BRILLO + 1 : b + CRUCE; // reach the sun as its light rises
+          const p = mover ? suave((t - (a - CRUCE)) / (fin - (a - CRUCE))) : 0;
+          if (ultima && alta) {
+            // A wide screen and the tall painting: show it whole across and
+            // climb it, from the steps at the bottom up to the sun.
+            const y = alta.desde + (alta.hasta - alta.desde) * (mover ? p : 1);
+            img.style.transform = `translate3d(0, ${y}px, 0)`;
+          } else {
+            const [s, x, y] = mezcla(CAMARA[i][0], CAMARA[i][1], p);
+            img.style.transform = mover ? `translate3d(${x}%, ${y}%, 0) scale(${s})` : 'none';
+          }
+        }
+      });
+      // a wash of light opens each new picture
+      let w = 0;
+      for (let i = 1; i < cuadros.length; i++) {
+        const c = i * ESCENA, d = Math.abs(t - c);
+        if (d < CRUCE * 1.4) w = Math.max(w, 1 - d / (CRUCE * 1.4));
+      }
+      lavado.style.opacity = String(0.55 * suave(w));
+      lavado.style.transform = mover ? `scale(${0.6 + 1.1 * (1 - w)})` : 'none';
+      // the gold light drifts across the whole intro
+      luz.style.transform = mover ? `translate3d(${-30 + 60 * (t / FIN)}%, ${-8 + 10 * Math.sin(t / 4)}%, 0)` : 'none';
+      // the lines: each one with its picture; the tagline gives way to the title at the sunrise
+      lineas.forEach((l) => {
+        const i = Number(l.dataset.n);
+        const a = i * ESCENA + (i === 0 ? 0.9 : 0.5);
+        const b = i === cuadros.length - 1 ? SOL + 2.2 : (i + 1) * ESCENA - 0.6;
+        const o = entre(t, a, a + 1.1) * (1 - entre(t, b - 0.9, b));
+        l.style.opacity = String(o);
+        l.style.transform = mover ? `translateY(${(1 - entre(t, a, a + 1.4)) * 10}px)` : 'none';
+      });
+      const of = entre(t, BRILLO + 0.6, BRILLO + 1.6);
+      final.style.opacity = String(of);
+      final.style.transform = mover ? `translateY(${(1 - of) * 10}px)` : 'none';
+      // the sun's light fills the screen, then the intro dissolves
+      sol.style.opacity = String(0.94 * entre(t, BRILLO, BRILLO + 1.3));
+      dialogo!.style.opacity = String(1 - entre(t, FIN - 0.6, FIN));
+      barra.style.transform = `scaleX(${Math.min(1, t / FIN)})`;
+    }
+
+    // The last painting on a screen wider than it: fit it across and pan.
+    // The sun sits about 28% down the painting.
+    let alta: { desde: number; hasta: number } | null = null;
+    function medir() {
+      const img = cuadros[cuadros.length - 1];
+      const r = img.naturalWidth && img.naturalHeight ? img.naturalHeight / img.naturalWidth : 0;
+      alta = null; img.classList.remove('a-lo-ancho'); img.style.height = '';
+      if (!r || innerWidth / innerHeight <= 1 / r) return;
+      const h = innerWidth * r, vh = innerHeight;
+      img.classList.add('a-lo-ancho'); img.style.height = `${h}px`;
+      alta = { desde: vh - h, hasta: Math.min(0, Math.max(vh - h, 0.4 * vh - 0.28 * h)) };
+    }
+    cuadros[cuadros.length - 1].addEventListener('load', medir);
+    addEventListener('resize', () => { if (dialogo!.open) medir(); });
+
+    function cuadroSiguiente() {
+      if (!corriendo) return;
+      const t = ahora();
+      // load the next pictures a little ahead
+      const i = Math.floor(t / ESCENA);
+      cargar(i + 1); cargar(i + 2);
+      pintar(t);
+      if (t >= FIN) { terminar(true); return; }
+      cuadro = requestAnimationFrame(cuadroSiguiente);
+    }
+
+    function empezar() {
+      if (corriendo || cerrando) return;
+      corriendo = true;
+      dialogo!.classList.remove('esperando');
+      inicio = performance.now();
+      if (audio && usaMusica) {
+        audio.currentTime = 0;
+        audio.play().catch(() => { usaMusica = false; inicio = performance.now(); });
+      }
+      cuadro = requestAnimationFrame(cuadroSiguiente);
+    }
+
+    function poner(sinSonido: boolean) {
+      if (audio) audio.muted = sinSonido;
+      sonido.setAttribute('aria-pressed', String(sinSonido));
+      sonido.querySelector('span')!.textContent = sinSonido ? 'Activar sonido' : 'Silenciar';
+    }
+
+    function abrirIntro(ev: Event) {
+      quien = ev.currentTarget as HTMLElement;
+      cerrando = false;
+      corriendo = false;
+      dialogo!.style.opacity = '1';
+      dialogo!.classList.add('esperando');
+      pintar(0);
+      dialogo!.showModal();
+      history.pushState({ intro: true }, '');
+      // The tap unlocks sound on phones: start the music now (muted until
+      // the first picture is ready), then restart it with the pictures.
+      usaMusica = true;
+      if (!audio) {
+        audio = new Audio(dialogo!.dataset.musica);
+        audio.preload = 'auto';
+        audio.addEventListener('error', () => { usaMusica = false; });
+      }
+      poner(false);
+      audio.volume = 0.9;
+      const listo = audio.play().then(() => { if (!corriendo) audio!.pause(); }).catch(() => { usaMusica = false; });
+      // Start when the first picture is ready, or after 4 s whatever happens.
+      const primera = Promise.all([cargar(0), listo, new Promise((r) => setTimeout(r, 600))]);
+      Promise.race([primera, new Promise((r) => setTimeout(r, 4000))]).then(empezar);
+      cargar(1);
+    }
+
+    function terminar(alFinal: boolean) {
+      if (cerrando) return;
+      cerrando = true;
+      corriendo = false;
+      cancelAnimationFrame(cuadro);
+      if (audio) { audio.pause(); }
+      if (dialogo!.open) dialogo!.close();
+      const luego = () => {
+        if (alFinal) {
+          // land on the home page's text, as if the sun had opened it
+          const texto = document.querySelector<HTMLElement>('.inicio .texto');
+          texto?.scrollIntoView({ behavior: quieto.matches ? 'auto' : 'smooth', block: 'start' });
+          document.getElementById('contenido')?.focus({ preventScroll: true });
+        } else {
+          quien?.focus({ preventScroll: true });
+        }
+      };
+      // Going back in history restores the old scroll: move only after it.
+      if (history.state && history.state.intro) {
+        addEventListener('popstate', () => setTimeout(luego, 30), { once: true });
+        history.back();
+      } else luego();
+    }
+
+    abrir.forEach((b) => b.addEventListener('click', abrirIntro));
+    saltar.addEventListener('click', () => terminar(false));
+    sonido.addEventListener('click', () => poner(!(audio?.muted)));
+    dialogo.addEventListener('cancel', (ev) => { ev.preventDefault(); terminar(false); });
+    addEventListener('popstate', () => { if (dialogo!.open) terminar(false); });
+  }
+</script>
+
+<style>
+  .intro {
+    position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0; background: var(--navy); color: var(--cream); overflow: hidden;
+  }
+  .intro::backdrop { background: var(--navy); }
+  .intro-escena-caja { position: absolute; inset: 0; overflow: hidden; }
+  .intro-cuadro {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    opacity: 0; visibility: hidden; will-change: transform, opacity; backface-visibility: hidden;
+  }
+  /* The last picture (the path to the sun) is tall: keep the path and the sun. */
+  .intro-cuadro[data-n="5"] { object-position: center 60%; }
+  .intro-cuadro.a-lo-ancho { bottom: auto; object-fit: fill; }
+  .intro-luz {
+    position: absolute; inset: -30% -40%; z-index: 10; pointer-events: none; will-change: transform;
+    background: radial-gradient(closest-side at 50% 40%, rgb(232 163 61 / 0.32), rgb(232 163 61 / 0) 70%);
+  }
+  .intro-lavado {
+    position: absolute; inset: -20%; z-index: 11; opacity: 0; pointer-events: none; will-change: transform, opacity;
+    background: radial-gradient(closest-side, rgb(251 247 239 / 0.9), rgb(251 247 239 / 0.35) 55%, rgb(251 247 239 / 0) 75%);
+  }
+  /* Paper grain, drawn once, never animated. */
+  .intro-papel {
+    position: absolute; inset: 0; z-index: 12; pointer-events: none; opacity: 0.12;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
+  }
+  /* Navy at the bottom so the lines are always cream on navy. */
+  .intro-sombra {
+    position: absolute; inset: auto 0 0 0; height: 48%; z-index: 13; pointer-events: none;
+    background: linear-gradient(to bottom, rgb(18 50 74 / 0), rgb(18 50 74 / 0.72) 45%, rgb(18 50 74 / 0.94));
+  }
+  .intro-sol {
+    position: absolute; inset: 0; z-index: 14; opacity: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 38%, #fff7e6 0, #fbe7c2 30%, #f3c77d 70%, #e8a33d 100%);
+  }
+  /* Waiting for the first picture: a small sun breathing on navy. */
+  .intro-espera {
+    position: absolute; z-index: 16; top: 50%; left: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px;
+    border-radius: 50%; background: var(--gold); display: none;
+    animation: intro-respira 1.6s ease-in-out infinite alternate;
+  }
+  .intro.esperando .intro-espera { display: block; }
+  @keyframes intro-respira { from { transform: scale(0.85); opacity: 0.6; } to { transform: scale(1.1); opacity: 1; } }
+
+  .intro-lineas {
+    position: absolute; inset: auto 0 0 0; z-index: 15; display: grid;
+    padding: 0 var(--gutter) calc(var(--sp-8) + env(safe-area-inset-bottom));
+    justify-items: center; text-align: center; pointer-events: none;
+  }
+  .intro-linea {
+    grid-area: 1 / 1; align-self: end; margin: 0; max-width: 22ch; opacity: 0;
+    font-family: var(--font-heading); font-weight: 600; font-size: 2rem; line-height: 1.2; color: var(--cream);
+    text-shadow: 0 2px 14px rgb(18 50 74 / 0.8); will-change: transform, opacity;
+  }
+  .intro-linea.es-titulo { font-size: min(2.6rem, 11vw); }
+  .intro-linea.es-lema { max-width: 26ch; font-size: 1.5rem; line-height: 1.35; font-style: italic; font-weight: 500; }
+  /* On the sunrise the title sits on light: navy then. */
+  .intro-centro {
+    position: absolute; inset: 0; z-index: 15; display: grid; place-items: center;
+    padding: 0 var(--gutter); text-align: center; pointer-events: none;
+  }
+  .intro-centro .intro-linea { align-self: center; }
+  .intro-linea.es-final { color: var(--navy); text-shadow: 0 1px 18px rgb(255 247 230 / 0.9); }
+
+  .intro-controles {
+    position: absolute; z-index: 20; inset: calc(var(--sp-4) + env(safe-area-inset-top)) var(--gutter) auto;
+    display: flex; justify-content: space-between; gap: var(--sp-3);
+  }
+  .intro-boton {
+    display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 48px; padding: 0 var(--sp-4);
+    border-radius: 999px; border: 1.5px solid rgb(251 247 239 / 0.6); background: rgb(18 50 74 / 0.82);
+    color: var(--cream); font: 700 var(--fs-small) / 1 var(--font-body); cursor: pointer;
+  }
+  .intro-boton:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .intro-boton .sin, .intro-boton[aria-pressed="true"] .con { display: none; }
+  .intro-boton[aria-pressed="true"] .sin { display: block; }
+  .intro-progreso { position: absolute; z-index: 20; inset: auto 0 0 0; height: 3px; background: rgb(251 247 239 / 0.15); }
+  .intro-progreso span { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(0); }
+
+  @media (min-width: 56rem) {
+    .intro-linea { font-size: 2.75rem; }
+    .intro-linea.es-titulo { font-size: 3.5rem; }
+    .intro-linea.es-lema { font-size: 2rem; max-width: 30ch; }
+  }
+</style>
