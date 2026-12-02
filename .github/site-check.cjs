@@ -4,7 +4,8 @@
 //     files exists; every image has Spanish alt text; pages whose content
 //     file says revisado_por_solca: false carry the draft banner AND noindex
 //     (and reviewed ones carry neither); clinical pages carry the clinical
-//     note; every page has WhatsApp preview tags; no <form> anywhere.
+//     note; every page has WhatsApp preview tags; no <form> anywhere; the
+//     sitemap lists only approved pages.
 //  2. Browser: each page opens at 380 px and 1440 px with no script error,
 //     no failed request to the site's own files and no sideways scrolling;
 //     with JavaScript turned off it still shows its text and the menu opens.
@@ -99,6 +100,31 @@ const walk = (d) => fs.readdirSync(d).forEach((f) => {
 });
 walk(ROOT);
 big.forEach((b) => problems.push(`image over 300 KB: ${b}`));
+
+// The 404 page: GitHub Pages shows it at any missing address, so every link
+// in it must be absolute inside the site, and it has no canonical link.
+const p404 = path.join(ROOT, '404.html');
+if (!fs.existsSync(p404)) problems.push('404.html missing');
+else {
+  const html = fs.readFileSync(p404, 'utf8');
+  if (/rel="canonical"/.test(html)) problems.push('404.html: has a canonical link (it has no address of its own)');
+  if (!/<meta name="robots" content="noindex"/.test(html)) problems.push('404.html: missing noindex');
+  for (const [, ref] of html.matchAll(/\b(?:src|href)\s*=\s*"([^"]+)"/gi)) {
+    if (/^(?:[a-z][a-z0-9+.-]*:|#)/i.test(ref)) continue;
+    if (!ref.startsWith(BASE)) problems.push(`404.html: link outside ${BASE} (breaks at nested missing addresses): ${ref}`);
+    else if (!resolves(ref)) problems.push(`404.html: broken link ${ref}`);
+  }
+}
+
+// The sitemap lists only pages SOLCA approved (drafts carry noindex), and
+// each of them exists.
+const mapa = path.join(ROOT, 'sitemap.xml');
+if (!fs.existsSync(mapa)) problems.push('sitemap.xml missing');
+else for (const [, loc] of fs.readFileSync(mapa, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)) {
+  const info = pages.get(new URL(loc).pathname);
+  if (!info) problems.push(`sitemap lists a page that doesn't exist: ${loc}`);
+  else if (info.revisado !== 'true') problems.push(`sitemap lists a draft page (noindex): ${loc}`);
+}
 
 // ---------- 2. Browser ----------
 let chromium;

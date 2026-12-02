@@ -1,6 +1,6 @@
 // Session dates from content/sesiones.md. "Upcoming" is decided twice: once
 // when the site is built, and again in the visitor's browser (a small script
-// in ListaSesiones.astro), so a past date disappears even if nobody rebuilds.
+// in Sesiones.astro), so a past date disappears even if nobody rebuilds.
 import { SITIO } from '../config';
 
 export type Sesion = { fecha: Date; hora: string; charlas: number[]; lugar: string };

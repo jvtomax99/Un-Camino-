@@ -1,5 +1,6 @@
 ---
-// The six-stage journey: vertical on phones, horizontal on wide screens.
+// The six-stage journey: vertical on phones; on wide screens left to right,
+// in two rows of three (six columns made every card too narrow to read).
 // Each stage links to the talk that covers it (etapas in content/recorrido.md).
 import { charlasOrdenadas, nombreCorto } from '../lib/contenido';
 import { ruta } from '../lib/rutas';
@@ -32,7 +33,7 @@ const nombre = (n: number) => nombreCorto(charlas.find((c) => c.data.numero === 
   .recorrido li {
     position: relative;
     display: grid;
-    grid-template-columns: 44px 1fr;
+    grid-template-columns: 44px minmax(0, 1fr);
     gap: var(--sp-4);
     padding-bottom: var(--sp-5);
   }
@@ -75,12 +76,14 @@ const nombre = (n: number) => nombreCorto(charlas.find((c) => c.data.numero === 
   .etapa a { font-weight: 700; display: inline-flex; min-height: var(--tap); align-items: center; }
 
   @media (min-width: 64rem) {
-    .recorrido { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-4); }
+    .recorrido { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-5); }
     .recorrido li { grid-template-columns: 1fr; grid-template-rows: 44px 1fr; padding-bottom: 0; }
     .recorrido li:not(:last-child)::before {
-      left: 44px; right: calc(-1 * var(--sp-4)); top: 21px; bottom: auto; width: auto; height: 3px;
+      left: 44px; right: calc(-1 * var(--sp-5)); top: 21px; bottom: auto; width: auto; height: 3px;
       background: repeating-linear-gradient(to right, var(--line) 0 8px, transparent 8px 14px);
     }
+    /* the end of each row: no path running off to the right */
+    .recorrido li:nth-child(3n)::before { display: none; }
     .etapa { height: 100%; display: flex; flex-direction: column; }
     .etapa a { margin-top: auto; }
   }

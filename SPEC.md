@@ -147,6 +147,14 @@ non-clinical, all still `revisado_por_solca: false`:
 - Speaks for the program: the heading "El programa en video" (Para
   equipos médicos) and the WhatsApp message Contacto fills in, "Hola,
   quisiera información sobre Un Camino de Esperanza."
+- Added 2026-12-02 (polish pass): the home page's browser-tab title "Un
+  Camino de Esperanza | Charlas para familias de trasplante en Guayaquil";
+  the search and WhatsApp descriptions of `limites.md` ("Lo que el programa
+  no hace. No es una consulta médica y no reemplaza al equipo de trasplante
+  de SOLCA.") and `sobre-richard.md` ("Quién es Richard Caicedo, CMA, el
+  asistente médico certificado que fundó Un Camino de Esperanza."), which
+  replace the kit's "Límites claros del programa." and "Fundador de Un
+  Camino de Esperanza."
 
 ## Phases
 

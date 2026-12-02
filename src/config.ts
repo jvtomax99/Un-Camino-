@@ -1,6 +1,7 @@
 // The one config file. Contact details are NOT written here: they come from
-// Vercel's Environment Variables (PUBLIC_WHATSAPP_NUMBER, PUBLIC_CONTACT_EMAIL),
-// so Richard's number never sits in the public repo. Until they are set, the
+// the repo's Actions variables (PUBLIC_WHATSAPP_NUMBER, PUBLIC_CONTACT_EMAIL),
+// passed in by .github/workflows/pages.yml, so Richard's number never sits in
+// the public repo. Until they are set, the
 // Contacto page shows "por confirmar" instead of a broken button.
 
 export const SITIO = {

@@ -9,7 +9,7 @@ import { ruta } from '../../lib/rutas';
 const p = await pagina('charlas');
 const charlas = await charlasOrdenadas();
 ---
-<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico} imagen={imagen(charlas[0]?.data.imagen)}>
+<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico} imagen={imagen(charlas[0]?.data.imagen)} imagenAlt={charlas[0]?.data.imagen_alt}>
   <PaginaContenido entrada={p}>
     <p><a class="enlace-solo" href={ruta('/recorrido')}>Vea en qué momento del trasplante va cada charla</a></p>
     <ol class="tarjetas tres">
