@@ -75,8 +75,9 @@ WhatsApp button and an email link, from the repo's Actions variables.
 
 ### Medical teams page and video
 `content/equipos-medicos.md` plus the unlisted YouTube video, which loads
-only when someone taps play. Without an ID it shows "Video disponible
-pronto".
+only when someone taps play. Without an ID the video section (heading
+included) is not shown at all (Jose, 2026-12-02: an empty video box read as
+broken to the medical teams).
 - Done when: with the real ID, tapping play starts the video and nothing
   loads from YouTube before that. Not verified yet: the ID is TO FILL.
 
@@ -152,7 +153,7 @@ non-clinical, all still `revisado_por_solca: false`:
 - `content/contacto.md`: two lines, including "Por favor, no envíe por
   aquí datos de salud del paciente."
 - Labels in the code: "Próxima sesión", "Próximamente", "Disponible
-  pronto", "Video disponible pronto", "Compartir por WhatsApp", "Escribir
+  pronto", "Compartir por WhatsApp", "Escribir
   por WhatsApp", "Escribir un correo", "por confirmar", "Vea en qué momento
   del trasplante va cada charla", "Anterior", "Siguiente", "Página no
   encontrada", "La dirección no existe o cambió.", "Ir al inicio", "Volver",

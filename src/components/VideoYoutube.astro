@@ -3,23 +3,16 @@
 // on mobile data). Without JavaScript the poster is a plain link to YouTube.
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-interface Props { id: string | null; poster: ImageMetadata; titulo: string }
+interface Props { id: string; poster: ImageMetadata; titulo: string }
 const { id, poster, titulo } = Astro.props;
 const img = await getImage({ src: poster, width: 960, format: 'webp', quality: 75 });
 ---
-<div class="video" data-video={id ?? undefined}>
-  {id ? (
-    <a class="video-poster" href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener">
-      <img src={img.src} alt="" width={img.attributes.width} height={img.attributes.height} loading="lazy" />
-      <span class="play" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
-      <span class="video-texto">Ver el video: {titulo}</span>
-    </a>
-  ) : (
-    <div class="video-poster sin-video">
-      <img src={img.src} alt="" width={img.attributes.width} height={img.attributes.height} loading="lazy" />
-      <span class="video-texto">Video disponible pronto</span>
-    </div>
-  )}
+<div class="video" data-video={id}>
+  <a class="video-poster" href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener">
+    <img src={img.src} alt="" width={img.attributes.width} height={img.attributes.height} loading="lazy" />
+    <span class="play" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="video-texto">Ver el video: {titulo}</span>
+  </a>
 </div>
 
 <script>
