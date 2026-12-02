@@ -1,11 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
+import { MENU } from '../config';
 import { ruta } from '../lib/rutas';
+// GitHub Pages shows this page for any address that doesn't exist, so it has
+// no address of its own (no canonical link) and points to the main pages.
+const paginas = MENU.filter((m) => m.ruta !== '/');
 ---
-<Base titulo="Página no encontrada" descripcion="Esta página no existe." revisado={true} noindex clinico={false} compartir={false}>
-  <div class="wrap pagina prose">
-    <h1>Página no encontrada</h1>
-    <p>La dirección no existe o cambió.</p>
-    <p><a class="boton boton-principal" href={ruta('/')}>Ir al inicio</a></p>
+<Base titulo="Página no encontrada" descripcion="Esta página no existe." revisado={true} noindex sinDireccion clinico={false} compartir={false}>
+  <div class="wrap pagina">
+    <div class="prose">
+      <h1>Página no encontrada</h1>
+      <p>La dirección no existe o cambió.</p>
+      <p class="ir"><a class="boton boton-principal" href={ruta('/')}>Ir al inicio</a></p>
+      <ul class="otras">
+        {paginas.map((m) => <li><a href={ruta(m.ruta)}>{m.texto}</a></li>)}
+      </ul>
+    </div>
   </div>
 </Base>
+
+<style>
+  .otras { list-style: none; padding: 0; margin: var(--sp-5) 0 0; border-top: 1px solid var(--line); }
+  .otras li { margin: 0; border-bottom: 1px solid var(--line); }
+  .otras a { display: flex; align-items: center; min-height: var(--tap); font-weight: 600; }
+</style>

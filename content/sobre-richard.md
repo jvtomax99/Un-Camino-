@@ -1,6 +1,6 @@
 ---
 titulo: Sobre Richard Caicedo
-descripcion: Fundador de Un Camino de Esperanza.
+descripcion: Quién es Richard Caicedo, CMA, el asistente médico certificado que fundó Un Camino de Esperanza.
 clinico: false
 revisado_por_solca: false
 ---

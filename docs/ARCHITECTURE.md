@@ -46,7 +46,8 @@ in `content/`; the code in `src/` turns each file into a page.
 - `src/layouts/Base.astro`: the shared page frame (above).
 - `src/pages/`: one file per address. `index.astro` (Inicio, its own hero
   layout), `programa`, `recorrido`, `sesiones`, `materiales`,
-  `equipos-medicos`, `contacto`, `sobre-richard`, `limites`, `404`;
+  `equipos-medicos`, `contacto`, `sobre-richard`, `limites`, `404` (no
+  canonical link: Pages shows it at any missing address), `sitemap.xml.ts`;
   `charlas/index.astro` (cards) and `charlas/[numero].astro` (one page per
   talk, `/charlas/1` to `/charlas/5`, with previous and next).
 - `src/components/`:
@@ -70,8 +71,12 @@ in `content/`; the code in `src/` turns each file into a page.
   added to the content files' links), `rutas.ts`.
 - `src/styles/global.css`: every color, font and size as a variable
   (`DESIGN.md`), and the shared styles.
-- `public/`: copied as is: `favicon.svg`. (No `robots.txt`: in a
-  subfolder crawlers ignore it; the `noindex` tag does the work.)
+- `public/`: copied as is: `favicon.svg`, plus `favicon-32.png` and
+  `apple-touch-icon.png` drawn from it by `tools/icons.cjs` (iPhones ignore
+  SVG icons). (No `robots.txt`: in a subfolder crawlers ignore it; the
+  `noindex` tag does the work.)
+- `src/pages/sitemap.xml.ts`: the sitemap, listing only pages with
+  `revisado_por_solca: true` (empty while everything is a draft).
 - `astro.config.mjs`: the site's address and subfolder
   (`https://jvtomax99.github.io` and `/Un-Camino-/`; `SITE_URL` and
   `BASE_PATH` override them for a custom domain), page addresses end
@@ -83,6 +88,7 @@ in `content/`; the code in `src/` turns each file into a page.
 - `.github/site-check.cjs` and `.github/workflows/check.yml`: the site
   check, on every pull request (served from `/Un-Camino-/` like Pages).
 - `tools/shots.cjs`: screenshots of every page at 380 px and 1440 px.
+- `tools/icons.cjs`: redraws the PNG icons after `favicon.svg` changes.
 - `BUILD_GUIDE.md`: Richard's original plan, kept as written.
 
 ## Gotchas

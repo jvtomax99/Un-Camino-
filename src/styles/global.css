@@ -84,6 +84,12 @@ body {
   font-size: var(--fs-body);
   line-height: 1.6;
   overflow-wrap: break-word;
+  /* The footer stays at the bottom of the screen on short pages (404, Contacto
+     on a tall screen) instead of floating with cream below it. */
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
 
 img { max-width: 100%; height: auto; display: block; }
@@ -131,14 +137,17 @@ a:hover { text-decoration-thickness: 2px; }
 .skip {
   position: absolute;
   left: var(--sp-2);
-  top: -100px;
+  top: 0;
+  /* hidden above the page whatever the text size (a fixed -100px showed
+     through with very large text) */
+  transform: translateY(-120%);
   background: var(--navy);
   color: var(--cream);
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--radius-sm);
   z-index: 10;
 }
-.skip:focus { top: var(--sp-2); }
+.skip:focus { top: var(--sp-2); transform: none; }
 
 /* ---------- Draft banner and clinical note ---------- */
 
@@ -180,8 +189,13 @@ a:hover { text-decoration-thickness: 2px; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-4);
+  gap: var(--sp-2) var(--sp-4);
   min-height: 64px;
+  /* With very large text the menu button drops below the name instead of
+     being pushed off the screen. */
+  flex-wrap: wrap;
+  padding-top: var(--sp-2);
+  padding-bottom: var(--sp-2);
 }
 .marca {
   color: var(--cream);
@@ -195,6 +209,9 @@ a:hover { text-decoration-thickness: 2px; }
   gap: var(--sp-2);
   min-height: var(--tap);
 }
+/* The name takes the room left by the menu button and wraps inside it; only
+   when even 8rem doesn't fit (very large text) does the button drop below. */
+.marca { flex: 1 1 8rem; min-width: 0; }
 .marca svg { flex: none; }
 
 .nav-escritorio { display: none; }
@@ -259,7 +276,7 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* ---------- Page body ---------- */
 
-main { display: block; padding-bottom: var(--sp-6); }
+main { display: block; flex: 1 0 auto; padding-bottom: var(--sp-6); }
 main:focus { outline: none; }
 
 .pagina { padding-top: var(--sp-5); }
@@ -271,7 +288,7 @@ main:focus { outline: none; }
 .prose ol li::marker { font-weight: 700; }
 .prose h1 + p { font-size: var(--fs-lead); line-height: 1.5; }
 /* A link alone on its line gets a full-size tap area */
-.prose p > a:only-child, .enlace-solo { display: inline-flex; align-items: center; min-height: var(--tap); }
+.prose p > a:only-child:not(.boton), .enlace-solo { display: inline-flex; align-items: center; min-height: var(--tap); }
 
 .pendiente {
   border: 2px dashed var(--coral);
@@ -435,7 +452,7 @@ main:focus { outline: none; }
 .pie a { color: var(--cream); }
 .pie ul { list-style: none; padding: 0; margin: 0 0 var(--sp-5); display: grid; gap: 0; }
 .pie li a { display: inline-flex; align-items: center; min-height: var(--tap); }
-.pie .nombre { font-family: var(--font-heading); font-size: 1.375rem; margin: 0 0 var(--sp-3); }
+.pie .nombre { font-family: var(--font-heading); font-size: 1.375rem; font-weight: 600; margin: 0 0 var(--sp-3); }
 @media (min-width: 48rem) {
   .pie ul { display: flex; flex-wrap: wrap; gap: 0 var(--sp-5); }
 }

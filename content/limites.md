@@ -1,6 +1,6 @@
 ---
 titulo: Lo que el programa no es
-descripcion: Límites claros del programa.
+descripcion: Lo que el programa no hace. No es una consulta médica y no reemplaza al equipo de trasplante de SOLCA.
 clinico: false
 revisado_por_solca: false
 ---

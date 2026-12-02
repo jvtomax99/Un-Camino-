@@ -8,7 +8,7 @@ import { ruta } from '../lib/rutas';
 const p = await pagina('materiales');
 const materiales = p.data.materiales ?? [];
 ---
-<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico} imagen={imagen(materiales[0]?.imagen)}>
+<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico} imagen={imagen(materiales[0]?.imagen)} imagenAlt={materiales[0]?.imagen_alt}>
   <PaginaContenido entrada={p}>
     <ul class="tarjetas tres">
       {materiales.map((m) => (
