@@ -84,7 +84,8 @@ contact details in the repo's Actions variables, then the TO FILL list in `SPEC.
   video player and the home page's intro, whose button stays hidden
   without JavaScript).
 - **Packages**: Astro and the two font packages only
-  (`@fontsource-variable/eb-garamond`, `@fontsource-variable/nunito-sans`).
+  (`@fontsource-variable/fraunces`, `@fontsource-variable/atkinson-hyperlegible-next`;
+  Jose, 2026-12-02).
   Anything else: ask Jose first and say why. Playwright is used by the
   checks only and is not in `package.json` (installed in the cloud and in
   CI).

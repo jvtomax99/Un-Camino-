@@ -60,12 +60,23 @@ and the timeline's numbered dots: talk 1 teal, talk 2 purple, talk 3 gold
 
 ## Fonts
 
-- Headings: **EB Garamond** (variable, weight 600), from npm
-  (`@fontsource-variable/eb-garamond`), Open Font License. Its real italic
-  is loaded too, for the home page's tagline only (never let the browser
-  fake a slant).
-- Body: **Nunito Sans** (variable), from npm
-  (`@fontsource-variable/nunito-sans`), Open Font License.
+Jose picked these on 2026-12-02 from three mockups (Fraunces with
+Atkinson, Cormorant with Nunito, Lora with Source Sans); before that the
+site used EB Garamond and Nunito Sans.
+
+- Headings: **Fraunces**, its "soft" cut (variable weight and softness),
+  from npm (`@fontsource-variable/fraunces`, `soft.css`), Open Font
+  License. Weight `--fw-heading` (560), softness at its maximum
+  (`font-variation-settings: 'SOFT' 100` on `body`; the body font has no
+  such axis, so only Fraunces changes). Warm, rounded letters that sit
+  with the watercolors. Its real italic (`soft-italic.css`, weight 380) is
+  for the tagline only (on the home page and in the intro); never let the
+  browser fake a slant.
+- Body: **Atkinson Hyperlegible Next** (variable weight, with its real
+  italic), from npm (`@fontsource-variable/atkinson-hyperlegible-next`),
+  Open Font License. Drawn by the Braille Institute for readers with low
+  vision: letters that are hard to confuse (its zero has a slash, so it
+  never reads as an O).
 - Bundled with the site, so nothing loads from Google's servers.
 
 ## Sizes and spacing
@@ -82,7 +93,7 @@ and the timeline's numbered dots: talk 1 teal, talk 2 purple, talk 3 gold
 
 ## Page parts
 
-- **Header**: navy, the sun-and-path mark and the name in Garamond. On
+- **Header**: navy, the sun-and-path mark and the name in Fraunces. On
   phones a "Menú" pill opens the list (a plain `<details>`, works without
   JavaScript); from 1024 px the menu sits in the header.
 - **Draft banner**: gold strip under the header with a warning triangle.
@@ -99,7 +110,7 @@ and the timeline's numbered dots: talk 1 teal, talk 2 purple, talk 3 gold
   with a top border in the talk's color. Vertical on phones; from 1024 px
   left to right in two rows of three (six in a row was too cramped).
 - **Clinical note**: sand strip above the footer, bold 16 px.
-- **Footer**: navy, the name (Garamond 600, like the header), four links,
+- **Footer**: navy, the name (Fraunces, like the header), four links,
   "Guayaquil, Ecuador". It sits at the bottom of the screen even on short
   pages.
 - **404**: the title, "Ir al inicio", and the main pages as a list.
@@ -132,7 +143,7 @@ edge. Without JavaScript it isn't there.
 - **The ending (dawn)**: the painting stays. Warm light and slow turning
   rays grow from the painted sun itself (found on screen each frame); the
   bottom deepens to navy; the site's mark draws itself (the two paths
-  meet, then the gold sun rises over them); the name in cream Garamond;
+  meet, then the gold sun rises over them); the name in cream Fraunces;
   "GUAYAQUIL, ECUADOR" in gold, 16 px, spaced capitals (gold on navy,
   6.2). Then the ending fades, the page goes back to its top behind the
   intro, and the last painting glides (0.8 s) into the home painting's
@@ -140,7 +151,7 @@ edge. Without JavaScript it isn't there.
   becomes the page. (Jose,
   2026-12-02: the first ending, a plain cream-to-gold screen with the
   name in navy, was "bland".)
-- **Lines**: EB Garamond 600, cream on a navy fade at the bottom. Talk
+- **Lines**: Fraunces (560), cream on a navy fade at the bottom. Talk
   titles 32 px on phones, 44 px from 896 px; the program's name about
   42 px (11vw at most) and 56 px; the tagline, in the real italic, 24 px
   and 32 px.
@@ -152,7 +163,7 @@ edge. Without JavaScript it isn't there.
   crossfades, lines and music stay.
 - **Title screen**: the home painting full screen, drifting under a navy
   dusk; the mark draws itself (paths meet, the sun rises), the name in
-  cream Garamond (up to 56 px, 14vw), "Charlas para familias de
+  cream Fraunces (up to 56 px, 14vw), "Charlas para familias de
   trasplante" in gold 16 px; a gold bar that fills while the music and
   first clips download ("Preparando el camino"), then two buttons
   (after at least 3 s, at most 5 s): "Comenzar con música" (cream-to-sand

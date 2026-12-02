@@ -654,11 +654,11 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
   }
   .intro-linea {
     grid-area: 1 / 1; align-self: end; margin: 0; max-width: 22ch; opacity: 0;
-    font-family: var(--font-heading); font-weight: 600; font-size: 2rem; line-height: 1.2; color: var(--cream);
+    font-family: var(--font-heading); font-weight: var(--fw-heading); font-size: 2rem; line-height: 1.2; color: var(--cream);
     text-shadow: 0 2px 14px rgb(18 50 74 / 0.8); will-change: transform, opacity;
   }
   .intro-linea.es-titulo { font-size: min(2.6rem, 11vw); }
-  .intro-linea.es-lema { max-width: 26ch; font-size: 1.5rem; line-height: 1.35; font-style: italic; font-weight: 500; }
+  .intro-linea.es-lema { max-width: 26ch; font-size: 1.5rem; line-height: 1.35; font-style: italic; font-weight: 380; }
   /* The ending: the mark, the name, the city, on the navy. */
   .intro-fin {
     position: absolute; inset: auto 0 0 0; z-index: 15; display: grid; justify-items: center; text-align: center;
@@ -668,7 +668,7 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
   .marca-trazo { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
   .marca-sol { opacity: 0; transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 10px rgb(232 163 61 / 0.8)); }
   .intro-nombre {
-    margin: 0; opacity: 0; font-family: var(--font-heading); font-weight: 600; line-height: 1.1;
+    margin: 0; opacity: 0; font-family: var(--font-heading); font-weight: var(--fw-heading); line-height: 1.1;
     font-size: min(2.9rem, 12vw); color: var(--cream); text-shadow: 0 2px 18px rgb(18 50 74 / 0.9);
   }
   .intro-lugar {
@@ -707,7 +707,7 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
   @keyframes tm-traza { to { stroke-dashoffset: 0; } }
   @keyframes tm-sale { from { opacity: 0; transform: translateY(10px) scale(.7); } to { opacity: 1; transform: none; } }
   .titulo-nombre {
-    margin: var(--sp-2) 0 0; max-width: 12ch; font-family: var(--font-heading); font-weight: 600; line-height: 1.02;
+    margin: var(--sp-2) 0 0; max-width: 12ch; font-family: var(--font-heading); font-weight: var(--fw-heading); line-height: 1.02;
     font-size: min(3.6rem, 14vw); color: var(--cream); text-shadow: 0 2px 2px rgb(11 33 51 / 0.4), 0 14px 44px rgb(11 33 51 / 0.7);
     animation: titulo-nombre 1.6s cubic-bezier(.2, .8, .2, 1) 1.5s both;
   }
