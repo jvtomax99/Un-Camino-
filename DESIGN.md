@@ -169,7 +169,9 @@ edge. Without JavaScript it isn't there.
   the script only checks in ten times a second (clips, music sync, the
   landing). Only transform and opacity move, except the mark's two short
   strokes. Layers kept small: the dawn glow is drawn at 64vmax and scaled
-  up.
+  up. The last picture's camera and the glow are rebuilt if that painting
+  arrives late or the screen turns mid-film. The rays turn once every two
+  minutes.
 - **Music**: made with ElevenLabs Music (instrumental, asked for a slow
   3/4 nylon guitar in the spirit of a pasillo, cello, violin and piano,
   rising to a hopeful close in D major). Its fullest part is about 23 to

@@ -147,7 +147,8 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
 
   const dialogo = document.querySelector<HTMLDialogElement>('[data-intro]');
   const abrir = [...document.querySelectorAll<HTMLButtonElement>('[data-intro-abrir]')];
-  if (dialogo && abrir.length && typeof dialogo.showModal === 'function' && typeof dialogo.animate === 'function') {
+  if (dialogo && abrir.length && typeof dialogo.showModal === 'function' && typeof dialogo.animate === 'function'
+    && 'getAnimations' in Element.prototype && typeof CSSAnimation !== 'undefined' && !!document.timeline) {
     const planos = [...dialogo.querySelectorAll<HTMLElement>('.intro-plano')];
     const cuadros = planos.map((p) => p.querySelector<HTMLImageElement>('img')!);
     const clips = planos.map((p) => p.querySelector<HTMLVideoElement>('video') ?? undefined);
@@ -230,6 +231,7 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
           if (total) clipParte[i] = n / total;
         }
         clipUrl[i] = URL.createObjectURL(new Blob(trozos, { type: 'video/mp4' }));
+        v.preload = 'auto';
         v.src = clipUrl[i]!;
         v.load();
       }).catch(() => {}).finally(() => {
@@ -290,13 +292,50 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
       const img = cuadros[ULTIMO];
       const nw = img.naturalWidth, nh = img.naturalHeight, W = innerWidth, H = innerHeight;
       if (!nw || !nh) return null;
-      const p = quieto.matches ? 0 : camara(ULTIMO, t);
+      const p = quieto.matches ? (alta ? 1 : 0) : camara(ULTIMO, t);
       if (alta) return [SOL_X * W, SOL_Y * alta.h + alta.desde + (alta.hasta - alta.desde) * p];
       const c = Math.max(W / nw, H / nh), cw = nw * c, ch = nh * c;
       const px = (W - cw) * 0.5 + SOL_X * cw, py = (H - ch) * 0.6 + SOL_Y * ch;
       const [s, x, y] = quieto.matches ? [1, 0, 0] : lerp(CAMARA[ULTIMO][0], CAMARA[ULTIMO][1], p);
       return [W / 2 + (x / 100) * W + s * (px - W / 2), H / 2 + (y / 100) * H + s * (py - H / 2)];
     }
+
+    // The last picture's camera and the dawn glow depend on the painting's
+    // size and the screen's shape: built here, and built again if the
+    // painting arrives late or the screen turns during the film.
+    let ultimoAnims: Animation[] = [];
+    function armarUltimo() {
+      ultimoAnims.forEach((a) => { a.cancel(); anims = anims.filter((x) => x !== a); });
+      ultimoAnims = [];
+      const antes = anims.length;
+      const mover = !quieto.matches;
+      if (mover) {
+        const a = ULTIMO * ESCENA;
+        anim(planos[ULTIMO], [k(0, { transform: transformDe(ULTIMO, 0) }), k(a - CRUCE, { transform: transformDe(ULTIMO, 0) }, SUAVE),
+          k(BRILLO + 1, { transform: transformDe(ULTIMO, 1) }), k(FIN, { transform: transformDe(ULTIMO, 1) })]);
+      } else if (alta) {
+        // still, but showing the sun (not the sky above it)
+        anim(planos[ULTIMO], [k(0, { transform: transformDe(ULTIMO, 1) }), k(FIN, { transform: transformDe(ULTIMO, 1) })]);
+      }
+      // Dawn: light from the painted sun, following it as the camera climbs;
+      // gone by the landing.
+      const albaClaves: Keyframe[] = [];
+      for (let t = BRILLO - 0.6; t <= POSA + 0.01; t += 0.3) {
+        const e = sStep((t - (BRILLO - 0.6)) / 2.4), cede = 1 - sStep((t - (POSA - 0.7)) / 0.7);
+        const d = solEn(t);
+        if (!d) break;
+        albaClaves.push(k(t, { opacity: +(e * cede).toFixed(3), transform: `translate3d(${d[0].toFixed(1)}px, ${d[1].toFixed(1)}px, 0) scale(${(mover ? 0.45 + 0.55 * e : 1) * 2.5})` }));
+      }
+      if (albaClaves.length > 1) {
+        const primera = albaClaves[0] as Clave;
+        albaClaves.unshift(k(0, { opacity: 0, transform: primera.transform as string }));
+        anim(alba, albaClaves);
+      }
+      ultimoAnims = anims.slice(antes);
+      if (corriendo) ultimoAnims.forEach((a) => { a.startTime = inicio; });
+    }
+    cuadros[ULTIMO].addEventListener('load', () => { if (corriendo && !posado) { medir(); armarUltimo(); } });
+    addEventListener('resize', () => { if (corriendo && !posado) { medir(); armarUltimo(); } });
 
     function armar() {
       anims.forEach((a) => a.cancel());
@@ -311,10 +350,9 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
         const sale = ultima ? [k(FIN, { opacity: 1 })]
           : [k(b + CRUCE, { opacity: 1 }, 'steps(1, end)'), k(b + CRUCE + 0.05, { opacity: 0 }), k(FIN, { opacity: 0 })];
         anim(plano, [...entra, ...sale]);
-        if (mover) {
-          const fin = ultima ? BRILLO + 1 : b + CRUCE;
+        if (mover && !ultima) {
           anim(plano, [k(0, { transform: transformDe(i, 0) }), k(a - CRUCE, { transform: transformDe(i, 0) }, SUAVE),
-            k(fin, { transform: transformDe(i, 1) }), k(FIN, { transform: transformDe(i, 1) })]);
+            k(b + CRUCE, { transform: transformDe(i, 1) }), k(FIN, { transform: transformDe(i, 1) })]);
         }
       });
       // A wash of light opens each new picture.
@@ -340,23 +378,11 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
         anim(l, [k(0, { opacity: 0, transform: y }), k(a, { opacity: 0, transform: y }, SALE), k(a + 1.3, { opacity: 1, transform: y0 }),
           k(b - 0.9, { opacity: 1, transform: y0 }, SUAVE), k(b, { opacity: 0, transform: y0 }), k(FIN, { opacity: 0, transform: y0 })]);
       });
-      // Dawn: light from the painted sun, following it as the camera climbs.
-      const albaClaves: Keyframe[] = [k(0, { opacity: 0 })];
-      for (let t = BRILLO - 0.6; t <= POSA + 0.01; t += 0.3) {
-        const e = sStep((t - (BRILLO - 0.6)) / 2.4), cede = 1 - sStep((t - (POSA - 0.7)) / 0.7);
-        const d = solEn(t);
-        if (!d) break;
-        albaClaves.push(k(t, { opacity: +(e * (0.35 + 0.65 * cede)).toFixed(3), transform: `translate3d(${d[0].toFixed(1)}px, ${d[1].toFixed(1)}px, 0) scale(${(mover ? 0.45 + 0.55 * e : 1) * 2.5})` }));
-      }
-      albaClaves.push(k(FIN, { opacity: 0 }));
-      if (albaClaves.length > 2) {
-        const primera = albaClaves[1] as Clave;
-        albaClaves[0] = k(0, { opacity: 0, transform: primera.transform as string });
-        anim(alba, albaClaves);
-      }
+      armarUltimo();
       anim(velo, [k(0, { opacity: 0 }), k(BRILLO, { opacity: 0 }, SUAVE), k(BRILLO + 1.4, { opacity: 1 }), k(POSA - 0.7, { opacity: 1 }, SUAVE), k(POSA, { opacity: 0 })]);
       trazos.forEach((p) => anim(p, mover
-        ? [k(0, { strokeDashoffset: 1, opacity: 0 }), k(BRILLO + 0.2, { strokeDashoffset: 1, opacity: 1 }, 'cubic-bezier(.5, 0, .2, 1)'), k(BRILLO + 1.5, { strokeDashoffset: 0, opacity: 1 })]
+        ? [k(0, { strokeDashoffset: 1, opacity: 0 }), k(BRILLO + 0.15, { strokeDashoffset: 1, opacity: 0 }, 'steps(1, end)'),
+          k(BRILLO + 0.2, { strokeDashoffset: 1, opacity: 1 }, 'cubic-bezier(.5, 0, .2, 1)'), k(BRILLO + 1.5, { strokeDashoffset: 0, opacity: 1 })]
         : [k(0, { strokeDashoffset: 0, opacity: 0 }), k(BRILLO + 0.2, { strokeDashoffset: 0, opacity: 0 }), k(BRILLO + 1.5, { strokeDashoffset: 0, opacity: 1 })]));
       anim(solMarca, [k(0, { opacity: 0, transform: mover ? 'translateY(9px) scale(.7)' : 'none' }), k(BRILLO + 1.0, { opacity: 0, transform: mover ? 'translateY(9px) scale(.7)' : 'none' }, 'cubic-bezier(.2, 1.3, .35, 1)'), k(BRILLO + 2.0, { opacity: 1, transform: 'none' })]);
       anim(nombre, [k(0, { opacity: 0, transform: mover ? 'translateY(12px)' : 'none' }), k(BRILLO + 1.2, { opacity: 0, transform: mover ? 'translateY(12px)' : 'none' }, SALE), k(BRILLO + 2.4, { opacity: 1, transform: 'none' })]);
@@ -440,7 +466,8 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
       };
       const deClip = (i: number) => (!clips[i] || !conClips() ? 1 : clipParte[i] || 0);
       const img0 = cuadros[0];
-      const partes = [parte(audio), deClip(0), deClip(1), img0.complete && img0.naturalWidth ? 1 : 0];
+      const listaImg = (img: HTMLImageElement) => (img.complete && img.naturalWidth ? 1 : 0);
+      const partes = [parte(audio), deClip(0), deClip(1), listaImg(img0), listaImg(cuadros[ULTIMO])];
       const hecho = partes.reduce((a, b) => a + b, 0) / partes.length;
       carga.style.transform = `scaleX(${hecho})`;
       const pasado = performance.now() - desde;
@@ -492,6 +519,7 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
       dialogo!.getAnimations({ subtree: true }).forEach((a) => { if (!(a instanceof CSSAnimation)) a.cancel(); });
       planos.forEach((p) => { p.style.cssText = ''; p.classList.remove('con-clip'); });
       cuadros[ULTIMO].style.cssText = '';
+      medir();
       dialogo!.style.opacity = '';
       dialogo!.classList.remove('posando', 'disolviendo', 'en-cine', 'listo', 'sin-barras', 'destello');
       dialogo!.classList.add('en-titulo');
@@ -608,7 +636,7 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
     background: radial-gradient(closest-side, #fffaf0 0, rgb(255 236 196 / 0.95) 7%, rgb(246 200 120 / 0.55) 22%, rgb(232 163 61 / 0.18) 48%, rgb(232 163 61 / 0) 72%);
   }
   .intro-rayos {
-    position: absolute; inset: 0; will-change: transform;
+    position: absolute; inset: 0; will-change: transform; animation: rayos-gira 120s linear infinite;
     background: repeating-conic-gradient(from 0deg, rgb(255 244 220 / 0.22) 0 3deg, rgb(255 244 220 / 0) 3deg 15deg);
     -webkit-mask-image: radial-gradient(closest-side, #000 8%, rgb(0 0 0 / 0.5) 30%, transparent 62%);
     mask-image: radial-gradient(closest-side, #000 8%, rgb(0 0 0 / 0.5) 30%, transparent 62%);
@@ -638,7 +666,7 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
   }
   .intro-marca { overflow: visible; margin-bottom: var(--sp-3); }
   .marca-trazo { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
-  .marca-sol { opacity: 0; transform-box: fill-box; filter: drop-shadow(0 0 10px rgb(232 163 61 / 0.8)); }
+  .marca-sol { opacity: 0; transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 10px rgb(232 163 61 / 0.8)); }
   .intro-nombre {
     margin: 0; opacity: 0; font-family: var(--font-heading); font-weight: 600; line-height: 1.1;
     font-size: min(2.9rem, 12vw); color: var(--cream); text-shadow: 0 2px 18px rgb(18 50 74 / 0.9);
@@ -732,6 +760,9 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
     animation: haces 18s linear infinite alternate;
   }
   @keyframes haces { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
+  @keyframes rayos-gira { to { transform: rotate(360deg); } }
+  /* Reduced motion: no drawing in, but the title's mark is there. */
+  @media (prefers-reduced-motion: reduce) { .tm-trazo { stroke-dashoffset: 0; } .tm-sol { opacity: 1; } }
   .intro-polvo { position: absolute; inset: 0; z-index: 13; overflow: hidden; pointer-events: none; }
   .intro-polvo i { position: absolute; left: var(--x); top: 100%; animation: mota-sube 24s linear var(--d) infinite; will-change: transform; }
   .intro-polvo b {
