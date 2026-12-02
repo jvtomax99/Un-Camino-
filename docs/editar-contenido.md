@@ -65,10 +65,16 @@ falta tocar nada más.
 Escriba esa frase de `inicio.md` sin negritas, cursivas ni enlaces: en la
 introducción se muestra como texto simple.
 
-## El video
+## Los videos
 
-En `content/equipos-medicos.md`, cambie `PEGAR_ID_AQUI` por el código del
-video de YouTube (las 11 letras y números después de `v=` en el enlace).
+Hay dos lugares para un video de YouTube. En cada uno, cambie
+`PEGAR_ID_AQUI` por el código del video (las 11 letras y números después
+de `v=` en el enlace):
+
+- `content/inicio.md`: el video corto sobre usted, en la página de inicio.
+  Mientras diga `PEGAR_ID_AQUI`, la página de inicio no muestra ningún video.
+- `content/equipos-medicos.md`: el video del programa, en la página para
+  equipos médicos.
 
 ## Su número de WhatsApp y su correo
 

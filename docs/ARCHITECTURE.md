@@ -28,12 +28,14 @@ in `content/`; the code in `src/` turns each file into a page.
 
 - `content/`: all site text, Spanish, one Markdown file per page. Richard
   edits these (`docs/editar-contenido.md`).
-  - `inicio.md`, `programa.md`, `recorrido.md` (the six `etapas`),
+  - `inicio.md` (`video_youtube_id`: Richard's short video, shown on the
+    home page only once the ID is real), `programa.md`, `recorrido.md` (the six `etapas`),
     `charlas.md` (overview), `charlas/charla-1.md` to `charla-5.md`,
     `sesiones.md` (the `sesiones` list), `materiales.md` (the
     `materiales` list), `equipos-medicos.md` (`video_youtube_id`),
     `contacto.md`, `sobre-richard.md`, `limites.md`.
-  - `img/`: the ten watercolors (WebP originals). Content files name them
+  - `img/`: the ten watercolors (WebP originals), plus `video-richard.webp`
+    (cover of the home video, a frame from it). Content files name them
     as `/img/name.webp`; `src/lib/imagenes.ts` finds them here.
 - `src/config.ts`: the one config file: site name, menu, footer links,
   fixed texts (draft banner, clinical note), and the contact details read
