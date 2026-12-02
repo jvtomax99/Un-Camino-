@@ -55,11 +55,17 @@ Las imágenes están en `content/img/`. Para usar una nueva, súbala ahí
 `imagen: /img/nombre.webp` y, debajo, `imagen_alt:` con una descripción
 corta de lo que se ve.
 
-## El video
+## Los videos
 
-En `content/equipos-medicos.md`, cambie `PEGAR_ID_AQUI` por el código del
-video de YouTube (las 11 letras y números después de `v=` en el enlace).
-Mientras no haya código, la sección del video no aparece en la página.
+Hay dos lugares para un video de YouTube. En cada uno, cambie
+`PEGAR_ID_AQUI` por el código del video (las 11 letras y números después
+de `v=` en el enlace):
+
+- `content/inicio.md`: el video corto sobre usted, en la página de inicio.
+- `content/equipos-medicos.md`: el video del programa, en la página para
+  equipos médicos.
+
+Mientras diga `PEGAR_ID_AQUI`, esa página no muestra ningún video.
 
 ## Su número de WhatsApp y su correo
 
