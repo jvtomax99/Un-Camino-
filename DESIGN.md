@@ -143,9 +143,11 @@ edge. Without JavaScript it isn't there.
 - **The ending (dawn)**: the painting stays. Warm light and slow turning
   rays grow from the painted sun itself (found on screen each frame); the
   bottom deepens to navy; the site's mark draws itself (the two paths
-  meet, then the gold sun rises over them); the name in cream Fraunces;
+  meet, then the gold sun rises over them); the name (the lockup below);
   "GUAYAQUIL, ECUADOR" in gold, 16 px, spaced capitals (gold on navy,
-  6.2). Then the ending fades, the page goes back to its top behind the
+  6.2). The name uses the title screen's lockup (spaced capitals over the
+  gold handwritten "Esperanza"), so the start and the end match. Then the
+  ending fades, the page goes back to its top behind the
   intro, and the last painting glides (0.8 s) into the home painting's
   exact place, crop and corners while everything else fades: the film
   becomes the page. (Jose,
@@ -162,11 +164,18 @@ edge. Without JavaScript it isn't there.
 - **Reduced motion**: no camera moves, light drift or wash growth; the
   crossfades, lines and music stay.
 - **Title screen**: the home painting full screen, drifting under a navy
-  dusk; the mark draws itself (paths meet, the sun rises), the name in
-  cream Fraunces (up to 56 px, 14vw), "Charlas para familias de
-  trasplante" in gold 16 px; a gold bar that fills while the music and
-  first clips download ("Preparando el camino"), then two buttons
-  (after at least 3 s, at most 5 s): "Comenzar con música" (cream-to-sand
+  dusk. The emblem: the mark (112 px, 140 px on desktop) in a sun halo
+  (warm glow that breathes, cream rays turning once every 90 s) that
+  opens as the mark draws itself (paths meet, the sun rises). The name as
+  a lockup (Jose, 2026-12-02, after mockups: a gold seal ring, branches
+  and a watercolor bloom were turned down): "UN CAMINO DE" in Fraunces
+  600, spaced capitals (0.42em), cream; "Esperanza" in **Great Vibes**
+  (npm `@fontsource/great-vibes`, Latin only, fetched only when the intro
+  shows it), up to 80 px (104 px on desktop), in a slow-moving gold
+  shimmer, written in by a small ball of light (2.1 to 3.7 s). Then
+  "Charlas para familias de trasplante" in gold 16 px; a gold bar that
+  fills while the music and first clips download ("Preparando el
+  camino"), then two buttons (after at least 3.8 s, at most 5 s): "Comenzar con música" (cream-to-sand
   pill) and "Comenzar sin sonido" (outline). Saltar is there; the sound
   button isn't. Going in: a warm flash, then the film.
 - **Film framing**: letterbox bars (`#08141f`, 7vh) that open at the dawn;

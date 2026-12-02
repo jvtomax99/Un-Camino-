@@ -85,7 +85,8 @@ contact details in the repo's Actions variables, then the TO FILL list in `SPEC.
   without JavaScript).
 - **Packages**: Astro and the two font packages only
   (`@fontsource-variable/fraunces`, `@fontsource-variable/atkinson-hyperlegible-next`;
-  Jose, 2026-12-02).
+  Jose, 2026-12-02), plus `@fontsource/great-vibes` for the intro's
+  handwritten "Esperanza" only.
   Anything else: ask Jose first and say why. Playwright is used by the
   checks only and is not in `package.json` (installed in the cloud and in
   CI).
