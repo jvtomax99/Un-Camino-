@@ -118,7 +118,8 @@ edge. Without JavaScript it isn't there.
   The last, tall one is fitted across on wide screens and climbs from the
   steps to the sun. Four pictures play as gentle clips instead (Runway,
   `public/videos/`: palms and water, steam and a glance up, a nurse
-  washing his hands, curtains and steam), slowed to fill their 6.2 s,
+  washing his hands, curtains and steam), slowed to fill their 6.2 s
+  with the in-between frames generated, so they play at a true 30 fps,
   under the same camera move. The caregivers stay still: in every
   animated try his hand left her shoulder, which is the point of the
   painting. A clip is used only if it is ready when its picture starts,
@@ -158,9 +159,17 @@ edge. Without JavaScript it isn't there.
   pill) and "Comenzar sin sonido" (outline). Saltar is there; the sound
   button isn't. Going in: a warm flash, then the film.
 - **Film framing**: letterbox bars (`#08141f`, 7vh) that open at the dawn;
-  sun shafts (diagonal cream bands, upper left, 13%, drifting); 34 dust
-  motes drifting up on one canvas. No shafts' drift or dust with reduced
-  motion.
+  sun shafts (diagonal cream bands, upper left, 13%, drifting); 18 dust
+  specks, each a tiny element drifting up and swaying. No shafts' drift or
+  dust with reduced motion.
+- **Fluid by construction** (Jose, 2026-12-02: "glitchy, I want fluid
+  animations"): every movement (camera, fades, words, wash, light, dawn,
+  bars, progress) is a browser animation on one shared timeline, so the
+  phone's graphics chip runs it even while a clip or picture is loading;
+  the script only checks in ten times a second (clips, music sync, the
+  landing). Only transform and opacity move, except the mark's two short
+  strokes. Layers kept small: the dawn glow is drawn at 64vmax and scaled
+  up.
 - **Music**: made with ElevenLabs Music (instrumental, asked for a slow
   3/4 nylon guitar in the spirit of a pasillo, cello, violin and piano,
   rising to a hopeful close in D major). Its fullest part is about 23 to

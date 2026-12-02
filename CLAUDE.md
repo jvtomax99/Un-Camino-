@@ -107,6 +107,9 @@ contact details in the repo's Actions variables, then the TO FILL list in `SPEC.
   noindex, clinical note, preview tags, image sizes).
 - Screenshots of every page: `npm run preview`, then
   `node tools/shots.cjs http://localhost:4321/Un-Camino-/ <out-folder> [scale]`.
+- A smooth video of the home intro, with its music: `npm run preview`, then
+  `node tools/intro-video.cjs http://localhost:4321/Un-Camino-/ out.mp4`
+  (send this, not a live screen recording: those stutter in the test browser).
 
 ## Preview, checks and going live
 

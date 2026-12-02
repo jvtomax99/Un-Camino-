@@ -74,8 +74,15 @@ in `content/`; the code in `src/` turns each file into a page.
     reduced motion or Android data saver), the music in `data-musica`.
     Stages, as classes on the dialog: `en-titulo` (the title screen, while
     the start downloads), `en-cine` (the film), `sin-barras` (the dawn),
-    `posando` (the last painting glides into `.portada img`). The
-    pictures keep their own clock and the music follows it.
+    `posando` (the last painting glides into `.portada img`). Each
+    picture is a `.intro-plano` (painting plus clip; `con-clip` when the
+    clip plays). `armar()` builds every movement as a Web Animation on
+    one 0 to `FIN` timeline (keyframes at second marks), all started on
+    the same frame; `vigilar()` runs ten times a second for what the
+    browser can't do (clip or painting, loading ahead, music sync, the
+    letterbox, the landing, the end). The pictures lead and the music
+    follows. `window.__introT` (only set by `tools/intro-video.cjs`)
+    steps the clock by hand.
     `escenasIntro()` in `src/lib/contenido.ts` picks the pictures and
     lines from the content files. Saves nothing on the phone.
   - `VideoYoutube.astro`: poster plus play button; the YouTube player
@@ -88,7 +95,8 @@ in `content/`; the code in `src/` turns each file into a page.
   (`DESIGN.md`), and the shared styles.
 - `public/sonidos/introduccion-2.m4a`: the intro's music (ElevenLabs,
   trimmed and compressed with ffmpeg); `public/videos/intro-*.mp4`: its
-  four clips (Runway, slowed to 6.2 s, H.264, under 300 KB each). A new
+  four clips (Runway, slowed to 6.2 s with generated in-between frames
+  at 30 fps, H.264, under 300 KB each). A new
   take gets a new file name.
 - `public/`: copied as is: `favicon.svg`, plus `favicon-32.png` and
   `apple-touch-icon.png` drawn from it by `tools/icons.cjs` (iPhones ignore
@@ -107,6 +115,9 @@ in `content/`; the code in `src/` turns each file into a page.
 - `.github/site-check.cjs` and `.github/workflows/check.yml`: the site
   check, on every pull request (served from `/Un-Camino-/` like Pages).
 - `tools/shots.cjs`: screenshots of every page at 380 px and 1440 px.
+- `tools/intro-video.cjs`: a frame-perfect video of the intro with its
+  music (every frame set and photographed, so it never stutters the way
+  a live recording in a test browser does). Needs ffmpeg.
 - `tools/icons.cjs`: redraws the PNG icons after `favicon.svg` changes.
 - `BUILD_GUIDE.md`: Richard's original plan, kept as written.
 

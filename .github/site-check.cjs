@@ -160,8 +160,11 @@ const server = http.createServer((req, res) => {
 });
 
 // In the page: is a picture really on screen (shown, and with something in it)?
-const seen = () => [...document.querySelectorAll('[data-intro] .intro-cuadro')].some((e) => +getComputedStyle(e).opacity > 0.5
-  && getComputedStyle(e).visibility !== 'hidden' && (e.tagName === 'VIDEO' ? e.readyState >= 2 : e.complete && e.naturalWidth > 0));
+const seen = () => [...document.querySelectorAll('[data-intro] .intro-plano')].some((p) => {
+  if (+getComputedStyle(p).opacity <= 0.5) return false;
+  const e = p.classList.contains('con-clip') ? p.querySelector('video') : p.querySelector('img');
+  return !!e && (e.tagName === 'VIDEO' ? e.readyState >= 2 : e.complete && e.naturalWidth > 0);
+});
 (async () => {
   if (chromium) {
     await new Promise((r) => server.listen(0, '127.0.0.1', r));

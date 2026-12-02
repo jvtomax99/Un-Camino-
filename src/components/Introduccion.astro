@@ -32,20 +32,32 @@ const escenas = await Promise.all(
     const esPortada = e.imagen === '/img/portada.webp';
     const chica = esPortada
       ? await getImage({ src, width: 848, format: 'webp', quality: 78 })
-      : await getImage({ src, width: 800, format: 'webp', quality: 60 });
+      : await getImage({ src, width: 960, format: 'webp', quality: 68 });
     const grande = await getImage({ src, width: Math.min(1280, src.width), format: 'webp', quality: 76 });
     return { ...e, chica: chica.src, grande: grande.src, alt: e.alt ?? IMAGEN_POR_DEFECTO_ALT, clip: clipDe(e.imagen) };
   }),
 );
 const musica = ruta('/sonidos/introduccion-2.m4a');
+// Dust in the light: small motes that drift up and sway, each its own tiny
+// layer moved by the browser (no drawing every frame). Fixed, not random,
+// so every visit looks the same.
+const MOTAS = Array.from({ length: 18 }, (_, k) => ({
+  x: Math.round(((k * 0.6180339) % 1) * 100),
+  d: -Math.round(((k * 0.4142135) % 1) * 22),
+  r: 1.5 + ((k * 7) % 4) * 0.6,
+  s: 6 + ((k * 5) % 7) * 2,
+  o: (0.35 + ((k * 3) % 5) * 0.1).toFixed(2),
+}));
 ---
 <dialog class="intro" aria-label={`Introducción: ${SITIO.nombre}`} data-intro data-musica={musica}>
   <div class="intro-escena-caja" aria-hidden="true">
+    {/* One plane per picture: the painting, and its clip when there is one.
+        The plane carries the fade and the camera move; the browser runs them. */}
     {escenas.map((e, i) => (
-      <img class="intro-cuadro" data-chica={e.chica} data-grande={e.grande} alt={e.alt} data-n={i} decoding="async" />
-    ))}
-    {escenas.map((e, i) => e.clip && (
-      <video class="intro-cuadro intro-clip" data-clip={e.clip} data-n={i} muted playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
+      <div class="intro-plano" data-n={i}>
+        <img class="intro-cuadro" data-chica={e.chica} data-grande={e.grande} alt={e.alt} data-n={i} decoding="async" />
+        {e.clip && <video class="intro-cuadro intro-clip" data-clip={e.clip} data-n={i} muted playsinline preload="none" disablepictureinpicture tabindex="-1"></video>}
+      </div>
     ))}
     <div class="intro-alba"><div class="intro-rayos"></div></div>
     <div class="intro-luz"></div>
@@ -54,7 +66,9 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
     <div class="intro-sombra"></div>
     <div class="intro-velo"></div>
     <div class="intro-haces"></div>
-    <canvas class="intro-polvo"></canvas>
+    <div class="intro-polvo">
+      {MOTAS.map((m) => <i style={`--x:${m.x}%;--d:${m.d}s;--r:${m.r}px;--s:${m.s}px;--o:${m.o}`}><b></b></i>)}
+    </div>
   </div>
   <i class="intro-barra arriba" aria-hidden="true"></i>
   <i class="intro-barra abajo" aria-hidden="true"></i>
@@ -109,12 +123,14 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
 <script>
   // Timings follow the music (public/sonidos/introduccion-2.m4a): it is
   // fullest at about 23 to 27 s and fades out by 31 s.
-  const ESCENA = 4.5;  // one picture (the music is about 31 s; the pictures follow it)
-  const CRUCE = 0.8; // half of a crossfade, either side of a scene change
-  const SOL = 25.4;   // the tagline gives way at SOL + 2.2
-  const BRILLO = 27.2; // dawn, as the music opens up: light grows from the painted sun, the mark draws itself
-  const FIN = 31.9;    // the intro closes (the music has faded out by 32.6)
-  const POSA = FIN - 1.1; // the film settles into the home page's painting (then dissolves)
+  const ESCENA = 4.5;   // one picture
+  const CRUCE = 0.8;    // half of a crossfade, either side of a change of picture
+  const LEMA_FIN = 27.6; // the tagline has gone
+  const BRILLO = 27.2;  // dawn: light grows from the painted sun, the mark draws itself
+  const FIN = 31.9;     // the intro closes (the music has faded out by 32.6)
+  const POSA = FIN - 1.1; // the last painting glides into the home page's painting
+  const SUAVE = 'cubic-bezier(.45, 0, .55, 1)';
+  const SALE = 'cubic-bezier(.2, .8, .2, 1)';
 
   // Camera for each picture: [scale, x %, y %] at the start and at the end.
   // Translations stay within (scale - 1) / (2 * scale) so no edge ever shows.
@@ -126,81 +142,69 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
     [[1.1, -2, 2], [1.22, 1, -2]],      // the caregivers: closer, quietly
     [[1.3, 0, -10], [1.04, 0, 1]],      // the path: from the steps, back to see the sun (phones)
   ];
+  // The sun in the last painting, as a share of its width and height.
+  const SOL_X = 0.32, SOL_Y = 0.27;
 
   const dialogo = document.querySelector<HTMLDialogElement>('[data-intro]');
   const abrir = [...document.querySelectorAll<HTMLButtonElement>('[data-intro-abrir]')];
-  if (dialogo && abrir.length && typeof dialogo.showModal === 'function') {
-    const cuadros = [...dialogo.querySelectorAll<HTMLImageElement>('img.intro-cuadro')];
-    // The clips, by picture number, and which pictures play as clips this time.
-    const clips: (HTMLVideoElement | undefined)[] = [];
-    dialogo.querySelectorAll<HTMLVideoElement>('video.intro-clip').forEach((v) => { clips[Number(v.dataset.n)] = v; });
+  if (dialogo && abrir.length && typeof dialogo.showModal === 'function' && typeof dialogo.animate === 'function') {
+    const planos = [...dialogo.querySelectorAll<HTMLElement>('.intro-plano')];
+    const cuadros = planos.map((p) => p.querySelector<HTMLImageElement>('img')!);
+    const clips = planos.map((p) => p.querySelector<HTMLVideoElement>('video') ?? undefined);
+    const ULTIMO = planos.length - 1;
     const usaClip: boolean[] = [];
     const decidido: boolean[] = [];
-    // No clips with reduced motion, or when the phone asks to save data.
-    const conClips = () => !quieto.matches && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    const lineas = [...dialogo.querySelectorAll<HTMLElement>('.intro-lineas .intro-linea')];
-    const alba = dialogo.querySelector<HTMLElement>('.intro-alba')!;
-    const rayos = dialogo.querySelector<HTMLElement>('.intro-rayos')!;
-    const velo = dialogo.querySelector<HTMLElement>('.intro-velo')!;
-    const trazos = [...dialogo.querySelectorAll<SVGPathElement>('.marca-trazo')];
-    const solMarca = dialogo.querySelector<SVGElement>('.marca-sol')!;
-    const nombre = dialogo.querySelector<HTMLElement>('.intro-nombre')!;
-    const lugar = dialogo.querySelector<HTMLElement>('.intro-lugar')!;
-    const luz = dialogo.querySelector<HTMLElement>('.intro-luz')!;
-    const lavado = dialogo.querySelector<HTMLElement>('.intro-lavado')!;
-    const barra = dialogo.querySelector<HTMLElement>('.intro-progreso span')!;
-    const finBloque = dialogo.querySelector<HTMLElement>('.intro-fin')!;
-    const polvo = dialogo.querySelector<HTMLCanvasElement>('.intro-polvo')!;
-    const carga = dialogo.querySelector<HTMLElement>('.carga-barra i')!;
-    const entrarCaja = dialogo.querySelector<HTMLElement>('.titulo-entrar')!;
-    const entrar = [...dialogo.querySelectorAll<HTMLButtonElement>('[data-entrar]')];
-    const sonido = dialogo.querySelector<HTMLButtonElement>('[data-sonido]')!;
-    const saltar = dialogo.querySelector<HTMLButtonElement>('[data-saltar]')!;
     const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+    // No clips with reduced motion, or when an Android phone asks to save data.
+    const conClips = () => !quieto.matches && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const $ = <T extends Element = HTMLElement>(q: string) => dialogo.querySelector<T>(q)!;
+    const lineas = [...dialogo.querySelectorAll<HTMLElement>('.intro-lineas .intro-linea')];
+    const alba = $('.intro-alba'), velo = $('.intro-velo'), luz = $('.intro-luz'), lavado = $('.intro-lavado');
+    const trazos = [...dialogo.querySelectorAll<SVGPathElement>('.marca-trazo')];
+    const solMarca = $<SVGElement>('.marca-sol'), nombre = $('.intro-nombre'), lugar = $('.intro-lugar');
+    const barra = $('.intro-progreso span'), finBloque = $('.intro-fin');
+    const carga = $('.carga-barra i'), entrarCaja = $('.titulo-entrar');
+    const entrar = [...dialogo.querySelectorAll<HTMLButtonElement>('[data-entrar]')];
+    const sonido = $<HTMLButtonElement>('[data-sonido]'), saltar = $<HTMLButtonElement>('[data-saltar]');
     let audio: HTMLAudioElement | null = null;
-    let reloj = 0;           // the intro's own time, in seconds
-    let ultimoFrame = 0;
-    let ultimaBusqueda = 0;
-    let corriendo = false;
     let usaMusica = false;
     let sinSonido = false;   // the person's choice, for this visit only (never saved)
-    let cuadro = 0;
-    let quien: HTMLElement | null = null;
+    let corriendo = false;
     let cerrando = false;
     let volviendo = false;   // our own history.back() is on its way
+    let posado = false;
+    let quien: HTMLElement | null = null;
+    let anims: Animation[] = [];
+    let inicio = 0;          // document time when the film started
+    let pulso = 0;
+    let ultimaBusqueda = 0;
     const restaurar = history.scrollRestoration;
 
     abrir.forEach((b) => { b.hidden = false; });
     // A reload while the intro was open leaves its history entry behind.
     if (history.state && history.state.intro) history.replaceState(null, '');
 
-    const suave = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
-    const entre = (t: number, a: number, b: number) => suave((t - a) / (b - a));
-    const mezcla = (a: number[], b: number[], p: number) => a.map((v, i) => v + (b[i] - v) * p);
+    // The film's clock: the document's own animation time, which the browser
+    // also uses to run every movement below, so they can't drift apart.
+    // (window.__introT lets the preview tool step through it frame by frame.)
+    const ahora = () => {
+      const w = window as Window & { __introT?: number };
+      if (typeof w.__introT === 'number') return w.__introT;
+      return ((document.timeline.currentTime as number) - inicio) / 1000;
+    };
 
-    // The pictures never wait for the music. They keep their own time; while
-    // the music plays smoothly they follow it, and if it falls behind (slow
-    // data) it is moved to where the pictures are. If it never arrives, the
-    // intro simply plays without it.
-    function avanzar(ahora: number) {
-      const dt = Math.min(0.1, Math.max(0, (ahora - ultimoFrame) / 1000));
-      ultimoFrame = ahora;
-      const sana = !!audio && usaMusica && !audio.paused && !audio.ended && audio.readyState >= 3;
-      if (sana && audio!.currentTime > reloj - 0.3) reloj = audio!.currentTime;
-      else {
-        reloj += dt;
-        if (sana && ahora - ultimaBusqueda > 1500 && reloj < FIN - 1) { audio!.currentTime = reloj; ultimaBusqueda = ahora; }
-      }
-      return reloj;
+    // ---------- Loading ----------
+    // Paintings: phones always get the light copies, big screens the full ones.
+    function cargar(i: number) {
+      const img = cuadros[i];
+      if (!img || img.src) return img?.decode?.().catch(() => {});
+      img.src = (innerWidth > 900 ? img.dataset.grande : img.dataset.chica) || '';
+      return img.decode?.().catch(() => {});
     }
-
-    // A clip loads ahead; its painting only if the clip may not be ready in
-    // time (or for the first picture, so the intro can start at once).
-    // The clips download one at a time, in order, as whole files, and only
-    // then go into their player: a clip that is used has fully arrived, so it
-    // can't stall halfway, and phones can't hold back its loading. A picture
-    // that has already started as a painting skips its clip. Kept for this
-    // visit only (in memory), never saved.
+    // Clips download one at a time, in order, as whole files, and only then go
+    // into their player: a clip that is used has fully arrived, so it can't
+    // stall, and phones can't hold back its loading. A picture already started
+    // as a painting skips its clip. In memory for this visit only.
     const clipUrl: (string | undefined)[] = [];
     const clipParte: number[] = [];
     let clipCola = 0;
@@ -208,8 +212,8 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
     let clipBajando = false;
     function bajarClips() {
       if (clipBajando || !conClips() || !window.fetch) return;
-      while (clipCola < cuadros.length && (!clips[clipCola] || clipUrl[clipCola] || decidido[clipCola])) clipCola++;
-      if (clipCola >= cuadros.length) return;
+      while (clipCola < planos.length && (!clips[clipCola] || clipUrl[clipCola] || decidido[clipCola])) clipCola++;
+      if (clipCola >= planos.length) return;
       const i = clipCola, v = clips[i]!;
       clipBajando = true;
       clipAbort = new AbortController();
@@ -235,187 +239,185 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
         if (dialogo!.open && !cerrando) bajarClips();
       });
     }
-    function clipListo(i: number) { const v = clips[i]; return !!v && !!clipUrl[i] && v.readyState >= 3 && !v.error; }
-    function cargar(i: number) {
-      const img = cuadros[i];
-      if (!img || img.src) return img?.decode?.().catch(() => {});
-      // Phones always get the light copies (mobile data); big screens the full ones.
-      const grande = innerWidth > 900;
-      img.src = (grande ? img.dataset.grande : img.dataset.chica) || '';
-      return img.decode?.().catch(() => {});
-    }
+    const clipListo = (i: number) => { const v = clips[i]; return !!v && !!clipUrl[i] && v.readyState >= 3 && !v.error; };
 
-    function pintar(t: number) {
-      const mover = !quieto.matches;
-      cuadros.forEach((pintura, i) => {
-        if (posado && i === cuadros.length - 1) return; // it is gliding into the page
-        const a = i * ESCENA, b = (i + 1) * ESCENA;
-        const ultima = i === cuadros.length - 1;
-        // Clip or painting: decided once, when the picture starts to show,
-        // so it never switches in the middle.
-        const v = clips[i];
-        if (v && !decidido[i] && t >= (i === 0 ? 0 : a - CRUCE)) {
-          decidido[i] = true;
-          usaClip[i] = conClips() && clipListo(i);
-          if (usaClip[i]) {
-            v.style.visibility = 'visible';
-            v.currentTime = 0;
-            // refused (an iPhone in Low Power Mode): the painting, loaded ahead, plays instead
-            v.play().catch(() => { usaClip[i] = false; cargar(i); });
-          }
-        }
-        const img: HTMLElement = v && usaClip[i] ? v : pintura;
-        const otro: HTMLElement | undefined = v ? (img === v ? pintura : v) : undefined;
-        if (otro) { otro.style.opacity = '0'; otro.style.visibility = 'hidden'; }
-        // fade in around its start; fade out around its end (the last stays)
-        const op = i === 0 ? entre(t, 0, 1.2) : entre(t, a - CRUCE, a + CRUCE);
-        const fuera = ultima ? 0 : entre(t, b - CRUCE, b + CRUCE);
-        const visible = op * (1 - fuera);
-        // the outgoing picture stays fully drawn under the incoming one
-        const o = i < cuadros.length - 1 && t >= b - CRUCE && t < b + CRUCE ? op : visible;
-        img.style.opacity = String(o);
-        img.style.visibility = o > 0.001 ? 'visible' : 'hidden';
-        img.style.zIndex = String(i);
-        if (v && usaClip[i] && o <= 0.001 && t > b) v.pause();
-        if (o > 0.001) {
-          const fin = ultima ? BRILLO + 1 : b + CRUCE; // reach the sun as its light rises
-          const p = mover ? suave((t - (a - CRUCE)) / (fin - (a - CRUCE))) : 0;
-          if (ultima && alta) {
-            // A wide screen and the tall painting: show it whole across and
-            // climb it, from the steps at the bottom up to the sun.
-            const y = alta.desde + (alta.hasta - alta.desde) * (mover ? p : 1);
-            img.style.transform = `translate3d(0, ${y}px, 0)`;
-          } else {
-            const [s, x, y] = mezcla(CAMARA[i][0], CAMARA[i][1], p);
-            img.style.transform = mover ? `translate3d(${x}%, ${y}%, 0) scale(${s})` : 'none';
-          }
-        }
-      });
-      // a wash of light opens each new picture
-      let w = 0;
-      for (let i = 1; i < cuadros.length; i++) {
-        const c = i * ESCENA, d = Math.abs(t - c);
-        if (d < CRUCE * 1.4) w = Math.max(w, 1 - d / (CRUCE * 1.4));
-      }
-      lavado.style.opacity = String(0.55 * suave(w));
-      lavado.style.transform = mover ? `scale(${0.6 + 1.1 * (1 - w)})` : 'none';
-      // the gold light drifts across the whole intro
-      luz.style.transform = mover ? `translate3d(${-30 + 60 * (t / FIN)}%, ${-8 + 10 * Math.sin(t / 4)}%, 0)` : 'none';
-      // the lines: each one with its picture; the tagline gives way to the title at the sunrise
-      lineas.forEach((l) => {
-        const i = Number(l.dataset.n);
-        const a = i * ESCENA + (i === 0 ? 0.9 : 0.5);
-        const b = i === cuadros.length - 1 ? SOL + 2.2 : (i + 1) * ESCENA - 0.6;
-        const o = entre(t, a, a + 1.1) * (1 - entre(t, b - 0.9, b));
-        l.style.opacity = String(o);
-        l.style.transform = mover ? `translateY(${(1 - entre(t, a, a + 1.4)) * 10}px)` : 'none';
-      });
-      // Dawn: warm light and slow rays grow from the sun in the painting,
-      // the bottom deepens to navy, the mark draws itself (two paths meet,
-      // the sun rises over them), then the name and the city.
-      const e = entre(t, BRILLO - 0.6, BRILLO + 1.8);
-      const donde = solEnPantalla();
-      if (donde && e > 0) {
-        alba.style.transform = `translate3d(${donde[0]}px, ${donde[1]}px, 0) scale(${mover ? 0.45 + 0.55 * e : 1})`;
-      }
-      alba.style.opacity = String(donde ? e : 0);
-      if (mover) rayos.style.transform = `rotate(${t * 3}deg)`;
-      velo.style.opacity = String(entre(t, BRILLO, BRILLO + 1.4));
-      const dibujo = entre(t, BRILLO + 0.2, BRILLO + 1.5);
-      trazos.forEach((p) => {
-        p.style.strokeDashoffset = String(mover ? 1 - dibujo : 0);
-        p.style.opacity = String(mover ? (dibujo > 0 ? 1 : 0) : dibujo);
-      });
-      const sm = entre(t, BRILLO + 1.0, BRILLO + 2.0);
-      solMarca.style.opacity = String(sm);
-      solMarca.style.transform = mover ? `translateY(${(1 - sm) * 9}px)` : 'none';
-      const on = entre(t, BRILLO + 1.2, BRILLO + 2.3);
-      nombre.style.opacity = String(on);
-      nombre.style.transform = mover ? `translateY(${(1 - on) * 10}px)` : 'none';
-      lugar.style.opacity = String(entre(t, BRILLO + 1.9, BRILLO + 2.9));
-      // The ending gives way, and the film settles into the home painting.
-      const cede = 1 - entre(t, POSA - 0.7, POSA);
-      finBloque.style.opacity = String(cede);
-      velo.style.opacity = String(entre(t, BRILLO, BRILLO + 1.4) * cede);
-      alba.style.opacity = String((donde ? e : 0) * (0.35 + 0.65 * cede));
-      if (t >= POSA && !posado) posar();
-      // The letterbox bars open for the dawn.
-      dialogo!.classList.toggle('sin-barras', t >= BRILLO);
-      if (mover) dibujarPolvo(t);
-      dialogo!.style.opacity = String(1 - entre(t, FIN - 0.3, FIN));
-      barra.style.transform = `scaleX(${Math.min(1, t / FIN)})`;
-    }
-
-    // The last painting on a screen wider than it: fit it across and pan.
-    // The sun sits about 28% down the painting.
-    let alta: { desde: number; hasta: number } | null = null;
+    // The last painting on a screen wider than it: shown whole across, and
+    // the camera climbs it from the steps up to the sun.
+    let alta: { h: number; desde: number; hasta: number } | null = null;
     function medir() {
-      const img = cuadros[cuadros.length - 1];
+      const img = cuadros[ULTIMO];
       const r = img.naturalWidth && img.naturalHeight ? img.naturalHeight / img.naturalWidth : 0;
       alta = null; img.classList.remove('a-lo-ancho'); img.style.height = '';
       if (!r || innerWidth / innerHeight <= 1 / r) return;
       const h = innerWidth * r, vh = innerHeight;
       img.classList.add('a-lo-ancho'); img.style.height = `${h}px`;
-      alta = { desde: vh - h, hasta: Math.min(0, Math.max(vh - h, 0.4 * vh - 0.28 * h)) };
+      alta = { h, desde: vh - h, hasta: Math.min(0, Math.max(vh - h, 0.4 * vh - 0.28 * h)) };
     }
-    cuadros[cuadros.length - 1].addEventListener('load', medir);
-    addEventListener('resize', medir);
+    cuadros[ULTIMO].addEventListener('load', () => { if (!corriendo) medir(); });
 
-    // Where the sun of the last painting is on screen right now. It sits
-    // about 32% across and 27% down the painting.
-    function solEnPantalla(): [number, number] | null {
-      const img = cuadros[cuadros.length - 1];
-      const nw = img.naturalWidth, nh = img.naturalHeight, W = img.offsetWidth, H = img.offsetHeight;
-      if (!nw || !nh || !W || !H) return null;
-      let px: number, py: number;
-      if (alta) { px = 0.32 * W; py = 0.27 * H; }
-      else {
-        // object-fit: cover, object-position: center 60%
-        const k = Math.max(W / nw, H / nh), cw = nw * k, ch = nh * k;
-        px = (W - cw) * 0.5 + 0.32 * cw; py = (H - ch) * 0.6 + 0.27 * ch;
-      }
-      const r = img.getBoundingClientRect(), z = r.width / W;
-      return [r.left + px * z, r.top + py * z];
+    // ---------- The film, as one set of browser animations ----------
+    // Every keyframe below is placed on the same 0 to FIN timeline (in
+    // seconds); the browser plays them all from one start.
+    type Clave = Record<string, string | number | null>;
+    const k = (t: number, props: Clave, easing?: string) => ({ offset: Math.min(1, Math.max(0, t / FIN)), ...props, ...(easing ? { easing } : {}) });
+    function anim(el: Element, claves: Keyframe[]) {
+      // hold the first and last values to the very start and end (without
+      // this, the browser slides back to the element's own style)
+      const sin = (c: Keyframe) => { const { offset: _o, easing: _e, ...resto } = c; return resto; };
+      if ((claves[0].offset ?? 0) > 0) claves.unshift({ ...sin(claves[0]), offset: 0 });
+      if ((claves[claves.length - 1].offset ?? 1) < 1) claves.push({ ...sin(claves[claves.length - 1]), offset: 1 });
+      const a = el.animate(claves, { duration: FIN * 1000, fill: 'both' });
+      a.pause();
+      anims.push(a);
+      return a;
+    }
+    const lerp = (a: number[], b: number[], p: number) => a.map((v, i) => v + (b[i] - v) * p);
+    const sStep = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
+
+    // The camera of picture i at time t (the same smooth curve as SUAVE).
+    function camara(i: number, t: number) {
+      const a = i * ESCENA, b = (i + 1) * ESCENA;
+      const fin = i === ULTIMO ? BRILLO + 1 : b + CRUCE;
+      return sStep((t - (a - CRUCE)) / (fin - (a - CRUCE)));
+    }
+    function transformDe(i: number, p: number) {
+      if (i === ULTIMO && alta) return `translate3d(0, ${(alta.desde + (alta.hasta - alta.desde) * p).toFixed(1)}px, 0)`;
+      const [s, x, y] = lerp(CAMARA[i][0], CAMARA[i][1], p);
+      return `translate3d(${x.toFixed(2)}%, ${y.toFixed(2)}%, 0) scale(${s.toFixed(4)})`;
+    }
+    // Where the painted sun is on screen at time t (to light the dawn from it).
+    function solEn(t: number): [number, number] | null {
+      const img = cuadros[ULTIMO];
+      const nw = img.naturalWidth, nh = img.naturalHeight, W = innerWidth, H = innerHeight;
+      if (!nw || !nh) return null;
+      const p = quieto.matches ? 0 : camara(ULTIMO, t);
+      if (alta) return [SOL_X * W, SOL_Y * alta.h + alta.desde + (alta.hasta - alta.desde) * p];
+      const c = Math.max(W / nw, H / nh), cw = nw * c, ch = nh * c;
+      const px = (W - cw) * 0.5 + SOL_X * cw, py = (H - ch) * 0.6 + SOL_Y * ch;
+      const [s, x, y] = quieto.matches ? [1, 0, 0] : lerp(CAMARA[ULTIMO][0], CAMARA[ULTIMO][1], p);
+      return [W / 2 + (x / 100) * W + s * (px - W / 2), H / 2 + (y / 100) * H + s * (py - H / 2)];
     }
 
-    // Dust in the light: a few warm motes drifting up, drawn on one canvas.
-    const motas = Array.from({ length: 34 }, (_, k) => ({
-      x: (k * 0.6180339) % 1, y: (k * 0.4142135) % 1, r: 0.6 + ((k * 7) % 5) * 0.45,
-      v: 0.006 + ((k * 13) % 7) * 0.0018, f: (k * 1.7) % 6.28,
-    }));
-    function dibujarPolvo(t: number) {
-      const k = Math.min(devicePixelRatio || 1, 1.5);
-      const w = Math.round(innerWidth * k), h = Math.round(innerHeight * k);
-      if (polvo.width !== w || polvo.height !== h) { polvo.width = w; polvo.height = h; }
-      const c = polvo.getContext('2d');
-      if (!c) return;
-      c.clearRect(0, 0, w, h);
-      for (const m of motas) {
-        const y = ((m.y - t * m.v) % 1 + 1) % 1;
-        const x = m.x + Math.sin(t * 0.4 + m.f) * 0.02;
-        const a = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 1.3 + m.f));
-        c.fillStyle = `rgba(255, 236, 196, ${a})`;
-        c.beginPath(); c.arc(x * w, y * h, m.r * k * 1.6, 0, 6.2832); c.fill();
+    function armar() {
+      anims.forEach((a) => a.cancel());
+      anims = [];
+      const mover = !quieto.matches;
+      planos.forEach((plano, i) => {
+        const a = i * ESCENA, b = (i + 1) * ESCENA, ultima = i === ULTIMO;
+        // fade in over the one before; stay whole under the next one's fade, then go
+        // the first rises under the warm flash of going in, so there is no dark gap
+        const entra = i === 0 ? [k(0, { opacity: 0 }), k(0.12, { opacity: 0 }, SUAVE), k(0.8, { opacity: 1 })]
+          : [k(0, { opacity: 0 }), k(a - CRUCE, { opacity: 0 }, SUAVE), k(a + CRUCE, { opacity: 1 })];
+        const sale = ultima ? [k(FIN, { opacity: 1 })]
+          : [k(b + CRUCE, { opacity: 1 }, 'steps(1, end)'), k(b + CRUCE + 0.05, { opacity: 0 }), k(FIN, { opacity: 0 })];
+        anim(plano, [...entra, ...sale]);
+        if (mover) {
+          const fin = ultima ? BRILLO + 1 : b + CRUCE;
+          anim(plano, [k(0, { transform: transformDe(i, 0) }), k(a - CRUCE, { transform: transformDe(i, 0) }, SUAVE),
+            k(fin, { transform: transformDe(i, 1) }), k(FIN, { transform: transformDe(i, 1) })]);
+        }
+      });
+      // A wash of light opens each new picture.
+      if (mover) {
+        const claves = [k(0, { opacity: 0, transform: 'scale(1.7)' })];
+        for (let i = 1; i < planos.length; i++) {
+          const c = i * ESCENA, w = CRUCE * 1.4;
+          claves.push(k(c - w, { opacity: 0, transform: 'scale(1.7)' }, SUAVE), k(c, { opacity: 0.55, transform: 'scale(.6)' }, SUAVE), k(c + w, { opacity: 0, transform: 'scale(1.7)' }));
+        }
+        claves.push(k(FIN, { opacity: 0, transform: 'scale(1.7)' }));
+        anim(lavado, claves);
+        // The gold light drifts across the whole intro.
+        const luzClaves = [];
+        for (let t = 0; t <= FIN + 0.01; t += 2) luzClaves.push(k(t, { transform: `translate3d(${(-30 + 60 * (t / FIN)).toFixed(1)}%, ${(-8 + 10 * Math.sin(t / 4)).toFixed(1)}%, 0)` }));
+        anim(luz, luzClaves);
       }
+      // The lines: each with its picture; the tagline stays until the dawn.
+      lineas.forEach((l) => {
+        const i = Number(l.dataset.n);
+        const a = i * ESCENA + (i === 0 ? 0.9 : 0.5);
+        const b = i === ULTIMO ? LEMA_FIN : (i + 1) * ESCENA - 0.6;
+        const y = mover ? 'translateY(10px)' : 'none', y0 = mover ? 'translateY(0)' : 'none';
+        anim(l, [k(0, { opacity: 0, transform: y }), k(a, { opacity: 0, transform: y }, SALE), k(a + 1.3, { opacity: 1, transform: y0 }),
+          k(b - 0.9, { opacity: 1, transform: y0 }, SUAVE), k(b, { opacity: 0, transform: y0 }), k(FIN, { opacity: 0, transform: y0 })]);
+      });
+      // Dawn: light from the painted sun, following it as the camera climbs.
+      const albaClaves: Keyframe[] = [k(0, { opacity: 0 })];
+      for (let t = BRILLO - 0.6; t <= POSA + 0.01; t += 0.3) {
+        const e = sStep((t - (BRILLO - 0.6)) / 2.4), cede = 1 - sStep((t - (POSA - 0.7)) / 0.7);
+        const d = solEn(t);
+        if (!d) break;
+        albaClaves.push(k(t, { opacity: +(e * (0.35 + 0.65 * cede)).toFixed(3), transform: `translate3d(${d[0].toFixed(1)}px, ${d[1].toFixed(1)}px, 0) scale(${(mover ? 0.45 + 0.55 * e : 1) * 2.5})` }));
+      }
+      albaClaves.push(k(FIN, { opacity: 0 }));
+      if (albaClaves.length > 2) {
+        const primera = albaClaves[1] as Clave;
+        albaClaves[0] = k(0, { opacity: 0, transform: primera.transform as string });
+        anim(alba, albaClaves);
+      }
+      anim(velo, [k(0, { opacity: 0 }), k(BRILLO, { opacity: 0 }, SUAVE), k(BRILLO + 1.4, { opacity: 1 }), k(POSA - 0.7, { opacity: 1 }, SUAVE), k(POSA, { opacity: 0 })]);
+      trazos.forEach((p) => anim(p, mover
+        ? [k(0, { strokeDashoffset: 1, opacity: 0 }), k(BRILLO + 0.2, { strokeDashoffset: 1, opacity: 1 }, 'cubic-bezier(.5, 0, .2, 1)'), k(BRILLO + 1.5, { strokeDashoffset: 0, opacity: 1 })]
+        : [k(0, { strokeDashoffset: 0, opacity: 0 }), k(BRILLO + 0.2, { strokeDashoffset: 0, opacity: 0 }), k(BRILLO + 1.5, { strokeDashoffset: 0, opacity: 1 })]));
+      anim(solMarca, [k(0, { opacity: 0, transform: mover ? 'translateY(9px) scale(.7)' : 'none' }), k(BRILLO + 1.0, { opacity: 0, transform: mover ? 'translateY(9px) scale(.7)' : 'none' }, 'cubic-bezier(.2, 1.3, .35, 1)'), k(BRILLO + 2.0, { opacity: 1, transform: 'none' })]);
+      anim(nombre, [k(0, { opacity: 0, transform: mover ? 'translateY(12px)' : 'none' }), k(BRILLO + 1.2, { opacity: 0, transform: mover ? 'translateY(12px)' : 'none' }, SALE), k(BRILLO + 2.4, { opacity: 1, transform: 'none' })]);
+      anim(lugar, [k(0, { opacity: 0 }), k(BRILLO + 1.9, { opacity: 0 }, SUAVE), k(BRILLO + 2.9, { opacity: 1 })]);
+      anim(finBloque, [k(0, { opacity: 1 }), k(POSA - 0.7, { opacity: 1 }, SUAVE), k(POSA, { opacity: 0 })]);
+      anim(barra, [k(0, { transform: 'scaleX(0)' }), k(FIN, { transform: 'scaleX(1)' })]);
+      anim(dialogo!, [k(0, { opacity: 1 }), k(FIN - 0.3, { opacity: 1 }, SUAVE), k(FIN, { opacity: 0 })]);
+    }
+
+    // ---------- What the script still does, a few times a second ----------
+    // Clip or painting for each picture (decided just before it shows, never
+    // switched mid-picture), loading ahead, keeping the music with the
+    // pictures, opening the letterbox for the dawn, the landing and the end.
+    function vigilar() {
+      if (!corriendo) return;
+      const t = ahora();
+      const i = Math.max(0, Math.floor(t / ESCENA));
+      cargar(i + 1); cargar(i + 2);
+      bajarClips();
+      planos.forEach((_, j) => {
+        const v = clips[j];
+        if (!v || decidido[j] || t < (j === 0 ? -1 : j * ESCENA - CRUCE - 0.35)) return;
+        decidido[j] = true;
+        usaClip[j] = conClips() && clipListo(j);
+        planos[j].classList.toggle('con-clip', usaClip[j]);
+        if (usaClip[j]) {
+          v.currentTime = 0;
+          // refused (an iPhone in Low Power Mode): the painting, loaded ahead, plays instead
+          v.play().catch(() => { usaClip[j] = false; planos[j].classList.remove('con-clip'); cargar(j); });
+        }
+      });
+      clips.forEach((v, j) => { if (v && usaClip[j] && !v.paused && t > (j + 1) * ESCENA + CRUCE + 0.2) v.pause(); });
+      // The pictures lead; the music follows them if it drifts (slow data).
+      const sana = !!audio && usaMusica && !audio.paused && !audio.ended && audio.readyState >= 3;
+      const w = window as Window & { __introT?: number };
+      if (sana && typeof w.__introT !== 'number' && Math.abs(audio!.currentTime - t) > 0.3 && t < FIN - 1 && performance.now() - ultimaBusqueda > 1500) {
+        audio!.currentTime = t; ultimaBusqueda = performance.now();
+      }
+      dialogo!.classList.toggle('sin-barras', t >= BRILLO);
+      if (t >= POSA && !posado) posar();
+      if (t >= FIN) { terminar(true); return; }
+      pulso = window.setTimeout(vigilar, 100);
     }
 
     // The landing: the page goes back to its top, behind the intro, and the
-    // last painting glides into the home page's painting (same place, same
-    // crop, same corners) while everything else fades, so the film becomes
-    // the page.
-    let posado = false;
+    // last painting glides into the home page's painting (same place, crop
+    // and corners) while everything else fades: the film becomes the page.
     function posar() {
       posado = true;
       scrollTo(0, 0);
       dialogo!.classList.add('disolviendo', 'posando');
-      const img = cuadros[cuadros.length - 1];
+      const plano = planos[ULTIMO], img = cuadros[ULTIMO];
       const destino = document.querySelector<HTMLImageElement>('.portada img');
-      if (!destino || quieto.matches || !img.animate) return;
+      if (!destino || quieto.matches) return;
       const a = img.getBoundingClientRect(), r = destino.getBoundingClientRect();
       const cs = getComputedStyle(destino);
       const desde = getComputedStyle(img).objectPosition;
+      plano.getAnimations().forEach((x) => { x.cancel(); });
+      plano.style.opacity = '1'; plano.style.transform = 'none';
       img.classList.remove('a-lo-ancho');
-      Object.assign(img.style, { inset: 'auto', transform: 'none', objectFit: 'cover', zIndex: '30' });
+      Object.assign(img.style, { inset: 'auto', height: '', objectFit: 'cover' });
       const caja = (b: DOMRect) => ({ left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
       img.animate([
         { ...caja(a), objectPosition: desde, borderRadius: '0px' },
@@ -423,25 +425,24 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
       ], { duration: (FIN - 0.3 - POSA) * 1000, easing: 'cubic-bezier(.6, 0, .25, 1)', fill: 'forwards' });
     }
 
-    // The title screen: shows how much of the start has arrived (the music,
-    // the first clips and pictures), then the two ways in. Never waits more
-    // than 5 s: what isn't there by then plays as a still or in silence.
+    // ---------- The title screen ----------
+    // Shows how much of the start has arrived (the music, the first clips and
+    // the first painting), then the two ways in: after the name has appeared
+    // (about 3 s), never later than 5 s.
     let espera = 0;
     function mirarCarga(desde: number) {
       if (!dialogo!.open || corriendo) return;
-      const parte = (m?: HTMLMediaElement) => {
-        if (!m || !m.src || m.error) return 1;
-        if (m.readyState >= 4) return 1;
+      const parte = (m?: HTMLMediaElement | null) => {
+        if (!m || !m.src || m.error || m.readyState >= 4) return 1;
         const d = m.duration, b = m.buffered.length ? m.buffered.end(m.buffered.length - 1) : 0;
         return d > 0 ? Math.min(1, b / Math.min(d, 8)) : 0;
       };
-      const img0 = cuadros[0];
       const deClip = (i: number) => (!clips[i] || !conClips() ? 1 : clipParte[i] || 0);
-      const partes = [parte(audio ?? undefined), deClip(0), deClip(1), img0.complete && img0.naturalWidth ? 1 : 0];
+      const img0 = cuadros[0];
+      const partes = [parte(audio), deClip(0), deClip(1), img0.complete && img0.naturalWidth ? 1 : 0];
       const hecho = partes.reduce((a, b) => a + b, 0) / partes.length;
       carga.style.transform = `scaleX(${hecho})`;
       const pasado = performance.now() - desde;
-      // the buttons come after the name has appeared (about 3 s), never later than 5 s
       if ((hecho >= 0.999 && pasado > 3000) || pasado > 5000) {
         dialogo!.classList.add('listo');
         entrarCaja.hidden = false;
@@ -451,50 +452,33 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
       espera = window.setTimeout(() => mirarCarga(desde), 150);
     }
 
-    function cuadroSiguiente(ahora: number) {
-      if (!corriendo) return;
-      const t = avanzar(ahora);
-      // load the next pictures a little ahead
-      const i = Math.floor(t / ESCENA);
-      // the paintings always load a little ahead: they are small, and they
-      // stand in for any clip that isn't there in time
-      cargar(i + 1); cargar(i + 2);
-      bajarClips();
-      pintar(t);
-      if (t >= FIN) { terminar(true); return; }
-      cuadro = requestAnimationFrame(cuadroSiguiente);
-    }
-
     function sinMusica() {
       usaMusica = false;
       sonido.disabled = true;
       sonido.setAttribute('aria-pressed', 'true');
       sonido.querySelector('span')!.textContent = 'Sin música';
     }
-
-    function empezar() {
-      if (corriendo || cerrando) return;
-      corriendo = true;
-      clearTimeout(espera);
-      dialogo!.classList.remove('esperando', 'en-titulo');
-      dialogo!.classList.add('en-cine', 'destello');
-      setTimeout(() => dialogo!.classList.remove('destello'), 900);
-      sonido.focus({ preventScroll: true });
-      reloj = 0;
-      ultimoFrame = performance.now();
-      if (audio && usaMusica) {
-        audio.currentTime = 0;
-        audio.muted = sinSonido;
-        audio.play().catch(sinMusica);
-      }
-      cuadro = requestAnimationFrame(cuadroSiguiente);
-    }
-
     function poner(v: boolean) {
       sinSonido = v;
       if (audio && corriendo) audio.muted = v;
       sonido.setAttribute('aria-pressed', String(v));
       sonido.querySelector('span')!.textContent = v ? 'Activar sonido' : 'Silenciar';
+    }
+
+    function empezar() {
+      if (corriendo || cerrando) return;
+      corriendo = true;
+      clearTimeout(espera);
+      medir();
+      armar();
+      dialogo!.classList.remove('en-titulo');
+      dialogo!.classList.add('en-cine', 'destello');
+      setTimeout(() => dialogo!.classList.remove('destello'), 1150);
+      sonido.focus({ preventScroll: true });
+      // All the movements start on the same frame, from the same clock.
+      inicio = document.timeline.currentTime as number;
+      anims.forEach((a) => { a.startTime = inicio; });
+      vigilar();
     }
 
     function abrirIntro(ev: Event) {
@@ -503,15 +487,16 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
       cerrando = false;
       corriendo = false;
       posado = false;
-      dialogo!.style.opacity = '1';
-      dialogo!.getAnimations?.({ subtree: true }).forEach((a) => a.cancel());
-      cuadros[cuadros.length - 1].style.cssText = '';
+      anims.forEach((a) => a.cancel());
+      anims = [];
+      dialogo!.getAnimations({ subtree: true }).forEach((a) => { if (!(a instanceof CSSAnimation)) a.cancel(); });
+      planos.forEach((p) => { p.style.cssText = ''; p.classList.remove('con-clip'); });
+      cuadros[ULTIMO].style.cssText = '';
+      dialogo!.style.opacity = '';
       dialogo!.classList.remove('posando', 'disolviendo', 'en-cine', 'listo', 'sin-barras', 'destello');
       dialogo!.classList.add('en-titulo');
       entrarCaja.hidden = true;
       carga.style.transform = 'scaleX(0)';
-      medir();
-      pintar(0);
       dialogo!.showModal();
       history.scrollRestoration = 'manual';
       history.pushState({ intro: true }, '');
@@ -526,9 +511,8 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
       sonido.disabled = false;
       audio.load();
       decidido.length = 0; usaClip.length = 0;
-      cargar(0); cargar(cuadros.length - 1);
+      cargar(ULTIMO); cargar(0); cargar(1);
       clipCola = 0;
-      cargar(1);
       bajarClips();
       mirarCarga(performance.now());
     }
@@ -537,8 +521,9 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
       if (cerrando) return;
       cerrando = true;
       corriendo = false;
-      cancelAnimationFrame(cuadro);
+      clearTimeout(pulso);
       clearTimeout(espera);
+      anims.forEach((a) => a.pause());
       if (audio) audio.pause();
       clips.forEach((v) => v?.pause());
       clipAbort?.abort();
@@ -563,7 +548,7 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
       if (audio && usaMusica) {
         audio.muted = sinSonido;
         audio.currentTime = 0;
-        audio.play().catch(() => {});
+        audio.play().catch(sinMusica);
       }
       empezar();
     }));
@@ -571,6 +556,7 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
     sonido.addEventListener('click', () => poner(!sinSonido));
     dialogo.addEventListener('cancel', (ev) => { ev.preventDefault(); terminar(false); });
     addEventListener('popstate', () => { if (!volviendo && dialogo!.open) terminar(false); });
+    addEventListener('resize', () => { if (!corriendo) medir(); });
   }
 </script>
 
@@ -583,19 +569,20 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
   /* The last half second: the page shows through as the intro fades. */
   .intro.disolviendo, .intro.disolviendo::backdrop { background: transparent; }
   /* The landing: only the gliding painting stays. */
-  .intro.posando :is(.intro-escena-caja > :not(img[data-n="5"]), .intro-lineas, .intro-fin, .intro-controles, .intro-progreso, .intro-barra) {
+  .intro.posando :is(.intro-escena-caja > :not(.intro-plano[data-n="5"]), .intro-lineas, .intro-fin, .intro-controles, .intro-progreso, .intro-barra) {
     opacity: 0 !important; transition: opacity .45s ease-out;
   }
   .intro-escena-caja { position: absolute; inset: 0; overflow: hidden; }
-  .intro-cuadro {
-    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-    opacity: 0; visibility: hidden; will-change: transform, opacity; backface-visibility: hidden;
-  }
+  /* One plane per picture; the browser moves and fades the plane. */
+  .intro-plano { position: absolute; inset: 0; opacity: 0; will-change: transform, opacity; backface-visibility: hidden; }
+  .intro-cuadro { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .intro-clip, .intro-plano.con-clip img.intro-cuadro { visibility: hidden; }
+  .intro-plano.con-clip .intro-clip { visibility: visible; }
   /* The last picture (the path to the sun) is tall: keep the path and the sun. */
   .intro-cuadro[data-n="5"] { object-position: center 60%; }
   .intro-cuadro.a-lo-ancho { bottom: auto; object-fit: fill; }
   .intro-luz {
-    position: absolute; inset: -30% -40%; z-index: 10; pointer-events: none; will-change: transform;
+    position: absolute; inset: -15% -25%; z-index: 10; pointer-events: none; will-change: transform;
     background: radial-gradient(closest-side at 50% 40%, rgb(232 163 61 / 0.32), rgb(232 163 61 / 0) 70%);
   }
   .intro-lavado {
@@ -613,9 +600,10 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
     background: linear-gradient(to bottom, rgb(18 50 74 / 0), rgb(18 50 74 / 0.72) 45%, rgb(18 50 74 / 0.94));
   }
   /* Dawn: light from the painted sun. Its centre is placed on the sun by the
-     script; it is a square 160vmax wide, so its own centre sits at 0 0. */
+     script; it is a square 64vmax wide, so its own centre sits at 0 0, and
+     drawn small, then scaled up by its animation (a soft glow loses nothing). */
   .intro-alba {
-    position: absolute; z-index: 9; left: -80vmax; top: -80vmax; width: 160vmax; height: 160vmax;
+    position: absolute; z-index: 9; left: -32vmax; top: -32vmax; width: 64vmax; height: 64vmax;
     opacity: 0; pointer-events: none; will-change: transform, opacity;
     background: radial-gradient(closest-side, #fffaf0 0, rgb(255 236 196 / 0.95) 7%, rgb(246 200 120 / 0.55) 22%, rgb(232 163 61 / 0.18) 48%, rgb(232 163 61 / 0) 72%);
   }
@@ -676,8 +664,8 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
   }
   .intro.en-titulo .intro-titulo { display: grid; }
   /* Behind it, the home painting drifting under a navy dusk. */
-  .intro.en-titulo img.intro-cuadro[data-n="5"] {
-    opacity: 1 !important; visibility: visible !important; z-index: 1 !important;
+  .intro.en-titulo .intro-plano[data-n="5"] {
+    opacity: 1 !important;
     animation: titulo-deriva 16s ease-out both;
   }
   .intro.en-titulo .intro-escena-caja::after {
@@ -733,18 +721,27 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
     position: absolute; inset: 0; z-index: 19; pointer-events: none; opacity: 0;
     background: radial-gradient(circle at 50% 45%, #fffaf0, #fbe7c2 60%, #f3c77d);
   }
-  .intro.destello .intro-destello { animation: destello .9s ease-out; }
-  @keyframes destello { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
+  .intro.destello .intro-destello { animation: destello 1.1s ease-out; }
+  @keyframes destello { 0% { opacity: 0; } 15% { opacity: 1; } 35% { opacity: .85; } 100% { opacity: 0; } }
   /* Sun shafts from the upper left, drifting slowly; dust in the light. */
   .intro-haces {
-    position: absolute; inset: -20%; z-index: 12; pointer-events: none; opacity: .55;
+    position: absolute; inset: -10%; z-index: 12; pointer-events: none; opacity: .55;
     background: repeating-linear-gradient(112deg, rgb(255 236 196 / 0) 0 60px, rgb(255 236 196 / 0.13) 60px 110px, rgb(255 236 196 / 0) 110px 190px);
     -webkit-mask-image: radial-gradient(70% 60% at 22% 12%, #000, transparent 75%);
     mask-image: radial-gradient(70% 60% at 22% 12%, #000, transparent 75%);
     animation: haces 18s linear infinite alternate;
   }
   @keyframes haces { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
-  .intro-polvo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 13; pointer-events: none; }
+  .intro-polvo { position: absolute; inset: 0; z-index: 13; overflow: hidden; pointer-events: none; }
+  .intro-polvo i { position: absolute; left: var(--x); top: 100%; animation: mota-sube 24s linear var(--d) infinite; will-change: transform; }
+  .intro-polvo b {
+    display: block; width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%;
+    background: rgb(255 236 196 / var(--o)); box-shadow: 0 0 6px rgb(255 226 170 / 0.6);
+    animation: mota-vaiven 5.5s ease-in-out infinite alternate;
+  }
+  @keyframes mota-sube { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -112vh, 0); } }
+  @keyframes mota-vaiven { from { transform: translate3d(calc(var(--s) * -1), 0, 0); } to { transform: translate3d(var(--s), 0, 0); } }
+  @media (prefers-reduced-motion: reduce) { .intro-polvo { display: none; } }
 
   .intro-boton:disabled { opacity: 0.7; cursor: default; }
   .intro-boton:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
