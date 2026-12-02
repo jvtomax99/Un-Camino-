@@ -162,7 +162,7 @@ From `BUILD_GUIDE.md`, section 7.
 6. [x] Medical teams page and video (waits for the video ID). 2026-11-27
 7. [ ] Check and deploy. Checks done 2026-11-27 (380 px and desktop, Spanish
    alt text, contrast, noindex, JavaScript off). Was live on Vercel
-   2026-11-27; moving to GitHub Pages the same day. Left: Pages switched
-   on, the contact details in the Actions variables, Jose's test on his
-   phone (WhatsApp preview, speed on mobile data), then deleting the
-   Vercel project.
+   2026-11-27; live on GitHub Pages 2026-12-02 (publish, site check and
+   deploy green). Left: the contact details in the Actions variables,
+   Jose's test on his phone (WhatsApp preview, speed on mobile data),
+   and Jose deleting the old Vercel project (OK'd 2026-12-02).
