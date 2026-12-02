@@ -45,6 +45,17 @@ const musica = ruta('/sonidos/introduccion-2.m4a');
 const corte = SITIO.nombre.lastIndexOf(' ');
 const nombreSobre = SITIO.nombre.slice(0, corte);
 const nombreGuion = SITIO.nombre.slice(corte + 1);
+// The captions rise in word by word; in the tagline, each "sabiendo ..." up
+// to the next comma or full stop is in gold (it is what the program gives).
+function palabras(texto: string) {
+  let oro = false;
+  return texto.split(/\s+/).filter(Boolean).map((w) => {
+    if (/^sabiendo$/i.test(w)) oro = true;
+    const p = { w, oro };
+    if (/[,.;:]$/.test(w)) oro = false;
+    return p;
+  });
+}
 // Dust in the light: small motes that drift up and sway, each its own tiny
 // layer moved by the browser (no drawing every frame). Fixed, not random,
 // so every visit looks the same.
@@ -107,7 +118,16 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
   </div>
   <div class="intro-lineas">
     {escenas.map((e, i) => (
-      <p class:list={['intro-linea', { 'es-titulo': e.titulo, 'es-lema': e.lema }]} data-n={i}>{e.texto}</p>
+      <p class:list={['intro-linea', { 'es-titulo': e.titulo, 'es-lema': e.lema }]} data-n={i}>
+        {e.titulo ? (
+          <><span class="lk-sobre">{nombreSobre}</span> <span class="lk-guion lk-oro">{nombreGuion}</span></>
+        ) : (
+          <>
+            {e.etiqueta && <><span class="ln-etiqueta">{e.etiqueta}</span><i class="ln-regla" aria-hidden="true"></i></>}
+            <span class="ln-texto">{palabras(e.texto).map((p) => <><span class:list={['lw', { oro: p.oro }]}>{p.w}</span>{' '}</>)}</span>
+          </>
+        )}
+      </p>
     ))}
   </div>
   <div class="intro-fin">
@@ -132,6 +152,11 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
     </button>
   </div>
   <div class="intro-progreso" aria-hidden="true"><span></span></div>
+  {/* The guiding light (the pen of the title screen), a warm sweep at each
+      change of picture, and the path of six stones that light up as it goes. */}
+  <i class="intro-guia" aria-hidden="true"><b class="guia-cola"></b></i>
+  <i class="intro-fulgor" aria-hidden="true"></i>
+  <div class="intro-camino" aria-hidden="true">{escenas.map(() => <i></i>)}</div>
 </dialog>
 
 <script>
@@ -178,6 +203,8 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
     const trazos = [...dialogo.querySelectorAll<SVGPathElement>('.marca-trazo')];
     const solMarca = $<SVGElement>('.marca-sol'), nombre = $('.intro-nombre'), lugar = $('.intro-lugar');
     const barra = $('.intro-progreso span'), finBloque = $('.intro-fin');
+    const guia = $('.intro-guia'), cola = $('.guia-cola'), fulgor = $('.intro-fulgor');
+    const piedras = [...dialogo.querySelectorAll<HTMLElement>('.intro-camino i')];
     const carga = $('.carga-barra i'), entrarCaja = $('.titulo-entrar');
     const entrar = [...dialogo.querySelectorAll<HTMLButtonElement>('[data-entrar]')];
     const sonido = $<HTMLButtonElement>('[data-sonido]'), saltar = $<HTMLButtonElement>('[data-saltar]');
@@ -351,6 +378,58 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
     cuadros[ULTIMO].addEventListener('load', () => { if (corriendo && !posado) { medir(); armarUltimo(); } });
     addEventListener('resize', () => { if (corriendo && !posado) { medir(); armarUltimo(); } });
 
+    // The guiding light: it writes the name in the first caption, streaks
+    // across the screen at every change of picture (the wash blooms where it
+    // crosses), and at the dawn flies into the painted sun. Its path is
+    // sampled into keyframes; the browser moves it.
+    function armarGuia() {
+      const W = innerWidth, H = innerHeight;
+      const g: Keyframe[] = [], c: Keyframe[] = [], f: Keyframe[] = [];
+      const pon = (t: number, x: number, y: number, ang: number, op: number, cl: number) => {
+        g.push(k(t, { transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${ang.toFixed(1)}deg)`, opacity: op }));
+        c.push(k(t, { opacity: cl }));
+      };
+      const curva = (t0: number, t1: number, p0: number[], p1: number[], p2: number[], op: (u: number) => number, cl: (u: number) => number) => {
+        const n = Math.max(4, Math.round((t1 - t0) / 0.08));
+        for (let j = 0; j <= n; j++) {
+          const u = j / n, v = 1 - u;
+          const x = v * v * p0[0] + 2 * v * u * p1[0] + u * u * p2[0], y = v * v * p0[1] + 2 * v * u * p1[1] + u * u * p2[1];
+          const dx = 2 * v * (p1[0] - p0[0]) + 2 * u * (p2[0] - p1[0]), dy = 2 * v * (p1[1] - p0[1]) + 2 * u * (p2[1] - p1[1]);
+          pon(t0 + (t1 - t0) * u, x, y, (Math.atan2(dy, dx) * 180) / Math.PI, op(u), cl(u));
+        }
+      };
+      // 1. Rising from below to write "Esperanza" in the first caption.
+      const r = lineas[0]?.querySelector('.lk-guion')?.getBoundingClientRect();
+      const a0 = 0.7;
+      const x0 = r ? r.left + r.width * 0.05 : W * 0.25, x1 = r ? r.right - r.width * 0.05 : W * 0.75, yc = r ? r.top + r.height * 0.55 : H * 0.75;
+      curva(0, a0 + 0.35, [W * 0.5, H + 30], [W * 0.3, yc + 40], [x0, yc], (u) => Math.min(1, u * 3), () => 0.8);
+      const ondas = [0, -0.18, 0.12, -0.12, 0.08, 0];
+      for (let j = 0; j <= 15; j++) {
+        const u = j / 15, h = r ? r.height : 60;
+        const y = yc + h * ondas[Math.min(ondas.length - 1, Math.round(u * (ondas.length - 1)))];
+        pon(a0 + 0.35 + 1.5 * u, x0 + (x1 - x0) * u, y, 0, 1, 0.55);
+      }
+      pon(a0 + 2.3, x1 + 20, yc - 10, -10, 0, 0);
+      // 2. A streak across at every change of picture, alternating sides.
+      for (let i = 1; i <= ULTIMO; i++) {
+        const cc = i * ESCENA, izq = i % 2 === 1;
+        const desde = [izq ? -60 : W + 60, H * 0.62], hasta = [izq ? W + 60 : -60, H * 0.5];
+        pon(cc - 0.95, desde[0], desde[1], izq ? -20 : 200, 0, 0);
+        curva(cc - 0.9, cc + 0.55, desde, [W * 0.5, H * 0.3], hasta, (u) => Math.sin(Math.PI * Math.min(1, u * 1.1)), (u) => Math.sin(Math.PI * u));
+        f.push(k(cc - 0.9, { opacity: 0, transform: `translate3d(${izq ? -W : W}px, 0, 0)` }),
+          k(cc - 0.15, { opacity: 0.4, transform: 'translate3d(0, 0, 0)' }),
+          k(cc + 0.6, { opacity: 0, transform: `translate3d(${izq ? W : -W}px, 0, 0)` }));
+      }
+      // 3. Into the painted sun as the dawn opens.
+      const sol = solEn(BRILLO + 0.3) ?? [W * 0.32, H * 0.3];
+      curva(BRILLO - 1.1, BRILLO + 0.3, [W * 0.5, H * 0.85], [W * 0.15, H * 0.5], sol, (u) => Math.min(1, u * 4), (u) => 0.9 * (1 - u));
+      pon(BRILLO + 1.0, sol[0], sol[1], 0, 0, 0);
+      g.sort((p, q) => (p.offset as number) - (q.offset as number));
+      c.sort((p, q) => (p.offset as number) - (q.offset as number));
+      anim(guia, g); anim(cola, c);
+      if (f.length) anim(fulgor, [k(0, { opacity: 0, transform: `translate3d(${-W}px, 0, 0)` }), ...f]);
+    }
+
     function armar() {
       anims.forEach((a) => a.cancel());
       anims = [];
@@ -383,15 +462,38 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
         for (let t = 0; t <= FIN + 0.01; t += 2) luzClaves.push(k(t, { transform: `translate3d(${(-30 + 60 * (t / FIN)).toFixed(1)}%, ${(-8 + 10 * Math.sin(t / 4)).toFixed(1)}%, 0)` }));
         anim(luz, luzClaves);
       }
-      // The lines: each with its picture; the tagline stays until the dawn.
+      // The captions: each with its picture. A gold label and a line drawing
+      // out, then the words rising one by one; the first is the name, written
+      // by the guiding light; the tagline stays until the dawn.
       lineas.forEach((l) => {
         const i = Number(l.dataset.n);
-        const a = i * ESCENA + (i === 0 ? 0.9 : 0.5);
-        const b = i === ULTIMO ? LEMA_FIN : (i + 1) * ESCENA - 0.6;
-        const y = mover ? 'translateY(10px)' : 'none', y0 = mover ? 'translateY(0)' : 'none';
-        anim(l, [k(0, { opacity: 0, transform: y }), k(a, { opacity: 0, transform: y }, SALE), k(a + 1.3, { opacity: 1, transform: y0 }),
-          k(b - 0.9, { opacity: 1, transform: y0 }, SUAVE), k(b, { opacity: 0, transform: y0 }), k(FIN, { opacity: 0, transform: y0 })]);
+        const a = i * ESCENA + (i === 0 ? 0.7 : 0.45);
+        const b = i === ULTIMO ? LEMA_FIN : (i + 1) * ESCENA - 0.5;
+        const y0 = mover ? 'translateY(0)' : 'none';
+        anim(l, [k(0, { opacity: 0, transform: y0 }), k(a, { opacity: 0, transform: y0 }, SALE), k(a + 0.25, { opacity: 1, transform: y0 }),
+          k(b - 0.8, { opacity: 1, transform: y0 }, SUAVE), k(b, { opacity: 0, transform: mover ? 'translateY(-10px)' : 'none' })]);
+        const etiqueta = l.querySelector('.ln-etiqueta'), regla = l.querySelector('.ln-regla');
+        if (etiqueta) anim(etiqueta, [k(a, { opacity: 0, transform: mover ? 'translateY(6px)' : 'none' }, SALE), k(a + 0.7, { opacity: 1, transform: 'none' })]);
+        if (regla) anim(regla, [k(a + 0.15, { transform: 'scaleX(0)' }, SALE), k(a + 1.0, { transform: 'scaleX(1)' })]);
+        const palabras = [...l.querySelectorAll<HTMLElement>('.lw')];
+        const paso = Math.min(0.09, 1.6 / Math.max(1, palabras.length));
+        palabras.forEach((w, j) => {
+          const t = a + 0.3 + j * paso;
+          anim(w, [k(t, { opacity: 0, transform: mover ? 'translateY(.55em)' : 'none' }, SALE), k(t + 0.75, { opacity: 1, transform: 'none' })]);
+        });
+        const sobre = l.querySelector('.lk-sobre'), guion = l.querySelector('.lk-guion');
+        if (sobre) anim(sobre, [k(a, { opacity: 0, transform: mover ? 'translateY(6px)' : 'none' }, SALE), k(a + 0.8, { opacity: 1, transform: 'none' })]);
+        if (guion) anim(guion, mover
+          ? [k(a + 0.35, { clipPath: 'inset(0 100% 0 0)' }, 'cubic-bezier(.45, .05, .4, 1)'), k(a + 1.85, { clipPath: 'inset(0 0% 0 0)' })]
+          : [k(a + 0.35, { opacity: 0 }), k(a + 1.2, { opacity: 1 })]);
       });
+      // The path of stones: each lights up as its picture arrives.
+      piedras.forEach((p, i) => {
+        const a = i === 0 ? 0.3 : i * ESCENA;
+        anim(p, [k(a - 0.01, { opacity: 0.35, transform: 'scale(1)', backgroundColor: 'rgb(251 247 239 / 0.5)' }, 'cubic-bezier(.2, 1.4, .4, 1)'),
+          k(a + 0.5, { opacity: 1, transform: mover ? 'scale(1.5)' : 'none', backgroundColor: '#E8A33D' }, SUAVE), k(a + 1.2, { opacity: 1, transform: 'scale(1)', backgroundColor: '#E8A33D' })]);
+      });
+      if (mover) armarGuia();
       armarUltimo();
       anim(velo, [k(0, { opacity: 0 }), k(BRILLO, { opacity: 0 }, SUAVE), k(BRILLO + 1.4, { opacity: 1 }), k(POSA - 0.7, { opacity: 1 }, SUAVE), k(POSA, { opacity: 0 })]);
       trazos.forEach((p) => anim(p, mover
@@ -402,7 +504,7 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
       anim(nombre, [k(0, { opacity: 0, transform: mover ? 'translateY(12px)' : 'none' }), k(BRILLO + 1.2, { opacity: 0, transform: mover ? 'translateY(12px)' : 'none' }, SALE), k(BRILLO + 2.4, { opacity: 1, transform: 'none' })]);
       anim(lugar, [k(0, { opacity: 0 }), k(BRILLO + 1.9, { opacity: 0 }, SUAVE), k(BRILLO + 2.9, { opacity: 1 })]);
       anim(finBloque, [k(0, { opacity: 1 }), k(POSA - 0.7, { opacity: 1 }, SUAVE), k(POSA, { opacity: 0 })]);
-      anim(barra, [k(0, { transform: 'scaleX(0)' }), k(FIN, { transform: 'scaleX(1)' })]);
+      anim(barra, [k(0, { transform: 'scaleX(0)' }), k(FIN, { transform: 'scaleX(1)' })]); // kept for tools; hidden
       anim(dialogo!, [k(0, { opacity: 1 }), k(FIN - 0.3, { opacity: 1 }, SUAVE), k(FIN, { opacity: 0 })]);
     }
 
@@ -611,7 +713,7 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
   /* The last half second: the page shows through as the intro fades. */
   .intro.disolviendo, .intro.disolviendo::backdrop { background: transparent; }
   /* The landing: only the gliding painting stays. */
-  .intro.posando :is(.intro-escena-caja > :not(.intro-plano[data-n="5"]), .intro-lineas, .intro-fin, .intro-controles, .intro-progreso, .intro-barra) {
+  .intro.posando :is(.intro-escena-caja > :not(.intro-plano[data-n="5"]), .intro-lineas, .intro-fin, .intro-controles, .intro-progreso, .intro-barra, .intro-guia, .intro-fulgor, .intro-camino) {
     opacity: 0 !important; transition: opacity .45s ease-out;
   }
   .intro-escena-caja { position: absolute; inset: 0; overflow: hidden; }
@@ -667,12 +769,46 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
     justify-items: center; text-align: center; pointer-events: none;
   }
   .intro-linea {
-    grid-area: 1 / 1; align-self: end; margin: 0; max-width: 22ch; opacity: 0;
-    font-family: var(--font-heading); font-weight: var(--fw-heading); font-size: 2rem; line-height: 1.2; color: var(--cream);
+    grid-area: 1 / 1; align-self: end; margin: 0; max-width: 22ch; opacity: 0; display: grid; justify-items: center;
+    font-family: var(--font-heading); font-weight: var(--fw-heading); font-size: 2.15rem; line-height: 1.15; color: var(--cream);
     text-shadow: 0 2px 14px rgb(18 50 74 / 0.8); will-change: transform, opacity;
   }
-  .intro-linea.es-titulo { font-size: min(2.6rem, 11vw); }
-  .intro-linea.es-lema { max-width: 26ch; font-size: 1.5rem; line-height: 1.35; font-style: italic; font-weight: 380; }
+  .intro-linea.es-lema { max-width: 24ch; font-size: 1.55rem; line-height: 1.35; font-style: italic; font-weight: 380; }
+  .intro-linea.es-titulo .lk-guion { font-size: min(4.6rem, 21vw); text-shadow: none; }
+  .ln-etiqueta {
+    font: 700 var(--fs-small) / 1 var(--font-body); letter-spacing: .32em; text-indent: .32em; text-transform: uppercase;
+    color: var(--gold); text-shadow: 0 1px 8px rgb(11 33 51 / 0.9);
+  }
+  .ln-regla { display: block; width: 64px; height: 2px; margin: var(--sp-3) auto var(--sp-3); background: linear-gradient(90deg, rgb(232 163 61 / 0), var(--gold), rgb(232 163 61 / 0)); transform: scaleX(0); }
+  .ln-texto { display: block; }
+  .lw { display: inline-block; opacity: 0; }
+  .lw.oro { color: #f6d39a; }
+  /* The guiding light and its tail. */
+  .intro-guia {
+    position: absolute; z-index: 16; left: 0; top: 0; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
+    background: #fffaf0; box-shadow: 0 0 14px 8px rgb(255 226 170 / 0.95), 0 0 44px 20px rgb(232 163 61 / 0.6);
+    opacity: 0; pointer-events: none; will-change: transform, opacity;
+  }
+  .guia-cola {
+    position: absolute; right: 50%; top: 50%; width: 220px; height: 8px; margin-top: -4px; border-radius: 8px; opacity: 0;
+    background: linear-gradient(to left, rgb(255 246 222 / 1), rgb(255 226 170 / 0.55) 35%, rgb(232 163 61 / 0));
+    box-shadow: 0 0 14px 2px rgb(255 226 170 / 0.45);
+  }
+  /* A warm sweep of light across the screen at each change of picture. */
+  .intro-fulgor {
+    position: absolute; z-index: 12; inset: 0; opacity: 0; pointer-events: none; will-change: transform, opacity;
+    background: linear-gradient(105deg, rgb(255 236 196 / 0) 30%, rgb(255 226 170 / 0.55) 50%, rgb(255 236 196 / 0) 70%);
+  }
+  /* The path of stones in the lower bar. */
+  .intro-camino {
+    position: absolute; z-index: 21; left: 50%; bottom: calc(3.5vh + env(safe-area-inset-bottom)); translate: -50% 50%;
+    display: none; gap: 18px; align-items: center; transition: opacity .8s;
+  }
+  .intro-camino::before { content: ''; position: absolute; left: 4px; right: 4px; top: 50%; border-top: 1.5px dashed rgb(251 247 239 / 0.3); }
+  .intro-camino i { position: relative; width: 9px; height: 9px; border-radius: 50%; background: rgb(251 247 239 / 0.5); opacity: .35; }
+  .intro.en-cine .intro-camino { display: flex; }
+  .intro.sin-barras .intro-camino { opacity: 0; }
+  .intro-progreso { display: none; }
   /* The ending: the mark, the name, the city, on the navy. */
   .intro-fin {
     position: absolute; inset: auto 0 0 0; z-index: 15; display: grid; justify-items: center; text-align: center;
@@ -837,8 +973,7 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
   .intro-progreso span { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(0); }
 
   @media (min-width: 56rem) {
-    .intro-linea { font-size: 2.75rem; }
-    .intro-linea.es-titulo { font-size: 3.5rem; }
+    .intro-linea { font-size: 2.9rem; }
     .intro-linea.es-lema { font-size: 2rem; max-width: 30ch; }
     .intro-marca { width: 104px; height: 104px; }
     .titulo-emblema { width: 190px; height: 190px; }

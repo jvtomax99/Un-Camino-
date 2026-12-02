@@ -178,6 +178,18 @@ edge. Without JavaScript it isn't there.
   camino"), then two buttons (after at least 3.8 s, at most 5 s): "Comenzar con música" (cream-to-sand
   pill) and "Comenzar sin sonido" (outline). Saltar is there; the sound
   button isn't. Going in: a warm flash, then the film.
+- **Alive** (Jose, 2026-12-02: "needs something to make it feel alive"):
+  a guiding light (the title screen's pen: an 18 px glowing ball with a
+  220 px comet tail) writes "Esperanza" in the first caption, streaks
+  across the screen at every change of picture (alternating sides, an arc
+  through the middle where the wash blooms; a warm light sweep follows
+  it), and at the dawn flies into the painted sun. Captions: a gold label
+  in spaced capitals ("CHARLA 1", from the talk's number) with a gold line
+  drawing out under it, then the title rising word by word (Fraunces,
+  34 px, 46 px on desktop); the first caption is the name's lockup; in the
+  tagline each "sabiendo ..." up to the comma or full stop is in light
+  gold. Progress is a path of six stones in the lower bar, each lighting
+  gold as its picture arrives.
 - **Film framing**: letterbox bars (`#08141f`, 7vh) that open at the dawn;
   sun shafts (diagonal cream bands, upper left, 13%, drifting); 18 dust
   specks, each a tiny element drifting up and swaying. No shafts' drift or
