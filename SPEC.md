@@ -169,7 +169,8 @@ non-clinical, all still `revisado_por_solca: false`:
   equipos médicos) and the WhatsApp message Contacto fills in, "Hola,
   quisiera información sobre Un Camino de Esperanza."
 - Added 2026-12-02 (the intro): "Comenzar", "Introducción con música, 35
-  segundos", "Saltar", "Silenciar", "Activar sonido", and the intro's name
+  segundos", "Saltar", "Silenciar", "Activar sonido", "Guayaquil, Ecuador" (the footer's words, on the
+  intro's last screen), and the intro's name
   for screen readers, "Introducción: Un Camino de Esperanza". The intro's
   lines themselves are Richard's (from the content files), but showing
   them this way speaks for the program: Richard should watch it before it

@@ -120,9 +120,15 @@ edge. Without JavaScript it isn't there.
 - **Change of picture**: a 1.6 s crossfade with a cream wash of light
   opening from the middle, like water spreading on paper.
 - **Light**: a gold glow (`--gold` at 32%) drifts across the whole intro;
-  a fixed paper grain at 12%. At the end the sun's light (cream to gold)
-  fills the screen and the name appears in navy on it, then everything
-  dissolves onto the home page's text.
+  a fixed paper grain at 12%.
+- **The ending (dawn)**: the painting stays. Warm light and slow turning
+  rays grow from the painted sun itself (found on screen each frame); the
+  bottom deepens to navy; the site's mark draws itself (the two paths
+  meet, then the gold sun rises over them); the name in cream Garamond;
+  "GUAYAQUIL, ECUADOR" in gold, 16 px, spaced capitals (gold on navy,
+  6.2). Then everything dissolves onto the home page's text. (Jose,
+  2026-12-02: the first ending, a plain cream-to-gold screen with the
+  name in navy, was "bland".)
 - **Lines**: EB Garamond 600, cream on a navy fade at the bottom (the
   tagline in the real italic); 32 px on phones, 44 px from 896 px.
 - **Controls**: "Silenciar" and "Saltar" pills, navy at 82% with a cream
