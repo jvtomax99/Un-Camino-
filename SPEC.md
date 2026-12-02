@@ -80,6 +80,18 @@ pronto".
 - Done when: with the real ID, tapping play starts the video and nothing
   loads from YouTube before that. Not verified yet: the ID is TO FILL.
 
+### Richard's video on the home page
+A 62-second Spanish video about Richard and the program (made 2026-12-02
+with Runway and ElevenLabs from his photos; AI images and an AI narrator
+voice, not his own). Unlisted on YouTube, its ID in `content/inicio.md`;
+the home page shows it, with the same tap-to-load player, only once the
+ID is real. The video file itself is not in the repo.
+- Done when: Richard has approved the video (script and how he looks), it
+  is on YouTube as Unlisted, and with its ID tapping play on the home page
+  starts it and nothing loads from YouTube before that. Layout checked
+  2026-12-02 with a stand-in ID (380 px and desktop, site check green);
+  the rest waits for Richard and the upload.
+
 ### Light and fast
 - Done when: every published image is under 300 KB, every page works with
   JavaScript off, and the live link opens quickly on Jose's phone over
@@ -125,6 +137,8 @@ pronto".
 - [ ] An answer from HMH HR on outside projects and using the hospital's
       name
 - [ ] The YouTube video ID (unlisted upload of the 90 MB video)
+- [ ] Richard's OK on his home-page video, then its YouTube ID (unlisted)
+      into `content/inicio.md`
 - [ ] A domain name, if he wants one
 - [ ] Where the watercolor illustrations came from and their license
       (`CREDITS.md`)
@@ -145,8 +159,25 @@ non-clinical, all still `revisado_por_solca: false`:
   "Saltar al contenido", "Abrir el menú", "Ver el video: ...", "Descargar
   (PDF)", "WhatsApp: número por confirmar", "Correo: por confirmar".
 - Speaks for the program: the heading "El programa en video" (Para
-  equipos médicos) and the WhatsApp message Contacto fills in, "Hola,
+  equipos médicos and, with Richard's video, Inicio) and the WhatsApp message Contacto fills in, "Hola,
   quisiera información sobre Un Camino de Esperanza."
+- Speaks for Richard: everything in his home-page video (2026-12-02). The
+  narration, read by an AI narrator (not Richard): "Cuando alguien que usted
+  ama necesita un trasplante de médula ósea, el camino puede sentirse
+  largo... y desconocido. Richard Caicedo es asistente médico certificado.
+  Tiene veintidós años de experiencia en Estados Unidos, y trabaja en una
+  unidad de trasplante de médula ósea, junto a pacientes y sus familias.
+  Guayaquil es su ciudad. Y hoy quiere que ninguna familia recorra este
+  camino sin saber qué esperar. Así nace Un Camino de Esperanza: charlas
+  sencillas para familias y cuidadores, que recorren, paso a paso, cada
+  etapa del trasplante. Para que la familia llegue al trasplante sabiendo
+  qué esperar... y vuelva a casa sabiendo cómo cuidar. En la página
+  encontrará las etapas del camino, las fechas de las próximas charlas y lo
+  que se verá en cada una. Usted no está solo. Caminemos juntos." On
+  screen: "Richard Caicedo, CMA / Fundador de Un Camino de Esperanza", a
+  chart with the six stage names from `recorrido.md`, and the end card
+  line "Contenido educativo. Siga siempre las indicaciones de su equipo de
+  trasplante."
 - Added 2026-12-02 (polish pass): the home page's browser-tab title "Un
   Camino de Esperanza | Charlas para familias de trasplante en Guayaquil";
   the search and WhatsApp descriptions of `limites.md` ("Lo que el programa
