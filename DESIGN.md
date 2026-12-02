@@ -106,16 +106,22 @@ and the timeline's numbered dots: talk 1 teal, talk 2 purple, talk 3 gold
 
 ## The intro (home page)
 
-Opt-in, about 35 s, from the "Comenzar" button: a cream pill with a navy
+Opt-in, about 32 s, from the "Comenzar" button: a cream pill with a navy
 play circle (a slow gold heartbeat around it) and "Introducción con
-música, 35 segundos" in `--ink-soft`. On phones it sits under the title on
+música, 30 segundos" in `--ink-soft`. On phones it sits under the title on
 the painting's navy fade; on desktop it floats on the painting's lower
 edge. Without JavaScript it isn't there.
 
 - **Pictures**: six watercolors full screen, `object-fit: cover`, each
   with a slow camera move (scale 1.04 to 1.3, never showing an edge).
   The last, tall one is fitted across on wide screens and climbs from the
-  steps to the sun. Talk 4's picture is left out (wrong note for a
+  steps to the sun. Four pictures play as gentle clips instead (Runway,
+  `public/videos/`: palms and water, steam and a glance up, a nurse
+  washing his hands, curtains and steam), slowed to fill their 6.2 s,
+  under the same camera move. The caregivers stay still: in every
+  animated try his hand left her shoulder, which is the point of the
+  painting. A clip is used only if it is ready when its picture starts,
+  never switched in mid-picture. 4.5 s per picture. Talk 4's picture is left out (wrong note for a
   welcome).
 - **Change of picture**: a 1.6 s crossfade with a cream wash of light
   opening from the middle, like water spreading on paper.
@@ -139,7 +145,9 @@ edge. Without JavaScript it isn't there.
   bottom.
 - **Reduced motion**: no camera moves, light drift or wash growth; the
   crossfades, lines and music stay.
-- **Music**: original, `tools/musica/compose.py`: slow 3/4 nylon guitar
-  (a nod to the pasillo), low strings, a few piano notes, a violin for the
-  climb; D major; one picture per two bars at 72 beats a minute; about
-  -18 LUFS, AAC 56 kbps, about 250 KB.
+- **Music**: made with ElevenLabs Music (instrumental, asked for a slow
+  3/4 nylon guitar in the spirit of a pasillo, cello, violin and piano,
+  rising to a hopeful close in D major). Its fullest part is about 23 to
+  27 s and it fades out by 31 s, so the dawn starts at 27.2 s and the
+  intro ends at 31.8 s. Trimmed to 32.6 s, about -18 LUFS, AAC 64 kbps,
+  about 265 KB.

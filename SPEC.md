@@ -81,15 +81,18 @@ pronto".
   loads from YouTube before that. Not verified yet: the ID is TO FILL.
 
 ### The intro on the home page
-A "Comenzar" button on the home painting opens an intro of about 35
-seconds: six of the watercolors with slow camera moves and an original
-soft music track, each with a line from the content files (the program's
+A "Comenzar" button on the home painting opens an intro of about 32
+seconds: six of the watercolors with slow camera moves (four of them
+gently animated: palms, water, steam, a hand being washed) and a soft
+guitar and strings track, each with a line from the content files (the program's
 name, the talk titles of talks 1, 2, 3 and 5, and the tagline). Jose,
 2026-12-02: home page only, tap to start, the watercolors animated in the
-page (no video file). "Saltar" and the sound button are always on screen;
+page; later the same day: music made with ElevenLabs, four paintings
+animated with Runway (on his existing credits). "Saltar" and the sound button are always on screen;
 Esc and Back close it. It ends on the home page's text. Nothing of it
-downloads before the tap (after it, about 360 KB of pictures plus 250 KB
-of music on a phone; about 1 MB of pictures on a computer), nothing is saved on the phone, and without
+downloads before the tap (after it, on a phone: about 830 KB of clips,
+about 100 KB of pictures and 265 KB of music; phones in data-saver mode
+and reduced motion get the still pictures only), nothing is saved on the phone, and without
 JavaScript the button isn't shown.
 - Done when: on a 380 px phone, tapping Comenzar plays the intro with
   music, and still plays (silent) if the music is slow or never arrives; Saltar and the sound button work at any moment; it ends on the
@@ -182,7 +185,7 @@ non-clinical, all still `revisado_por_solca: false`:
 - Speaks for the program: the heading "El programa en video" (Para
   equipos médicos and, with Richard's video, Inicio) and the WhatsApp message Contacto fills in, "Hola,
   quisiera información sobre Un Camino de Esperanza."
-- Added 2026-12-02 (the intro): "Comenzar", "Introducción con música, 35
+- Added 2026-12-02 (the intro): "Comenzar", "Introducción con música, 30
   segundos", "Saltar", "Silenciar", "Activar sonido", "Sin música" (when the music
   can't load), "Guayaquil, Ecuador" (the footer's words, on the
   intro's last screen), and the intro's name

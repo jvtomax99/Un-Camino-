@@ -67,8 +67,9 @@ in `content/`; the code in `src/` turns each file into a page.
     `<dialog>`, its styles and script). The "Comenzar" button is in
     `index.astro` (`data-intro-abrir`, `hidden` until the script shows
     it). Nothing loads until the tap: the six pictures are in `data-chica`
-    (800 px, phones) and `data-grande` (1280 px), the music in
-    `data-musica`. The clock is the music's own time, so pictures and
+    (800 px, phones) and `data-grande` (1280 px), the four clips in
+    `data-clip` (`<video>`, used only if ready when their picture starts;
+    not with reduced motion or data saver), the music in `data-musica`. The clock is the music's own time, so pictures and
     music stay together; without sound it runs on its own clock.
     `escenasIntro()` in `src/lib/contenido.ts` picks the pictures and
     lines from the content files. Saves nothing on the phone.
@@ -80,9 +81,10 @@ in `content/`; the code in `src/` turns each file into a page.
   added to the content files' links), `rutas.ts`.
 - `src/styles/global.css`: every color, font and size as a variable
   (`DESIGN.md`), and the shared styles.
-- `public/sonidos/introduccion.m4a`: the intro's music, made by
-  `tools/musica/compose.py` (how, at the top of that file). A new take
-  gets a new file name.
+- `public/sonidos/introduccion-2.m4a`: the intro's music (ElevenLabs,
+  trimmed and compressed with ffmpeg); `public/videos/intro-*.mp4`: its
+  four clips (Runway, slowed to 6.2 s, H.264, under 300 KB each). A new
+  take gets a new file name.
 - `public/`: copied as is: `favicon.svg`, plus `favicon-32.png` and
   `apple-touch-icon.png` drawn from it by `tools/icons.cjs` (iPhones ignore
   SVG icons). (No `robots.txt`: in a subfolder crawlers ignore it; the
@@ -101,8 +103,6 @@ in `content/`; the code in `src/` turns each file into a page.
   check, on every pull request (served from `/Un-Camino-/` like Pages).
 - `tools/shots.cjs`: screenshots of every page at 380 px and 1440 px.
 - `tools/icons.cjs`: redraws the PNG icons after `favicon.svg` changes.
-- `tools/musica/compose.py`: writes the intro's music (Python with numpy,
-  then ffmpeg; run once on a computer, not in the build).
 - `BUILD_GUIDE.md`: Richard's original plan, kept as written.
 
 ## Gotchas
@@ -115,7 +115,9 @@ in `content/`; the code in `src/` turns each file into a page.
   marked in `src/lib/html.ts` instead.
 - "Upcoming" sessions are worked out at build time (and the site rebuilds
   once a day) and again in the browser.
-- The intro's timing is tied to the music: six pictures of 5 s (two bars
-  at 72 beats a minute). Changing the number of pictures means new music.
+- The intro's timing is tied to the music: six pictures of 4.5 s, the
+  dawn from 27.2 s as the music opens up, the end at 31.8 s
+  (`ESCENA`, `BRILLO`, `FIN` in `Introduccion.astro`). New music means
+  checking those three numbers.
 - Dates in `sesiones.md` are calendar days (`2027-03-15`); hours go in
   quotes (`"10:00"`).

@@ -12,6 +12,16 @@ import { imagen, imagenPorDefecto, IMAGEN_POR_DEFECTO_ALT } from '../lib/imagene
 import { ruta } from '../lib/rutas';
 import { SITIO } from '../config';
 
+// Gently animated versions of some paintings (made with Runway from these
+// same watercolors; CREDITS.md). Where a clip is missing, or when it can't
+// be used, the painting is shown still with the camera move.
+const CLIPS: Record<string, string> = {
+  '/img/guayaquil.webp': 'intro-guayaquil',
+  '/img/charla-1-antes.webp': 'intro-charla-1',
+  '/img/charla-2-hospital.webp': 'intro-charla-2',
+  '/img/charla-3-casa.webp': 'intro-charla-3',
+};
+const clipDe = (img?: string) => (img && CLIPS[img] ? ruta(`/videos/${CLIPS[img]}.mp4`) : null);
 const escenas = await Promise.all(
   (await escenasIntro()).map(async (e) => {
     const src = imagen(e.imagen) ?? imagenPorDefecto();
@@ -23,15 +33,18 @@ const escenas = await Promise.all(
       ? await getImage({ src, width: 848, format: 'webp', quality: 78 })
       : await getImage({ src, width: 800, format: 'webp', quality: 60 });
     const grande = await getImage({ src, width: Math.min(1280, src.width), format: 'webp', quality: 76 });
-    return { ...e, chica: chica.src, grande: grande.src, alt: e.alt ?? IMAGEN_POR_DEFECTO_ALT };
+    return { ...e, chica: chica.src, grande: grande.src, alt: e.alt ?? IMAGEN_POR_DEFECTO_ALT, clip: clipDe(e.imagen) };
   }),
 );
-const musica = ruta('/sonidos/introduccion.m4a');
+const musica = ruta('/sonidos/introduccion-2.m4a');
 ---
 <dialog class="intro" aria-label={`Introducción: ${SITIO.nombre}`} data-intro data-musica={musica}>
   <div class="intro-escena-caja" aria-hidden="true">
     {escenas.map((e, i) => (
       <img class="intro-cuadro" data-chica={e.chica} data-grande={e.grande} alt={e.alt} data-n={i} decoding="async" />
+    ))}
+    {escenas.map((e, i) => e.clip && (
+      <video class="intro-cuadro intro-clip" data-clip={e.clip} data-n={i} muted playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
     ))}
     <div class="intro-alba"><div class="intro-rayos"></div></div>
     <div class="intro-luz"></div>
@@ -73,11 +86,11 @@ const musica = ruta('/sonidos/introduccion.m4a');
 <script>
   // Timings follow the music: 72 beats a minute in 3/4, a bar is 2.5 s, each
   // picture is two bars. The sunrise chord lands at 30 s.
-  const ESCENA = 5;
+  const ESCENA = 4.5;  // one picture (the music is about 31 s; the pictures follow it)
   const CRUCE = 0.8; // half of a crossfade, either side of a scene change
-  const SOL = 30;    // the sunrise chord: the tagline starts to give way
-  const BRILLO = 32;   // dawn: light grows from the painted sun, the mark draws itself
-  const FIN = 36.2;  // the intro closes (the music has faded out by 35.5)
+  const SOL = 25.4;   // the tagline gives way at SOL + 2.2
+  const BRILLO = 27.2; // dawn, as the music opens up: light grows from the painted sun, the mark draws itself
+  const FIN = 31.8;    // the intro closes (the music has faded out by 32.6)
 
   // Camera for each picture: [scale, x %, y %] at the start and at the end.
   // Translations stay within (scale - 1) / (2 * scale) so no edge ever shows.
@@ -93,7 +106,14 @@ const musica = ruta('/sonidos/introduccion.m4a');
   const dialogo = document.querySelector<HTMLDialogElement>('[data-intro]');
   const abrir = [...document.querySelectorAll<HTMLButtonElement>('[data-intro-abrir]')];
   if (dialogo && abrir.length && typeof dialogo.showModal === 'function') {
-    const cuadros = [...dialogo.querySelectorAll<HTMLImageElement>('.intro-cuadro')];
+    const cuadros = [...dialogo.querySelectorAll<HTMLImageElement>('img.intro-cuadro')];
+    // The clips, by picture number, and which pictures play as clips this time.
+    const clips: (HTMLVideoElement | undefined)[] = [];
+    dialogo.querySelectorAll<HTMLVideoElement>('video.intro-clip').forEach((v) => { clips[Number(v.dataset.n)] = v; });
+    const usaClip: boolean[] = [];
+    const decidido: boolean[] = [];
+    // No clips with reduced motion, or when the phone asks to save data.
+    const conClips = () => !quieto.matches && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     const lineas = [...dialogo.querySelectorAll<HTMLElement>('.intro-lineas .intro-linea')];
     const alba = dialogo.querySelector<HTMLElement>('.intro-alba')!;
     const rayos = dialogo.querySelector<HTMLElement>('.intro-rayos')!;
@@ -141,11 +161,21 @@ const musica = ruta('/sonidos/introduccion.m4a');
       if (sana && audio!.currentTime > reloj - 0.3) reloj = audio!.currentTime;
       else {
         reloj += dt;
-        if (sana && ahora - ultimaBusqueda > 1500 && reloj < 35) { audio!.currentTime = reloj; ultimaBusqueda = ahora; }
+        if (sana && ahora - ultimaBusqueda > 1500 && reloj < FIN - 1) { audio!.currentTime = reloj; ultimaBusqueda = ahora; }
       }
       return reloj;
     }
 
+    // A clip loads ahead; its painting only if the clip may not be ready in
+    // time (or for the first picture, so the intro can start at once).
+    function cargarClip(i: number) {
+      const v = clips[i];
+      if (!v || !conClips() || v.src) return;
+      v.preload = 'auto';
+      v.src = v.dataset.clip || '';
+      v.load();
+    }
+    function clipListo(i: number) { const v = clips[i]; return !!v && !!v.src && v.readyState >= 3 && !v.error; }
     function cargar(i: number) {
       const img = cuadros[i];
       if (!img || img.src) return img?.decode?.().catch(() => {});
@@ -157,9 +187,20 @@ const musica = ruta('/sonidos/introduccion.m4a');
 
     function pintar(t: number) {
       const mover = !quieto.matches;
-      cuadros.forEach((img, i) => {
+      cuadros.forEach((pintura, i) => {
         const a = i * ESCENA, b = (i + 1) * ESCENA;
         const ultima = i === cuadros.length - 1;
+        // Clip or painting: decided once, when the picture starts to show,
+        // so it never switches in the middle.
+        const v = clips[i];
+        if (v && !decidido[i] && t >= (i === 0 ? 0 : a - CRUCE)) {
+          decidido[i] = true;
+          usaClip[i] = conClips() && clipListo(i);
+          if (usaClip[i]) { v.currentTime = 0; v.play().catch(() => { usaClip[i] = false; }); }
+        }
+        const img: HTMLElement = v && usaClip[i] ? v : pintura;
+        const otro: HTMLElement | undefined = v ? (img === v ? pintura : v) : undefined;
+        if (otro) { otro.style.opacity = '0'; otro.style.visibility = 'hidden'; }
         // fade in around its start; fade out around its end (the last stays)
         const op = i === 0 ? entre(t, 0, 1.2) : entre(t, a - CRUCE, a + CRUCE);
         const fuera = ultima ? 0 : entre(t, b - CRUCE, b + CRUCE);
@@ -169,6 +210,7 @@ const musica = ruta('/sonidos/introduccion.m4a');
         img.style.opacity = String(o);
         img.style.visibility = o > 0.001 ? 'visible' : 'hidden';
         img.style.zIndex = String(i);
+        if (v && usaClip[i] && o <= 0.001 && t > b) v.pause();
         if (o > 0.001) {
           const fin = ultima ? BRILLO + 1 : b + CRUCE; // reach the sun as its light rises
           const p = mover ? suave((t - (a - CRUCE)) / (fin - (a - CRUCE))) : 0;
@@ -273,7 +315,13 @@ const musica = ruta('/sonidos/introduccion.m4a');
       const t = avanzar(ahora);
       // load the next pictures a little ahead
       const i = Math.floor(t / ESCENA);
-      cargar(i + 1); cargar(i + 2);
+      for (const k of [i + 1, i + 2]) {
+        if (clips[k] && conClips()) {
+          cargarClip(k);
+          // the clip is late: fetch the painting too, as a stand-in
+          if (t > k * ESCENA - 3 && !clipListo(k)) cargar(k);
+        } else cargar(k);
+      }
       pintar(t);
       if (t >= FIN) { terminar(true); return; }
       cuadro = requestAnimationFrame(cuadroSiguiente);
@@ -342,9 +390,18 @@ const musica = ruta('/sonidos/introduccion.m4a');
       });
       // Start when the first picture and the music are ready, or after 4 s
       // whatever happens (the pictures never wait longer than that).
-      const listos = Promise.all([cargar(0), musicaLista, new Promise((r) => setTimeout(r, 600))]);
+      decidido.length = 0; usaClip.length = 0;
+      cargarClip(0); cargarClip(1);
+      const clipCero = new Promise<void>((r) => {
+        const v = clips[0];
+        if (!v || !v.src || v.readyState >= 3) return r();
+        v.addEventListener('canplay', () => r(), { once: true });
+        v.addEventListener('error', () => r(), { once: true });
+        setTimeout(r, 1500); // never wait long for it: the painting can open instead
+      });
+      const listos = Promise.all([cargar(0), musicaLista, clipCero, new Promise((r) => setTimeout(r, 600))]);
       Promise.race([listos, new Promise((r) => setTimeout(r, 4000))]).then(empezar);
-      cargar(1);
+      if (!clips[1] || !conClips()) cargar(1);
     }
 
     function terminar(alFinal: boolean) {
@@ -353,6 +410,7 @@ const musica = ruta('/sonidos/introduccion.m4a');
       corriendo = false;
       cancelAnimationFrame(cuadro);
       if (audio) audio.pause();
+      clips.forEach((v) => v?.pause());
       if (dialogo!.open) dialogo!.close();
       const luego = () => {
         history.scrollRestoration = restaurar;

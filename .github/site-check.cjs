@@ -109,8 +109,8 @@ big.forEach((b) => problems.push(`file over 300 KB: ${b}`));
 // only on tap), so the link check above doesn't see them: check them here.
 {
   const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  const files = [...home.matchAll(/data-(?:chica|grande|musica)="([^"]+)"/g)].map((m) => m[1]);
-  if (files.length < 13) problems.push(`home: the intro names ${files.length} files (expected 6 pictures twice and the music)`);
+  const files = [...home.matchAll(/data-(?:chica|grande|musica|clip)="([^"]+)"/g)].map((m) => m[1]);
+  if (files.length < 13) problems.push(`home: the intro names ${files.length} files (expected 6 pictures twice, the clips and the music)`);
   for (const u of files) {
     if (!u.startsWith(BASE)) problems.push(`home: intro file outside ${BASE}: ${u}`);
     else if (!fs.existsSync(path.join(ROOT, u.slice(BASE.length)))) problems.push(`home: intro file missing: ${u}`);
@@ -147,7 +147,7 @@ let chromium;
 try { ({ chromium } = require('playwright')); } catch { console.log('(Playwright not installed: browser part skipped)'); }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
-  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain', '.m4a': 'audio/mp4' };
+  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain', '.m4a': 'audio/mp4', '.mp4': 'video/mp4' };
 const server = http.createServer((req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]);
   if (!u.startsWith(BASE)) { res.writeHead(404); return res.end(); }
@@ -206,8 +206,8 @@ const server = http.createServer((req, res) => {
       page.on('pageerror', (e) => problems.push(`home intro: script error: ${String(e.message || e).split('\n')[0]}`));
       await page.goto(origin + BASE, { waitUntil: 'load' });
       await page.waitForTimeout(500);
-      const intro = await page.evaluate(() => [...document.querySelectorAll('[data-intro] [data-chica], [data-intro] [data-grande]')]
-        .flatMap((e) => [e.dataset.chica, e.dataset.grande]).concat(document.querySelector('[data-intro]')?.dataset.musica || ''));
+      const intro = await page.evaluate(() => [...document.querySelectorAll('[data-intro] [data-chica], [data-intro] [data-grande], [data-intro] [data-clip]')]
+        .flatMap((e) => [e.dataset.chica, e.dataset.grande, e.dataset.clip]).filter(Boolean).concat(document.querySelector('[data-intro]')?.dataset.musica || ''));
       // The last picture is the home painting itself: the page loads it anyway.
       const hero = await page.evaluate(() => [...document.querySelectorAll('.portada img')].map((i) => i.currentSrc));
       const early = asked.filter((u) => intro.some((f) => f && u.endsWith(f)) && !hero.includes(u));
