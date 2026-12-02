@@ -124,18 +124,20 @@ música, 30 segundos" in `--ink-soft`. On phones it sits under the title on
 the painting's navy fade; on desktop it floats on the painting's lower
 edge. Without JavaScript it isn't there.
 
-- **Pictures**: six watercolors full screen, `object-fit: cover`, each
-  with a slow camera move (scale 1.04 to 1.3, never showing an edge).
-  The last, tall one is fitted across on wide screens and climbs from the
-  steps to the sun. Four pictures play as gentle clips instead (Runway,
-  `public/videos/`: palms and water, steam and a glance up, a nurse
-  washing his hands, curtains and steam), slowed to fill their 6.2 s
-  with the in-between frames generated, so they play at a true 30 fps,
-  under the same camera move. The caregivers stay still: in every
-  animated try his hand left her shoulder, which is the point of the
-  painting. A clip is used only if it is ready when its picture starts,
-  never switched in mid-picture. 4.5 s per picture. Talk 4's picture is left out (wrong note for a
-  welcome).
+- **Pictures**: six full-screen scenes. Guayaquil (the site's
+  watercolor, gently animated), then four scenes that follow one invented
+  family, always seen from behind (Jose, 2026-12-02): leaving home at
+  dawn with a small suitcase, holding hands down a hospital corridor,
+  stepping into their warm home, the parents resting at sunset. Each is a
+  painting in the site's watercolor style plus its 5 s clip, slowed to
+  6.2 s at 30 fps. On a tall screen (narrower than 4:5) these four show
+  as a wide band (58% of the height, centred at 40%, soft top and bottom
+  edges) over a blurred copy of the same painting, so all three people fit.
+  The last scene is the home painting, the path to the sun. Camera moves
+  are gentle (scale 1.02 to 1.08); the last, tall one is fitted across on
+  wide screens and climbs from the steps to the sun. A clip is used only
+  if it is ready when its picture starts, never switched in mid-picture.
+  4.5 s per picture.
 - **Change of picture**: a 1.6 s crossfade with a cream wash of light
   opening from the middle, like water spreading on paper.
 - **Light**: a gold glow (`--gold` at 32%) drifts across the whole intro;

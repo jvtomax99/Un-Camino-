@@ -162,7 +162,7 @@ const server = http.createServer((req, res) => {
 // In the page: is a picture really on screen (shown, and with something in it)?
 const seen = () => [...document.querySelectorAll('[data-intro] .intro-plano')].some((p) => {
   if (+getComputedStyle(p).opacity <= 0.5) return false;
-  const e = p.classList.contains('con-clip') ? p.querySelector('video') : p.querySelector('img');
+  const e = p.classList.contains('con-clip') ? p.querySelector('video') : p.querySelector('img.intro-cuadro');
   return !!e && (e.tagName === 'VIDEO' ? e.readyState >= 2 : e.complete && e.naturalWidth > 0);
 });
 (async () => {

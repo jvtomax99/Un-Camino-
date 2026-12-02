@@ -95,7 +95,10 @@ simple"): a title screen first (the mark draws itself, the name, a bar
 that fills while the start downloads, then "Comenzar con música" or
 "Comenzar sin sonido"), letterbox bars, sun shafts and dust, and an
 ending where the last painting glides into the home page's own painting.
-Nothing of it
+Then (2026-12-02, Jose bought Runway credits) the four talks' scenes
+became one family, always seen from behind: leaving home, the hospital,
+coming home, the parents resting (invented people, no faces, nothing
+clinical). Nothing of it
 downloads before the tap (after it, on a phone: about 830 KB of clips,
 about 100 KB of pictures and 265 KB of music; Android phones in data-saver
 mode and reduced motion get the still pictures only; iPhones don't report

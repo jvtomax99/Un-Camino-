@@ -1,6 +1,6 @@
 ---
 // The intro on the home page: a title screen, then about 32 seconds of the
-// watercolors (four of them gently animated clips) with slow camera moves,
+// watercolors (Guayaquil, then one family seen from behind, as animated clips) with slow camera moves,
 // sun shafts and dust, and a soft music track, ending as the last painting
 // glides into the home page's own painting. Opt-in: nothing of it downloads until someone
 // taps "Comenzar", nothing is saved on the phone, and without JavaScript the
@@ -21,13 +21,23 @@ import '@fontsource/great-vibes/latin-400.css';
 // be used, the painting is shown still with the camera move.
 const CLIPS: Record<string, string> = {
   '/img/guayaquil.webp': 'intro-guayaquil',
-  '/img/charla-1-antes.webp': 'intro-charla-1',
-  '/img/charla-2-hospital.webp': 'intro-charla-2',
-  '/img/charla-3-casa.webp': 'intro-charla-3',
+  '/img/intro-familia-1.webp': 'intro-familia-1',
+  '/img/intro-familia-2.webp': 'intro-familia-2',
+  '/img/intro-familia-3.webp': 'intro-familia-3',
+  '/img/intro-familia-4.webp': 'intro-familia-4',
+};
+// The talks' scenes follow one family, always seen from behind, from their
+// front door to coming home (made for the intro with Runway; CREDITS.md).
+// The talks' own pages keep their paintings.
+const FAMILIA: Record<number, { imagen: string; alt: string }> = {
+  1: { imagen: '/img/intro-familia-1.webp', alt: 'Acuarela de una familia, vista de espaldas, saliendo de su casa al amanecer con una maleta pequeña.' },
+  2: { imagen: '/img/intro-familia-2.webp', alt: 'Acuarela de la misma familia caminando de la mano por un pasillo luminoso del hospital.' },
+  3: { imagen: '/img/intro-familia-3.webp', alt: 'Acuarela de la familia entrando juntos a su casa, llena de luz cálida.' },
+  4: { imagen: '/img/intro-familia-4.webp', alt: 'Acuarela de los padres descansando en un balcón al atardecer; él con la mano en el hombro de ella.' },
 };
 const clipDe = (img?: string) => (img && CLIPS[img] ? ruta(`/videos/${CLIPS[img]}.mp4`) : null);
 const escenas = await Promise.all(
-  (await escenasIntro()).map(async (e) => {
+  (await escenasIntro()).map((e, i) => (FAMILIA[i] ? { ...e, ...FAMILIA[i], familia: true } : { ...e, familia: false })).map(async (e) => {
     const src = imagen(e.imagen) ?? imagenPorDefecto();
     // Phones get a light copy (watercolor hides the softness); big screens
     // the full painting. The home painting reuses the copy the home page has
@@ -72,7 +82,8 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
     {/* One plane per picture: the painting, and its clip when there is one.
         The plane carries the fade and the camera move; the browser runs them. */}
     {escenas.map((e, i) => (
-      <div class="intro-plano" data-n={i}>
+      <div class:list={['intro-plano', { banda: e.familia }]} data-n={i}>
+        {e.familia && <img class="intro-fondo" alt="" aria-hidden="true" decoding="async" />}
         <img class="intro-cuadro" data-chica={e.chica} data-grande={e.grande} alt={e.alt} data-n={i} decoding="async" />
         {e.clip && <video class="intro-cuadro intro-clip" data-clip={e.clip} data-n={i} muted playsinline preload="none" disablepictureinpicture tabindex="-1"></video>}
       </div>
@@ -175,10 +186,10 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
   // Translations stay within (scale - 1) / (2 * scale) so no edge ever shows.
   const CAMARA: [number[], number[]][] = [
     [[1.08, 2, 0], [1.2, -3, -2]],      // Guayaquil: drift in toward the lighthouse
-    [[1.2, 2, -2], [1.08, 0, 0]],       // the family: pull back to see the table
-    [[1.14, 4, 0], [1.14, -4, 0]],      // the hospital: a slow pan across the room
-    [[1.06, 0, 0], [1.2, -3, 1]],       // home: in toward the ready room
-    [[1.1, -2, 2], [1.22, 1, -2]],      // the caregivers: closer, quietly
+    [[1.02, 0, 0], [1.08, 0, -1]],      // the family leaves home: a slow push in
+    [[1.08, 0, -1], [1.02, 0, 0]],      // the hospital corridor: easing back
+    [[1.02, 0, 1], [1.08, 0, 0]],       // home: in, with them
+    [[1.06, 1, 0], [1.02, -1, 0]],      // the parents at sunset: a slow drift
     [[1.3, 0, -10], [1.04, 0, 1]],      // the path: from the steps, back to see the sun (phones)
   ];
   // The sun in the last painting, as a share of its width and height.
@@ -189,7 +200,7 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
   if (dialogo && abrir.length && typeof dialogo.showModal === 'function' && typeof dialogo.animate === 'function'
     && 'getAnimations' in Element.prototype && typeof CSSAnimation !== 'undefined' && !!document.timeline) {
     const planos = [...dialogo.querySelectorAll<HTMLElement>('.intro-plano')];
-    const cuadros = planos.map((p) => p.querySelector<HTMLImageElement>('img')!);
+    const cuadros = planos.map((p) => p.querySelector<HTMLImageElement>('img.intro-cuadro')!);
     const clips = planos.map((p) => p.querySelector<HTMLVideoElement>('video') ?? undefined);
     const ULTIMO = planos.length - 1;
     const usaClip: boolean[] = [];
@@ -241,6 +252,8 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
       const img = cuadros[i];
       if (!img || img.src) return img?.decode?.().catch(() => {});
       img.src = (innerWidth > 900 ? img.dataset.grande : img.dataset.chica) || '';
+      const fondo = planos[i].querySelector<HTMLImageElement>('.intro-fondo');
+      if (fondo) fondo.src = img.dataset.chica || img.src;
       return img.decode?.().catch(() => {});
     }
     // Clips download one at a time, in order, as whole files, and only then go
@@ -721,6 +734,20 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
   .intro-plano { position: absolute; inset: 0; opacity: 0; will-change: transform, opacity; backface-visibility: hidden; }
   .intro-cuadro { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .intro-clip, .intro-plano.con-clip img.intro-cuadro { visibility: hidden; }
+  /* The family scenes on a tall screen: the whole wide picture as a band (so
+     all three people fit), over a soft blurred copy of the same painting. */
+  .intro-fondo { display: none; }
+  @media (max-aspect-ratio: 4 / 5) {
+    .intro-plano.banda .intro-fondo {
+      display: block; position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover;
+      filter: blur(18px) saturate(1.15) brightness(.78);
+    }
+    .intro-plano.banda .intro-cuadro {
+      inset: auto; left: 50%; top: 40%; width: auto; height: 58%; aspect-ratio: 4 / 3; translate: -50% -50%;
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+      mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+    }
+  }
   .intro-plano.con-clip .intro-clip { visibility: visible; }
   /* The last picture (the path to the sun) is tall: keep the path and the sun. */
   .intro-cuadro[data-n="5"] { object-position: center 60%; }
