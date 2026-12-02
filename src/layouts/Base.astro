@@ -1,11 +1,14 @@
 ---
 // Shared page frame: head tags (title, WhatsApp preview, noindex), header,
 // draft banner, the page, share button, clinical note and footer.
-import '@fontsource-variable/eb-garamond';
+// Headings: Fraunces, its "soft" cut (rounded, warm; weight and softness axes).
+import '@fontsource-variable/fraunces/soft.css';
 // The real italic (only the home page's tagline uses it; the browser downloads
 // it only there). Without it the browser fakes a slant, which looks cheap.
-import '@fontsource-variable/eb-garamond/wght-italic.css';
-import '@fontsource-variable/nunito-sans';
+import '@fontsource-variable/fraunces/soft-italic.css';
+// Body: Atkinson Hyperlegible Next, drawn for readers with low vision.
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
 import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';

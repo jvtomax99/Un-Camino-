@@ -68,7 +68,7 @@ const video = idYoutube(p.data.video_youtube_id);
   }
   .titulo-portada {
     margin: 0;
-    font-family: var(--font-heading); font-weight: 600; font-size: 2.5rem; line-height: 1.1;
+    font-family: var(--font-heading); font-weight: var(--fw-heading); font-size: 2.5rem; line-height: 1.1;
     /* very large phone text: "Esperanza" still fits the screen */
     font-size: min(2.5rem, 11vw);
     color: var(--cream); text-shadow: 0 2px 12px rgb(18 50 74 / 0.7);
@@ -98,7 +98,7 @@ const video = idYoutube(p.data.video_youtube_id);
   .inicio :global(.prose h1) {
     position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0;
   }
-  .inicio :global(.prose h1 + p) { font-family: var(--font-heading); font-size: 1.5rem; line-height: 1.35; font-style: italic; }
+  .inicio :global(.prose h1 + p) { font-family: var(--font-heading); font-size: 1.5rem; line-height: 1.35; font-style: italic; font-weight: 380; }
   .inicio :global(.prose ul:last-child) { list-style: none; padding: 0; display: grid; gap: var(--sp-3); margin-top: var(--sp-5); }
   .inicio :global(.prose ul:last-child a) {
     display: flex; align-items: center; justify-content: center; min-height: 52px; padding: var(--sp-2) var(--sp-5);

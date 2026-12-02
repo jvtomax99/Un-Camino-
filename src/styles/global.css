@@ -33,8 +33,9 @@
   --charla-4: var(--coral);
   --charla-5: var(--navy);
 
-  --font-heading: 'EB Garamond Variable', Georgia, 'Times New Roman', serif;
-  --font-body: 'Nunito Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-body: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fw-heading: 560;
 
   --fs-body: 1.125rem;   /* 18 px, the minimum for body text */
   --fs-small: 1rem;      /* 16 px, only for labels and the footer */
@@ -83,6 +84,9 @@ body {
   font-family: var(--font-body);
   font-size: var(--fs-body);
   line-height: 1.6;
+  /* Fraunces at its softest everywhere it is used (the body font has no
+     such axis, so this only touches the headings' font). */
+  font-variation-settings: 'SOFT' 100;
   overflow-wrap: break-word;
   /* The footer stays at the bottom of the screen on short pages (404, Contacto
      on a tall screen) instead of floating with cream below it. */
@@ -97,7 +101,7 @@ figure { margin: 0; }
 
 h1, h2, h3 {
   font-family: var(--font-heading);
-  font-weight: 600;
+  font-weight: var(--fw-heading);
   line-height: 1.15;
   margin: 0 0 var(--sp-4);
   text-wrap: balance;
@@ -202,7 +206,7 @@ a:hover { text-decoration-thickness: 2px; }
   text-decoration: none;
   font-family: var(--font-heading);
   font-size: 1.375rem;
-  font-weight: 600;
+  font-weight: var(--fw-heading);
   line-height: 1.1;
   display: flex;
   align-items: center;
@@ -427,7 +431,7 @@ main:focus { outline: none; }
   box-shadow: var(--shadow);
   padding: var(--sp-4) var(--sp-5);
 }
-.lista-sesiones .fecha { font-family: var(--font-heading); font-size: var(--fs-h3); font-weight: 600; margin: 0; }
+.lista-sesiones .fecha { font-family: var(--font-heading); font-size: var(--fs-h3); font-weight: var(--fw-heading); margin: 0; }
 .lista-sesiones .detalle { margin: var(--sp-1) 0 0; }
 .lista-sesiones ul { margin: var(--sp-2) 0 0; padding-left: 1.2em; }
 .lista-sesiones ul a { display: inline-flex; align-items: center; min-height: var(--tap); }
@@ -452,7 +456,7 @@ main:focus { outline: none; }
 .pie a { color: var(--cream); }
 .pie ul { list-style: none; padding: 0; margin: 0 0 var(--sp-5); display: grid; gap: 0; }
 .pie li a { display: inline-flex; align-items: center; min-height: var(--tap); }
-.pie .nombre { font-family: var(--font-heading); font-size: 1.375rem; font-weight: 600; margin: 0 0 var(--sp-3); }
+.pie .nombre { font-family: var(--font-heading); font-size: 1.375rem; font-weight: var(--fw-heading); margin: 0 0 var(--sp-3); }
 @media (min-width: 48rem) {
   .pie ul { display: flex; flex-wrap: wrap; gap: 0 var(--sp-5); }
 }

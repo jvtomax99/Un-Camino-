@@ -9,8 +9,8 @@
     "check": "node .github/site-check.cjs"
   },
   "dependencies": {
-    "@fontsource-variable/eb-garamond": "^5.3.0",
-    "@fontsource-variable/nunito-sans": "^5.3.0",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
+    "@fontsource-variable/fraunces": "^5.3.0",
     "astro": "^7.4.13"
   }
 }

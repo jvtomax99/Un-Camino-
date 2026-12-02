@@ -6,8 +6,8 @@ Every asset the site uses, where it came from, and its license
 | Asset | Source | License | Bought | Price | Account |
 |---|---|---|---|---|---|
 | Ten watercolor illustrations (`content/img/`) | Came with Richard's kit (from his slide deck). Who made them, and with what: TO FILL | TO FILL | TO FILL | TO FILL | TO FILL |
-| EB Garamond (headings) | npm `@fontsource-variable/eb-garamond` 5.3.0 (Google Fonts) | SIL Open Font License 1.1 | No | Free | n/a |
-| Nunito Sans (body) | npm `@fontsource-variable/nunito-sans` 5.3.0 (Google Fonts) | SIL Open Font License 1.1 | No | Free | n/a |
+| Fraunces (headings) | npm `@fontsource-variable/fraunces` 5.3.0 (Google Fonts; Undercase Type) | SIL Open Font License 1.1 | No | Free | n/a |
+| Atkinson Hyperlegible Next (body) | npm `@fontsource-variable/atkinson-hyperlegible-next` 5.3.0 (Google Fonts; Braille Institute) | SIL Open Font License 1.1 | No | Free | n/a |
 | Sun-and-path mark, favicon, icons | Drawn in code for this site | Project's own | No | Free | n/a |
 | The intro's music (`public/sonidos/introduccion-2.m4a`) | Made 2026-12-02 with ElevenLabs Music (AI, instrumental) from a text description | Generated on Jose's paid ElevenLabs (Starter) plan; that its terms cover this use: TO FILL | Plan credits | 533 credits | Jose |
 | The intro's four clips (`public/videos/intro-*.mp4`) | Made 2026-12-02 with Runway (AI image-to-video) from the site's own watercolors (guayaquil, charla-1, charla-2, charla-3), then slowed and compressed with ffmpeg | Generated on Jose's paid Runway (Pro) plan; that its terms cover this use: TO FILL. The watercolors' own source is TO FILL above | Plan credits | 125 credits | Jose |
