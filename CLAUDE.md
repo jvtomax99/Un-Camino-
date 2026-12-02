@@ -25,10 +25,10 @@ this file wins. The rules shared by all of Jose's projects are in
 Built from Richard's kit in one cloud session on 2026-11-27. Live on
 GitHub Pages since 2026-12-02 at https://jvtomax99.github.io/Un-Camino-/
 (moved off Vercel to keep it fully separate from the Interpreter Hub,
-which lives in Jose's one Vercel account). Jose OK'd deleting the old
-Vercel project `un-camino-de-esperanza` on 2026-12-02 and deletes it
-himself in the Vercel dashboard; once it's gone, delete `vercel.json`
-too. Every page is still
+which lives in Jose's one Vercel account). The old Vercel project
+`un-camino-de-esperanza` is being deleted (Jose, 2026-12-02; he confirms it
+in the Vercel dashboard); `vercel.json` and the Vercel settings in
+`astro.config.mjs` are already gone. Every page is still
 `revisado_por_solca: false`, so every page shows the draft banner and is
 noindex. Share the link only with Richard until HMH HR answers. Next: the
 contact details in the repo's Actions variables, then the TO FILL list in `SPEC.md`.

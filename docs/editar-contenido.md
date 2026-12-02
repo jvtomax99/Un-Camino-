@@ -72,9 +72,10 @@ Hay dos lugares para un video de YouTube. En cada uno, cambie
 de `v=` en el enlace):
 
 - `content/inicio.md`: el video corto sobre usted, en la página de inicio.
-  Mientras diga `PEGAR_ID_AQUI`, la página de inicio no muestra ningún video.
 - `content/equipos-medicos.md`: el video del programa, en la página para
   equipos médicos.
+
+Mientras diga `PEGAR_ID_AQUI`, esa página no muestra ningún video.
 
 ## Su número de WhatsApp y su correo
 

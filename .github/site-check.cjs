@@ -90,7 +90,7 @@ for (const [urlPath, info] of pages) {
     const u = new URL(og);
     if (!/\.jpe?g$/i.test(u.pathname)) problems.push(`${tag}: og:image is not a JPEG: ${og}`);
     if (!u.pathname.startsWith(BASE) || !fs.existsSync(path.join(ROOT, u.pathname.slice(BASE.length)))) problems.push(`${tag}: og:image file missing: ${u.pathname}`);
-    if (process.env.VERCEL && u.protocol !== 'https:') problems.push(`${tag}: og:image is not https: ${og}`);
+    if (u.protocol !== 'https:') problems.push(`${tag}: og:image is not https: ${og}`);
   }
   if (!/<html lang="es"/.test(html)) problems.push(`${tag}: page language is not es`);
   if (/<form\b/i.test(html)) problems.push(`${tag}: has a form (v1 has no forms)`);

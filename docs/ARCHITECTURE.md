@@ -85,7 +85,8 @@ in `content/`; the code in `src/` turns each file into a page.
     steps the clock by hand.
     `escenasIntro()` in `src/lib/contenido.ts` picks the pictures and
     lines from the content files. Saves nothing on the phone.
-  - `VideoYoutube.astro`: poster plus play button; the YouTube player
+  - `VideoYoutube.astro` (shown only once `video_youtube_id` is a real
+    ID): poster plus play button; the YouTube player
     (youtube-nocookie) loads only on tap; without JavaScript it's a link.
 - `src/lib/`: `contenido.ts` (find a page, the talks in order, the video
   ID check), `imagenes.ts`, `sesiones.ts` (today in Guayaquil, Spanish
@@ -108,8 +109,6 @@ in `content/`; the code in `src/` turns each file into a page.
   (`https://jvtomax99.github.io` and `/Un-Camino-/`; `SITE_URL` and
   `BASE_PATH` override them for a custom domain), page addresses end
   in `/`.
-- `vercel.json`: only for the old Vercel project, which Jose is
-  deleting (OK'd 2026-12-02); delete this file once the project is gone.
 - `.github/workflows/pages.yml`: on every push to `main` and once a day,
   build, site check, publish to Pages.
 - `.github/site-check.cjs` and `.github/workflows/check.yml`: the site

@@ -5,10 +5,17 @@ import VideoYoutube from '../components/VideoYoutube.astro';
 import { pagina, idYoutube } from '../lib/contenido';
 import { imagen } from '../lib/imagenes';
 const p = await pagina('equipos-medicos');
+// Until the real YouTube ID is in equipos-medicos.md the video section is not
+// shown at all (an empty video box reads as broken to the medical teams).
+const id = idYoutube(p.data.video_youtube_id);
 ---
 <Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico}>
   <PaginaContenido entrada={p}>
-    <h2>El programa en video</h2>
-    <VideoYoutube id={idYoutube(p.data.video_youtube_id)} poster={imagen('/img/portada.webp')!} titulo="Un Camino de Esperanza" />
+    {id && (
+      <>
+        <h2>El programa en video</h2>
+        <VideoYoutube id={id} poster={imagen('/img/portada.webp')!} titulo="Un Camino de Esperanza" />
+      </>
+    )}
   </PaginaContenido>
 </Base>
