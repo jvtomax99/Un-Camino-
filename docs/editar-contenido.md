@@ -59,6 +59,7 @@ corta de lo que se ve.
 
 En `content/equipos-medicos.md`, cambie `PEGAR_ID_AQUI` por el código del
 video de YouTube (las 11 letras y números después de `v=` en el enlace).
+Mientras no haya código, la sección del video no aparece en la página.
 
 ## Su número de WhatsApp y su correo
 
