@@ -66,6 +66,8 @@ const actual = (destino: string) => esActual(Astro.url.pathname, destino);
     <link rel="icon" href={ruta('/favicon.svg')} type="image/svg+xml" />
     <link rel="icon" href={ruta('/favicon-32.png')} type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href={ruta('/apple-touch-icon.png')} />
+    <link rel="manifest" href={ruta('/manifest.json')} />
+    <meta name="apple-mobile-web-app-title" content="Un Camino" />
     <link rel="sitemap" type="application/xml" href={ruta('/sitemap.xml')} />
     <meta name="theme-color" content="#12324A" />
     <meta property="og:type" content="website" />

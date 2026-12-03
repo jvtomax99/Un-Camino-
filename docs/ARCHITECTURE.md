@@ -66,7 +66,10 @@ in `content/`; the code in `src/` turns each file into a page.
   - `Introduccion.astro`: the home page's intro (the full-screen
     `<dialog>`, its styles and script). The "Comenzar" button is in
     `index.astro` (`data-intro-abrir`, `hidden` until the script shows
-    it). Nothing loads until the tap: the six pictures are in `data-chica`
+    it). It also opens by itself when the visitor arrives from outside the
+    site (`document.referrer` not under the site's path; not on a reload,
+    Back, a `#` link or Android data saver), nothing stored. From inside
+    the site, nothing loads until the tap: the six pictures are in `data-chica`
     (800 px, phones) and `data-grande` (1280 px), the four clips in
     `data-clip` (downloaded whole with `fetch`, one at a time, then put
     in their `<video>` as an in-memory file; used only if there when their
@@ -99,8 +102,11 @@ in `content/`; the code in `src/` turns each file into a page.
   four clips (Runway, slowed to 6.2 s with generated in-between frames
   at 30 fps, H.264, under 300 KB each). A new
   take gets a new file name.
-- `public/`: copied as is: `favicon.svg`, plus `favicon-32.png` and
-  `apple-touch-icon.png` drawn from it by `tools/icons.cjs` (iPhones ignore
+- `public/`: copied as is: `favicon.svg` and `favicon-32.png` (the browser
+  tab: the plain mark), `apple-touch-icon.png`, `icono-192.png` and
+  `icono-512.png` (the phone's home screen: the cover painting with the
+  name), `manifest.json` (name and home-screen icons for Android; no
+  offline worker), all drawn by `tools/icons.cjs` (iPhones ignore
   SVG icons). (No `robots.txt`: in a subfolder crawlers ignore it; the
   `noindex` tag does the work.)
 - `src/pages/sitemap.xml.ts`: the sitemap, listing only pages with
@@ -117,7 +123,7 @@ in `content/`; the code in `src/` turns each file into a page.
 - `tools/intro-video.cjs`: a frame-perfect video of the intro with its
   music (every frame set and photographed, so it never stutters the way
   a live recording in a test browser does). Needs ffmpeg.
-- `tools/icons.cjs`: redraws the PNG icons after `favicon.svg` changes.
+- `tools/icons.cjs`: redraws the tab and home-screen icons (needs `npm install` for the fonts, and Python with Pillow).
 - `BUILD_GUIDE.md`: Richard's original plan, kept as written.
 
 ## Gotchas

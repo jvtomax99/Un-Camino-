@@ -9,8 +9,8 @@
 //  2. Browser: each page opens at 380 px and 1440 px with no script error,
 //     no failed request to the site's own files and no sideways scrolling;
 //     with JavaScript turned off it still shows its text and the menu opens.
-//  3. The home page's intro: hidden without JavaScript; with it, nothing of
-//     the intro downloads before the tap, the tap opens it, "Saltar" closes
+//  3. The home page's intro: hidden without JavaScript; with it, arriving
+//     from inside the site, nothing of the intro downloads before the tap, the tap opens it, "Saltar" closes
 //     it and the focus goes back to the button; its pictures and music exist.
 //  Every published file (pictures, music, everything) is under 300 KB.
 // The site is served from a subfolder like GitHub Pages does (BASE, default
@@ -147,7 +147,7 @@ let chromium;
 try { ({ chromium } = require('playwright')); } catch { console.log('(Playwright not installed: browser part skipped)'); }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
-  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain', '.m4a': 'audio/mp4', '.mp4': 'video/mp4' };
+  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain', '.m4a': 'audio/mp4', '.mp4': 'video/mp4', '.json': 'application/json' };
 const server = http.createServer((req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]);
   if (!u.startsWith(BASE)) { res.writeHead(404); return res.end(); }
@@ -203,14 +203,16 @@ const seen = () => [...document.querySelectorAll('[data-intro] .intro-plano')].s
     if (await page.locator('.comenzar').isVisible()) problems.push('home (no JavaScript): the intro button shows, but cannot work');
     await ctx.close();
 
-    // The intro, JavaScript on, phone size.
+    // The intro, JavaScript on, phone size, arriving from inside the site
+    // (from outside, it opens by itself: tested below).
+    const desde = origin + BASE + 'charlas/';
     {
       const ctx = await browser.newContext({ viewport: { width: 380, height: 800 } });
       const page = await ctx.newPage();
       const asked = [];
       page.on('request', (r) => asked.push(r.url()));
       page.on('pageerror', (e) => problems.push(`home intro: script error: ${String(e.message || e).split('\n')[0]}`));
-      await page.goto(origin + BASE, { waitUntil: 'load' });
+      await page.goto(origin + BASE, { waitUntil: 'load', referer: desde });
       await page.waitForTimeout(500);
       const intro = await page.evaluate(() => [...document.querySelectorAll('[data-intro] [data-chica], [data-intro] [data-grande], [data-intro] [data-clip]')]
         .flatMap((e) => [e.dataset.chica, e.dataset.grande, e.dataset.clip]).filter(Boolean).concat(document.querySelector('[data-intro]')?.dataset.musica || ''));
@@ -251,13 +253,36 @@ const seen = () => [...document.querySelectorAll('[data-intro] .intro-plano')].s
       }
       await ctx.close();
     }
+    // Arriving from outside the site (a WhatsApp link): the title screen
+    // opens by itself; "Saltar" closes it onto the home page; a reload
+    // doesn't open it again.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 380, height: 800 } });
+      const page = await ctx.newPage();
+      page.on('pageerror', (e) => problems.push(`home intro (arriving): script error: ${String(e.message || e).split('\n')[0]}`));
+      await page.goto(origin + BASE, { waitUntil: 'load', referer: 'https://wa.me/' });
+      const open = await page.waitForFunction(() => document.querySelector('[data-intro]')?.open, null, { timeout: 5000 }).then(() => true, () => false);
+      if (!open) problems.push('home: arriving from outside the site, the intro does not open by itself');
+      else {
+        const saltar = page.locator('[data-intro] [data-saltar]');
+        if (!(await saltar.isVisible())) problems.push('home intro (arriving): "Saltar" not visible on the title screen');
+        await saltar.click();
+        await page.waitForTimeout(400);
+        if (await page.evaluate(() => document.querySelector('[data-intro]')?.open)) problems.push('home intro (arriving): "Saltar" does not close it');
+        if (!(await page.evaluate(() => document.activeElement?.classList.contains('comenzar')))) problems.push('home intro (arriving): after "Saltar" the focus is not on "Comenzar"');
+        await page.reload({ waitUntil: 'load' });
+        await page.waitForTimeout(800);
+        if (await page.evaluate(() => document.querySelector('[data-intro]')?.open)) problems.push('home intro: a reload opens it again');
+      }
+      await ctx.close();
+    }
     // The intro on slow mobile data: the music never arrives. The pictures
     // must still play (silently), never a blank screen.
     {
       const ctx = await browser.newContext({ viewport: { width: 380, height: 800 } });
       const page = await ctx.newPage();
       await page.route('**/*.m4a', () => {}); // never answers
-      await page.goto(origin + BASE, { waitUntil: 'load' });
+      await page.goto(origin + BASE, { waitUntil: 'load', referer: desde });
       await page.locator('.comenzar').click();
       await page.locator('[data-intro] [data-entrar="musica"]').click({ timeout: 8000 }).catch(() => problems.push('home intro: with the music stuck, the title screen never lets you in'));
       await page.waitForTimeout(4000);
@@ -273,7 +298,7 @@ const seen = () => [...document.querySelectorAll('[data-intro] .intro-plano')].s
         const play = HTMLMediaElement.prototype.play;
         HTMLMediaElement.prototype.play = function () { return this.tagName === 'VIDEO' ? Promise.reject(new DOMException('no', 'NotAllowedError')) : play.call(this); };
       });
-      await page.goto(origin + BASE, { waitUntil: 'load' });
+      await page.goto(origin + BASE, { waitUntil: 'load', referer: desde });
       await page.locator('.comenzar').click();
       await page.locator('[data-intro] [data-entrar="silencio"]').click({ timeout: 8000 }).catch(() => {});
       for (const at of [3, 7.5, 12, 16.5]) {

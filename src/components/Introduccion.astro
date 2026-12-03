@@ -682,6 +682,9 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
       clearTimeout(espera);
       anims.forEach((a) => a.pause());
       if (audio) audio.pause();
+      // Skipped from the title screen: stop the music's download too, so a
+      // family that only wanted the page spends as little data as possible.
+      if (audio && dialogo!.classList.contains('en-titulo')) { audio.removeAttribute('src'); audio.load(); audio = null; }
       clips.forEach((v) => v?.pause());
       clipAbort?.abort();
       if (dialogo!.open) dialogo!.close();
@@ -714,6 +717,21 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
     dialogo.addEventListener('cancel', (ev) => { ev.preventDefault(); terminar(false); });
     addEventListener('popstate', () => { if (!volviendo && dialogo!.open) terminar(false); });
     addEventListener('resize', () => { if (!corriendo) medir(); });
+
+    // It opens by itself for someone arriving from outside the site (a
+    // WhatsApp link, a search, the address typed in), never when moving
+    // around inside it, on a reload or Back, or on a phone set to save data.
+    // Nothing is stored: the address they came from is all it looks at.
+    const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+    const deDentro = (() => {
+      try { const r = new URL(document.referrer); return r.origin === location.origin && r.pathname.startsWith(BASE); } catch { return false; }
+    })();
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const ahorro = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (!deDentro && !location.hash && !ahorro && (!nav || nav.type === 'navigate')) {
+      const boton = abrir.find((b) => b.offsetParent !== null) ?? abrir[0];
+      abrirIntro({ currentTarget: boton } as unknown as Event);
+    }
   }
 </script>
 

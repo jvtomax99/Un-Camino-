@@ -22,7 +22,7 @@ const musica = path.join(__dirname, '..', 'public', 'sonidos', 'introduccion-2.m
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: +W, height: +H }, deviceScaleFactor: +SCALE });
-  await p.goto(url, { waitUntil: 'load' });
+  await p.goto(url, { waitUntil: 'load', referer: url + 'charlas/' }); // from inside: no self-opening
   await p.waitForTimeout(600);
   await p.click('.comenzar');
   await p.waitForSelector('[data-entrar="musica"]', { state: 'visible', timeout: 15000 });

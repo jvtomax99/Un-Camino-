@@ -18,7 +18,7 @@ const SIZES = [{ name: 'phone', width: 380, height: 800 }, { name: 'desktop', wi
     const ctx = await browser.newContext({ viewport: { width: s.width, height: s.height }, deviceScaleFactor: scale });
     const page = await ctx.newPage();
     for (const p of PAGES) {
-      await page.goto(base + p, { waitUntil: 'networkidle' });
+      await page.goto(base + p, { waitUntil: 'networkidle', referer: base + 'charlas/' }); // from inside: the home intro stays closed
       const name = (p === '' ? 'inicio' : p.replace(/\/$/, '').replace(/\//g, '-')) + `-${s.name}.png`;
       await page.screenshot({ path: path.join(out, name), fullPage: true });
     }
