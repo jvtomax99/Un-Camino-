@@ -117,7 +117,8 @@ site used EB Garamond and Nunito Sans.
 
 ## The intro (home page)
 
-Opt-in, from the "Comenzar" button, in two parts like Mochi's intro: a
+From the "Comenzar" button, or by itself for someone arriving on the home
+page from outside the site (never inside it, on a reload or Back), in two parts like Mochi's intro: a
 title screen, then about 32 s of film. The button: a cream pill with a navy
 play circle (a slow gold heartbeat around it) and "Introducción con
 música, 30 segundos" in `--ink-soft`. On phones it sits under the title on

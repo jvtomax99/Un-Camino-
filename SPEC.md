@@ -103,12 +103,19 @@ downloads before the tap (after it, on a phone: about 830 KB of clips,
 about 100 KB of pictures and 265 KB of music; Android phones in data-saver
 mode and reduced motion get the still pictures only; iPhones don't report
 Low Data Mode), nothing is saved on the phone, and without
-JavaScript the button isn't shown.
+JavaScript the button isn't shown. Since 2026-12-03 (Jose: "I want the
+intro to always play") its title screen opens by itself for someone who
+arrives on the home page from outside the site (a WhatsApp link, a
+search, the address typed in); moving around inside the site, a reload,
+Back, or an Android phone in data-saver mode never opens it. The sound
+still waits for a tap (phones block it until then), and "Saltar" on the
+title screen stops the downloads it had started.
 - Done when: on a 380 px phone, tapping Comenzar plays the intro with
   music, and still plays (silent) if the music is slow or never arrives; Saltar and the sound button work at any moment; it ends with
   its last painting settling into the home page's painting; a clip that is
   late or refused shows its painting, never an empty picture; with JavaScript off the home page is unchanged;
-  nothing of the intro downloads before the tap; every published file is
+  nothing of the intro downloads before the tap when arriving from inside
+  the site; arriving from outside, the title screen opens by itself; every published file is
   under 300 KB; the site check is green. ✅ 2026-12-02 (site check,
   Playwright at 380 px and 1440 px, 60 frames a second at 4x slower
   processor). Music not yet heard on a real phone: Jose and Richard.
@@ -145,8 +152,8 @@ ID is real. The video file itself is not in the repo.
 - An English version.
 - Payments or donations.
 - Analytics or cookies.
-- An intro that starts by itself, remembers who watched it, or stands
-  in front of any page other than the home page.
+- An intro that remembers who watched it, starts its sound without a
+  tap, or stands in front of any page other than the home page.
 
 ## Later
 
