@@ -9,9 +9,11 @@
 //  2. Browser: each page opens at 380 px and 1440 px with no script error,
 //     no failed request to the site's own files and no sideways scrolling;
 //     with JavaScript turned off it still shows its text and the menu opens.
-//  3. The home page's intro: hidden without JavaScript; with it, arriving
-//     from inside the site, nothing of the intro downloads before the tap, the tap opens it, "Saltar" closes
-//     it and the focus goes back to the button; its pictures and music exist.
+//  3. The home page: the "Ver el video" button is there with JavaScript on
+//     and off, and its tap starts Richard's video. The intro opens only by
+//     itself, arriving from outside the site: from inside nothing of it
+//     downloads; "Saltar" and Esc close it and the focus lands on the video
+//     button; its pictures and music exist.
 //  Every published file (pictures, music, everything) is under 300 KB,
 //  except Richard's home-page video (under 10 MB, preload="none").
 // The site is served from a subfolder like GitHub Pages does (BASE, default
@@ -212,11 +214,20 @@ const seen = () => [...document.querySelectorAll('[data-intro] .intro-plano')].s
     await page.goto(origin + BASE);
     await page.locator('.nav-movil summary').click();
     if (!(await page.locator(`.nav-movil a[href="${BASE}contacto/"]`).isVisible())) problems.push('menu does not open without JavaScript');
-    if (await page.locator('.comenzar').isVisible()) problems.push('home (no JavaScript): the intro button shows, but cannot work');
+    {
+      const ver = page.locator('.ver-video');
+      if (!(await ver.isVisible())) problems.push('home (no JavaScript): the "Ver el video" button is not visible');
+      else {
+        await ver.click();
+        await page.waitForTimeout(300);
+        const enPantalla = await page.evaluate(() => { const r = document.querySelector('#video-programa')?.getBoundingClientRect(); return !!r && r.top < innerHeight && r.bottom > 0; });
+        if (!enPantalla) problems.push('home (no JavaScript): "Ver el video" does not bring the video on screen');
+      }
+    }
     await ctx.close();
 
-    // The intro, JavaScript on, phone size, arriving from inside the site
-    // (from outside, it opens by itself: tested below).
+    // The home page, JavaScript on, phone size, arriving from inside the site:
+    // the intro stays closed and nothing of it downloads.
     const desde = origin + BASE + 'charlas/';
     {
       const ctx = await browser.newContext({ viewport: { width: 380, height: 800 } });
@@ -232,36 +243,20 @@ const seen = () => [...document.querySelectorAll('[data-intro] .intro-plano')].s
       const hero = await page.evaluate(() => [...document.querySelectorAll('.portada img')].map((i) => i.currentSrc));
       const early = asked.filter((u) => intro.some((f) => f && u.endsWith(f)) && !hero.includes(u));
       if (early.length) problems.push(`home: the intro downloads before the tap: ${early.map((u) => u.slice(origin.length)).join(', ')}`);
-      const boton = page.locator('.comenzar');
-      if (!(await boton.isVisible())) problems.push('home: the "Comenzar" button is not visible with JavaScript on');
+      if (await page.evaluate(() => document.querySelector('[data-intro]')?.open)) problems.push('home: arriving from inside the site, the intro opens');
+      // "Ver el video": big enough to tap, and the tap starts Richard's video.
+      const boton = page.locator('.ver-video');
+      if (!(await boton.isVisible())) problems.push('home: the "Ver el video" button is not visible');
       else {
         const box = await boton.boundingBox();
-        if (box && box.height < 48) problems.push(`home: the "Comenzar" button is ${box.height}px tall (48 minimum)`);
+        if (box && box.height < 48) problems.push(`home: the "Ver el video" button is ${box.height}px tall (48 minimum)`);
+        if (asked.some((u) => u.endsWith('/videos/richard.mp4'))) problems.push('home: Richard\'s video downloads before the tap');
         await boton.click();
-        const open = await page.waitForFunction(() => document.querySelector('[data-intro]')?.open, null, { timeout: 5000 }).then(() => true, () => false);
-        if (!open) problems.push('home: tapping "Comenzar" does not open the intro');
-        else {
-          // The title screen: its two ways in appear within 5 s.
-          const entra = page.locator('[data-intro] [data-entrar="musica"]');
-          const ver = await entra.waitFor({ state: 'visible', timeout: 7000 }).then(() => true, () => false);
-          if (!ver) problems.push('home intro: the title screen never shows "Comenzar con música"');
-          else await entra.click();
-          await page.waitForTimeout(1500);
-          const saltar = page.locator('[data-intro] [data-saltar]');
-          if (!(await saltar.isVisible())) problems.push('home intro: "Saltar" not visible');
-          if (!(await page.locator('[data-intro] [data-sonido]').isVisible())) problems.push('home intro: the sound button is not visible');
-          await saltar.click();
-          await page.waitForTimeout(400);
-          if (await page.evaluate(() => document.querySelector('[data-intro]')?.open)) problems.push('home intro: "Saltar" does not close it');
-          if (!(await page.evaluate(() => document.activeElement?.classList.contains('comenzar')))) problems.push('home intro: after "Saltar" the focus is not back on "Comenzar"');
-          if (await page.evaluate(() => history.state && history.state.intro)) problems.push('home intro: closing it leaves its entry in the history (Back would do nothing)');
-          // Esc closes it too.
-          await boton.click();
-          await page.waitForTimeout(800);
-          await page.keyboard.press('Escape');
-          await page.waitForTimeout(400);
-          if (await page.evaluate(() => document.querySelector('[data-intro]')?.open)) problems.push('home intro: Esc does not close it');
-        }
+        await page.waitForTimeout(1500);
+        const estado = await page.evaluate(() => { const v = document.querySelector('#video-programa'); const r = v?.getBoundingClientRect(); return { suena: !!v && !v.paused, visible: !!r && r.top < innerHeight && r.bottom > 0 }; });
+        if (!estado.visible) problems.push('home: "Ver el video" does not bring the video on screen');
+        // Started: it plays, or (a test browser without the video's codec) it was asked for.
+        if (!estado.suena && !asked.some((u) => u.endsWith('/videos/richard.mp4'))) problems.push('home: "Ver el video" does not start the video');
       }
       await ctx.close();
     }
@@ -281,10 +276,31 @@ const seen = () => [...document.querySelectorAll('[data-intro] .intro-plano')].s
         await saltar.click();
         await page.waitForTimeout(400);
         if (await page.evaluate(() => document.querySelector('[data-intro]')?.open)) problems.push('home intro (arriving): "Saltar" does not close it');
-        if (!(await page.evaluate(() => document.activeElement?.classList.contains('comenzar')))) problems.push('home intro (arriving): after "Saltar" the focus is not on "Comenzar"');
+        if (!(await page.evaluate(() => document.activeElement?.classList.contains('ver-video')))) problems.push('home intro (arriving): after "Saltar" the focus is not on "Ver el video"');
+        if (await page.evaluate(() => history.state && history.state.intro)) problems.push('home intro: closing it leaves its entry in the history (Back would do nothing)');
         await page.reload({ waitUntil: 'load' });
         await page.waitForTimeout(800);
         if (await page.evaluate(() => document.querySelector('[data-intro]')?.open)) problems.push('home intro: a reload opens it again');
+      }
+      await ctx.close();
+    }
+    // Arriving from outside again: the title screen lets you in, the film
+    // shows "Saltar" and the sound button, and Esc closes it.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 380, height: 800 } });
+      const page = await ctx.newPage();
+      await page.goto(origin + BASE, { waitUntil: 'load', referer: 'https://wa.me/' });
+      const entra = page.locator('[data-intro] [data-entrar="musica"]');
+      const ver = await entra.waitFor({ state: 'visible', timeout: 8000 }).then(() => true, () => false);
+      if (!ver) problems.push('home intro: the title screen never shows "Comenzar con música"');
+      else {
+        await entra.click();
+        await page.waitForTimeout(1500);
+        if (!(await page.locator('[data-intro] [data-saltar]').isVisible())) problems.push('home intro: "Saltar" not visible');
+        if (!(await page.locator('[data-intro] [data-sonido]').isVisible())) problems.push('home intro: the sound button is not visible');
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(400);
+        if (await page.evaluate(() => document.querySelector('[data-intro]')?.open)) problems.push('home intro: Esc does not close it');
       }
       await ctx.close();
     }
@@ -294,8 +310,7 @@ const seen = () => [...document.querySelectorAll('[data-intro] .intro-plano')].s
       const ctx = await browser.newContext({ viewport: { width: 380, height: 800 } });
       const page = await ctx.newPage();
       await page.route('**/*.m4a', () => {}); // never answers
-      await page.goto(origin + BASE, { waitUntil: 'load', referer: desde });
-      await page.locator('.comenzar').click();
+      await page.goto(origin + BASE, { waitUntil: 'load', referer: 'https://wa.me/' });
       await page.locator('[data-intro] [data-entrar="musica"]').click({ timeout: 8000 }).catch(() => problems.push('home intro: with the music stuck, the title screen never lets you in'));
       await page.waitForTimeout(4000);
       if (!(await page.evaluate(seen))) problems.push('home intro: with the music stuck downloading, the intro shows no picture 4 s after going in');
@@ -310,8 +325,7 @@ const seen = () => [...document.querySelectorAll('[data-intro] .intro-plano')].s
         const play = HTMLMediaElement.prototype.play;
         HTMLMediaElement.prototype.play = function () { return this.tagName === 'VIDEO' ? Promise.reject(new DOMException('no', 'NotAllowedError')) : play.call(this); };
       });
-      await page.goto(origin + BASE, { waitUntil: 'load', referer: desde });
-      await page.locator('.comenzar').click();
+      await page.goto(origin + BASE, { waitUntil: 'load', referer: 'https://wa.me/' });
       await page.locator('[data-intro] [data-entrar="silencio"]').click({ timeout: 8000 }).catch(() => {});
       for (const at of [3, 7.5, 12, 16.5]) {
         await page.waitForTimeout(at === 3 ? 3000 : 4500);

@@ -21,11 +21,12 @@ const portadaVideo = await getImage({ src: imagen('/img/video-richard.webp')!, w
     <div class="portada">
       <div class="pie-portada">
         <p class="titulo-portada" aria-hidden="true">{p.data.titulo}</p>
-        {/* The start: hidden until the intro's script shows it (never without JavaScript). */}
-        <button type="button" class="comenzar" data-intro-abrir hidden>
-          <span class="comenzar-icono" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
-          <span class="comenzar-texto"><span class="comenzar-que">Comenzar</span><span class="comenzar-nota">Introducción con música, 30&nbsp;segundos</span></span>
-        </button>
+        {/* Plays Richard's video below. Without JavaScript it is a plain link
+            that jumps to the player; with it, the tap also starts the video. */}
+        <a class="ver-video" href="#titulo-video" data-ver-video data-intro-volver>
+          <span class="ver-video-icono" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+          <span class="ver-video-texto"><span class="ver-video-que">Ver el video</span><span class="ver-video-nota">El programa en un minuto</span></span>
+        </a>
       </div>
       <Image src={img} alt={p.data.imagen_alt!} widths={[480, 848]} sizes="(min-width: 56rem) 34rem, 100vw" format="webp" quality={78} loading="eager" fetchpriority="high" />
     </div>
@@ -35,7 +36,7 @@ const portadaVideo = await getImage({ src: imagen('/img/video-richard.webp')!, w
   </div>
   <section class="video-inicio" aria-labelledby="titulo-video">
     <h2 id="titulo-video">El programa en video</h2>
-    <video controls preload="none" playsinline width="1280" height="720" poster={portadaVideo.src} aria-labelledby="titulo-video">
+    <video id="video-programa" controls preload="none" playsinline width="1280" height="720" poster={portadaVideo.src} aria-labelledby="titulo-video">
       <source src={ruta('/videos/richard.mp4')} type="video/mp4" />
       <track kind="captions" src={ruta('/videos/richard.vtt')} srclang="es" label="Español" />
       <a href={ruta('/videos/richard.mp4')}>Ver el video</a>
@@ -43,6 +44,22 @@ const portadaVideo = await getImage({ src: imagen('/img/video-richard.webp')!, w
   </section>
   <Introduccion />
 </Base>
+
+<script>
+  // "Ver el video": bring the player into view and start it, inside the tap
+  // (which is what lets a phone play sound). If the phone refuses, the
+  // player is on screen and its own play button works.
+  const enlace = document.querySelector<HTMLAnchorElement>('[data-ver-video]');
+  const video = document.querySelector<HTMLVideoElement>('#video-programa');
+  enlace?.addEventListener('click', (ev) => {
+    if (!video) return;
+    ev.preventDefault();
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    video.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'center' });
+    video.focus({ preventScroll: true });
+    video.play().catch(() => {});
+  });
+</script>
 
 <style>
   .inicio { display: grid; }
@@ -76,25 +93,25 @@ const portadaVideo = await getImage({ src: imagen('/img/video-richard.webp')!, w
     font-size: min(2.5rem, 11vw);
     color: var(--cream); text-shadow: 0 2px 12px rgb(18 50 74 / 0.7);
   }
-  /* The start button: a cream pill on the painting's navy fade. */
-  .comenzar {
+  /* "Ver el video": a cream pill on the painting's navy fade. */
+  .ver-video {
     display: inline-flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-4);
     min-height: 56px; padding: var(--sp-2) var(--sp-5) var(--sp-2) var(--sp-2);
     border: 0; border-radius: 999px; background: var(--cream); color: var(--navy);
     box-shadow: 0 6px 24px rgb(18 50 74 / 0.35); cursor: pointer; text-align: left;
-    font-family: var(--font-body);
+    font-family: var(--font-body); text-decoration: none;
   }
-  .comenzar:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-  .comenzar-icono {
+  .ver-video:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .ver-video-icono {
     flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
     background: var(--navy); color: var(--cream); padding-left: 2px;
-    animation: comenzar-late 2.8s ease-in-out infinite;
+    animation: ver-video-late 2.8s ease-in-out infinite;
   }
-  .comenzar-texto { display: grid; }
-  .comenzar-que { font-weight: 800; font-size: var(--fs-body); line-height: 1.2; }
-  .comenzar-nota { font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.3; }
+  .ver-video-texto { display: grid; }
+  .ver-video-que { font-weight: 800; font-size: var(--fs-body); line-height: 1.2; }
+  .ver-video-nota { font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.3; }
   /* A slow heartbeat of gold around the play button. */
-  @keyframes comenzar-late {
+  @keyframes ver-video-late {
     0%, 100% { box-shadow: 0 0 0 0 rgb(232 163 61 / 0.55); }
     50% { box-shadow: 0 0 0 9px rgb(232 163 61 / 0); }
   }
@@ -118,13 +135,12 @@ const portadaVideo = await getImage({ src: imagen('/img/video-richard.webp')!, w
     .portada { order: 2; }
     .portada::after, .titulo-portada { display: none; }
     .portada { display: block; background: none; }
-    /* Desktop: the start button floats on the painting's lower edge. */
+    /* Desktop: the video button floats on the painting's lower edge. */
     .pie-portada {
       position: absolute; inset: auto 0 0 0; z-index: 2; display: flex; justify-content: center;
       padding: var(--sp-7) var(--sp-5) var(--sp-5); border-radius: 0 0 var(--radius) var(--radius);
       background: linear-gradient(to bottom, rgb(18 50 74 / 0), rgb(18 50 74 / 0.55));
     }
-    .pie-portada:has(.comenzar[hidden]) { display: none; }
     .portada > :global(img) { height: auto; min-height: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
     .wrap-texto { padding: 0; }
     .inicio :global(.prose h1) { position: static !important; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; color: var(--navy); font-size: 3.5rem; margin: 0 0 var(--sp-4); }

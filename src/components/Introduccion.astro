@@ -2,9 +2,11 @@
 // The intro on the home page: a title screen, then about 32 seconds of the
 // watercolors (Guayaquil, then one family seen from behind, as animated clips) with slow camera moves,
 // sun shafts and dust, and a soft music track, ending as the last painting
-// glides into the home page's own painting. Opt-in: nothing of it downloads until someone
-// taps "Comenzar", nothing is saved on the phone, and without JavaScript the
-// button stays hidden and the home page is as before. "Saltar", the sound
+// glides into the home page's own painting. It opens only by itself, when
+// someone opens the site from outside (a WhatsApp link, the home-screen
+// icon, the address typed in); there is no button for it (Jose, 2026-12-03).
+// Nothing of it downloads before that, nothing is saved on the phone, and
+// without JavaScript the home page is as before. "Saltar", the sound
 // button, Esc and Back close it at any moment. The lines come from the
 // content files (escenasIntro in src/lib/contenido.ts).
 import { getImage } from 'astro:assets';
@@ -196,8 +198,7 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
   const SOL_X = 0.32, SOL_Y = 0.27;
 
   const dialogo = document.querySelector<HTMLDialogElement>('[data-intro]');
-  const abrir = [...document.querySelectorAll<HTMLButtonElement>('[data-intro-abrir]')];
-  if (dialogo && abrir.length && typeof dialogo.showModal === 'function' && typeof dialogo.animate === 'function'
+  if (dialogo && typeof dialogo.showModal === 'function' && typeof dialogo.animate === 'function'
     && 'getAnimations' in Element.prototype && typeof CSSAnimation !== 'undefined' && !!document.timeline) {
     const planos = [...dialogo.querySelectorAll<HTMLElement>('.intro-plano')];
     const cuadros = planos.map((p) => p.querySelector<HTMLImageElement>('img.intro-cuadro')!);
@@ -233,7 +234,6 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
     let ultimaBusqueda = 0;
     const restaurar = history.scrollRestoration;
 
-    abrir.forEach((b) => { b.hidden = false; });
     // A reload while the intro was open leaves its history entry behind.
     if (history.state && history.state.intro) history.replaceState(null, '');
 
@@ -637,9 +637,10 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
       vigilar();
     }
 
-    function abrirIntro(ev: Event) {
+    function abrirIntro() {
       if (volviendo || dialogo!.open) return;
-      quien = ev.currentTarget as HTMLElement;
+      // Where the focus goes when it closes: the home page's video button.
+      quien = document.querySelector<HTMLElement>('[data-intro-volver]');
       cerrando = false;
       corriendo = false;
       posado = false;
@@ -690,7 +691,7 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
       if (dialogo!.open) dialogo!.close();
       const luego = () => {
         history.scrollRestoration = restaurar;
-        // the intro became the home painting: back on the button under it
+        // the intro became the home painting: on to the button under it
         quien?.focus({ preventScroll: true });
         if (alFinal) scrollTo(0, 0);
       };
@@ -701,7 +702,6 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
       } else luego();
     }
 
-    abrir.forEach((b) => b.addEventListener('click', abrirIntro));
     entrar.forEach((b) => b.addEventListener('click', () => {
       poner(b.dataset.entrar === 'silencio');
       // Start the music inside this tap, so phones allow the sound.
@@ -728,10 +728,7 @@ const MOTAS = Array.from({ length: 18 }, (_, k) => ({
     })();
     const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
     const ahorro = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (!deDentro && !location.hash && !ahorro && (!nav || nav.type === 'navigate')) {
-      const boton = abrir.find((b) => b.offsetParent !== null) ?? abrir[0];
-      abrirIntro({ currentTarget: boton } as unknown as Event);
-    }
+    if (!deDentro && !location.hash && !ahorro && (!nav || nav.type === 'navigate')) abrirIntro();
   }
 </script>
 

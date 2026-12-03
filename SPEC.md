@@ -82,7 +82,11 @@ broken to the medical teams).
   loads from YouTube before that. Not verified yet: the ID is TO FILL.
 
 ### The intro on the home page
-A "Comenzar" button on the home painting opens an intro of about 32
+Since 2026-12-03 (Jose: "I don't want the comenzar video button", "I
+want the intro only when the app is opened") there is no button for the
+intro: the button on the home painting is "Ver el video" and plays
+Richard's video (below), and the intro opens only by itself, when someone
+opens the site from outside. Before that, a "Comenzar" button on the home painting opened an intro of about 32
 seconds: six of the watercolors with slow camera moves (four of them
 gently animated: palms, water, steam, a hand being washed) and a soft
 guitar and strings track, each with a line from the content files (the program's
@@ -110,11 +114,11 @@ search, the address typed in); moving around inside the site, a reload,
 Back, or an Android phone in data-saver mode never opens it. The sound
 still waits for a tap (phones block it until then), and "Saltar" on the
 title screen stops the downloads it had started.
-- Done when: on a 380 px phone, tapping Comenzar plays the intro with
+- Done when: on a 380 px phone, opening the site from outside plays the intro with
   music, and still plays (silent) if the music is slow or never arrives; Saltar and the sound button work at any moment; it ends with
   its last painting settling into the home page's painting; a clip that is
   late or refused shows its painting, never an empty picture; with JavaScript off the home page is unchanged;
-  nothing of the intro downloads before the tap when arriving from inside
+  nothing of the intro downloads when arriving from inside
   the site; arriving from outside, the title screen opens by itself; every published file is
   under 300 KB; the site check is green. ✅ 2026-12-02 (site check,
   Playwright at 380 px and 1440 px, 60 frames a second at 4x slower
@@ -203,8 +207,10 @@ non-clinical, all still `revisado_por_solca: false`:
 - Speaks for the program: the heading "El programa en video" (Para
   equipos médicos and, with Richard's video, Inicio) and the WhatsApp message Contacto fills in, "Hola,
   quisiera información sobre Un Camino de Esperanza."
-- Added 2026-12-02 (the intro): "Comenzar", "Introducción con música, 30
-  segundos", "Saltar", "Silenciar", "Activar sonido", "Charlas para familias de trasplante", "Preparando el
+- Added 2026-12-03 (the home painting's button): "Ver el video", "El
+  programa en un minuto". (The intro's "Comenzar" and "Introducción con
+  música, 30 segundos" are gone.)
+- Added 2026-12-02 (the intro): "Saltar", "Silenciar", "Activar sonido", "Charlas para familias de trasplante", "Preparando el
   camino", "Comenzar con música", "Comenzar sin sonido", "Sin música" (when the music
   can't load), "Guayaquil, Ecuador" (the footer's words, on the
   intro's last screen), and the intro's name

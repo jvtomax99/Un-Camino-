@@ -117,13 +117,17 @@ site used EB Garamond and Nunito Sans.
 
 ## The intro (home page)
 
-From the "Comenzar" button, or by itself for someone arriving on the home
-page from outside the site (never inside it, on a reload or Back), in two parts like Mochi's intro: a
-title screen, then about 32 s of film. The button: a cream pill with a navy
-play circle (a slow gold heartbeat around it) and "Introducción con
-música, 30 segundos" in `--ink-soft`. On phones it sits under the title on
-the painting's navy fade; on desktop it floats on the painting's lower
-edge. Without JavaScript it isn't there.
+Only by itself, for someone opening the home page from outside the site
+(never inside it, on a reload or Back; no button opens it since
+2026-12-03), in two parts like Mochi's intro: a title screen, then about
+32 s of film.
+
+The home painting's button, "Ver el video": a cream pill with a navy play
+circle (a slow gold heartbeat around it) and "El programa en un minuto" in
+`--ink-soft`. On phones it sits under the title on the painting's navy
+fade; on desktop it floats on the painting's lower edge. A tap brings
+Richard's video into view and starts it; without JavaScript it is a link
+that jumps to the video.
 
 - **Pictures**: six full-screen scenes. Guayaquil (the site's
   watercolor, gently animated), then four scenes that follow one invented
