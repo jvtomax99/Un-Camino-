@@ -37,7 +37,8 @@ in `content/`; the code in `src/` turns each file into a page.
     (cover of the home video, a frame from it).
 - `public/videos/richard.mp4` and `richard.vtt`: Richard's 62-second video
   and its Spanish subtitles, played on the home page (`src/pages/index.astro`)
-  with `preload="none"`. The one file allowed over 300 KB (site check). Content files name them
+  with `preload="none"`; the "Ver el video" button on the home painting
+  scrolls to it and starts it (a plain `#` link without JavaScript). The one file allowed over 300 KB (site check). Content files name them
     as `/img/name.webp`; `src/lib/imagenes.ts` finds them here.
 - `src/config.ts`: the one config file: site name, menu, footer links,
   fixed texts (draft banner, clinical note), and the contact details read
@@ -66,12 +67,11 @@ in `content/`; the code in `src/` turns each file into a page.
     small script re-checks the dates in the visitor's browser (Guayaquil
     time) and hides past ones.
   - `Introduccion.astro`: the home page's intro (the full-screen
-    `<dialog>`, its styles and script). The "Comenzar" button is in
-    `index.astro` (`data-intro-abrir`, `hidden` until the script shows
-    it). It also opens by itself when the visitor arrives from outside the
+    `<dialog>`, its styles and script). No button opens it (2026-12-03):
+    it opens only by itself, when the visitor arrives from outside the
     site (`document.referrer` not under the site's path; not on a reload,
     Back, a `#` link or Android data saver), nothing stored. From inside
-    the site, nothing loads until the tap: the six pictures are in `data-chica`
+    the site nothing of it loads; when it opens: the six pictures are in `data-chica`
     (800 px, phones) and `data-grande` (1280 px), the four clips in
     `data-clip` (downloaded whole with `fetch`, one at a time, then put
     in their `<video>` as an in-memory file; used only if there when their

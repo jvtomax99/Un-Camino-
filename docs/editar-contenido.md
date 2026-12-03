@@ -57,8 +57,10 @@ corta de lo que se ve.
 
 ## La introducción de la página de inicio
 
-El botón "Comenzar" de la página de inicio abre una introducción de unos
-30 segundos con música. Sus frases salen de los archivos: el nombre del
+Cuando alguien abre el sitio desde afuera (un enlace de WhatsApp, el
+ícono del teléfono o la dirección escrita), la página de inicio abre sola
+una introducción de unos 30 segundos con música. El botón "Ver el video"
+de la portada pone el video del programa. Sus frases salen de los archivos: el nombre del
 programa y la frase de `inicio.md`, y los títulos de las charlas 1, 2, 3
 y 5. Si cambia uno de esos títulos, la introducción cambia sola. No hace
 falta tocar nada más.
