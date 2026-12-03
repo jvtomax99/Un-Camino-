@@ -5,7 +5,6 @@ imagen: /img/portada.webp
 imagen_alt: Acuarela de un camino de piedra que sube hacia un sol naciente sobre Guayaquil y el río Guayas.
 clinico: false
 revisado_por_solca: false
-video_youtube_id: PEGAR_ID_AQUI
 ---
 
 # Un Camino de Esperanza

@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import { render } from 'astro:content';
-import { Image } from 'astro:assets';
-import VideoYoutube from '../components/VideoYoutube.astro';
-import { pagina, idYoutube } from '../lib/contenido';
+import { Image, getImage } from 'astro:assets';
+import { pagina } from '../lib/contenido';
+import { ruta } from '../lib/rutas';
 import { imagen } from '../lib/imagenes';
 import { htmlDe } from '../lib/html';
 import Introduccion from '../components/Introduccion.astro';
@@ -11,9 +11,10 @@ const p = await pagina('inicio');
 const { Content } = await render(p);
 const img = imagen(p.data.imagen)!;
 const html = htmlDe(p);
-// Richard's short video. Shown only once inicio.md has a real YouTube ID:
-// on the home page an empty "coming soon" box would only get in the way.
-const video = idYoutube(p.data.video_youtube_id);
+// Richard's 62-second video, served by the site itself (public/videos/).
+// preload="none": nothing of it downloads until someone taps play. It is the
+// one file allowed over 300 KB (see .github/site-check.cjs).
+const portadaVideo = await getImage({ src: imagen('/img/video-richard.webp')!, width: 960, format: 'webp', quality: 75 });
 ---
 <Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico} imagen={img} imagenAlt={p.data.imagen_alt} tituloPestana={`${p.data.titulo} | Charlas para familias de trasplante en Guayaquil`}>
   <div class="inicio">
@@ -32,12 +33,14 @@ const video = idYoutube(p.data.video_youtube_id);
       {html !== null ? <article class="prose" set:html={html} /> : <article class="prose"><Content /></article>}
     </div>
   </div>
-  {video && (
-    <section class="video-inicio" aria-labelledby="titulo-video">
-      <h2 id="titulo-video">El programa en video</h2>
-      <VideoYoutube id={video} poster={imagen('/img/video-richard.webp')!} titulo="Un Camino de Esperanza" />
-    </section>
-  )}
+  <section class="video-inicio" aria-labelledby="titulo-video">
+    <h2 id="titulo-video">El programa en video</h2>
+    <video controls preload="none" playsinline width="1280" height="720" poster={portadaVideo.src} aria-labelledby="titulo-video">
+      <source src={ruta('/videos/richard.mp4')} type="video/mp4" />
+      <track kind="captions" src={ruta('/videos/richard.vtt')} srclang="es" label="Español" />
+      <a href={ruta('/videos/richard.mp4')}>Ver el video</a>
+    </video>
+  </section>
   <Introduccion />
 </Base>
 
@@ -108,6 +111,7 @@ const video = idYoutube(p.data.video_youtube_id);
   .inicio :global(.prose ul:last-child li) { margin: 0; }
   .video-inicio { max-width: var(--max); margin: 0 auto; padding: var(--sp-6) var(--gutter) 0; }
   .video-inicio h2 { margin: 0; color: var(--navy); }
+  .video-inicio video { display: block; width: 100%; max-width: 48rem; height: auto; aspect-ratio: 16 / 9; margin: var(--sp-5) 0; border-radius: var(--radius); background: var(--navy); }
 
   @media (min-width: 56rem) {
     .inicio { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: var(--max); margin: 0 auto; padding: var(--sp-6) var(--gutter) 0; gap: var(--sp-7); align-items: center; }

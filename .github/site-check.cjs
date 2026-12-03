@@ -12,7 +12,8 @@
 //  3. The home page's intro: hidden without JavaScript; with it, arriving
 //     from inside the site, nothing of the intro downloads before the tap, the tap opens it, "Saltar" closes
 //     it and the focus goes back to the button; its pictures and music exist.
-//  Every published file (pictures, music, everything) is under 300 KB.
+//  Every published file (pictures, music, everything) is under 300 KB,
+//  except Richard's home-page video (under 10 MB, preload="none").
 // The site is served from a subfolder like GitHub Pages does (BASE, default
 // /Un-Camino-/; BASE=/ for a custom domain).
 // Usage, after npm run build: node .github/site-check.cjs
@@ -96,14 +97,25 @@ for (const [urlPath, info] of pages) {
   if (/<form\b/i.test(html)) problems.push(`${tag}: has a form (v1 has no forms)`);
   if (/\[PENDIENTE/.test(html) && !/class="pendiente"/.test(html)) problems.push(`${tag}: [PENDIENTE] text not marked as a placeholder`);
 }
+const VIDEO_RICHARD = 'videos/richard.mp4';
 const big = [];
 const walk = (d) => fs.readdirSync(d).forEach((f) => {
   const p = path.join(d, f);
   if (fs.statSync(p).isDirectory()) return walk(p);
-  if (fs.statSync(p).size > 300 * 1024) big.push(`${path.relative(ROOT, p)} ${(fs.statSync(p).size / 1024).toFixed(0)} KB`);
+  const rel = path.relative(ROOT, p).split(path.sep).join('/');
+  // The one exception: Richard's video on the home page, which downloads
+  // only when someone taps play (checked below). Still capped at 10 MB.
+  const limit = rel === VIDEO_RICHARD ? 10 * 1024 * 1024 : 300 * 1024;
+  if (fs.statSync(p).size > limit) big.push(`${rel} ${(fs.statSync(p).size / 1024).toFixed(0)} KB (limit ${limit / 1024} KB)`);
 });
 walk(ROOT);
-big.forEach((b) => problems.push(`file over 300 KB: ${b}`));
+big.forEach((b) => problems.push(`file too big: ${b}`));
+{
+  const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const tagVideo = (home.match(/<video\b[^>]*>/) || [''])[0];
+  if (!fs.existsSync(path.join(ROOT, VIDEO_RICHARD))) problems.push(`home: ${VIDEO_RICHARD} missing`);
+  else if (!/preload="none"/.test(tagVideo)) problems.push('home: Richard\'s video must have preload="none" (it may download only on tap)');
+}
 
 // The intro's pictures and music are named in data- attributes (they load
 // only on tap), so the link check above doesn't see them: check them here.

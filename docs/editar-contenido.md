@@ -67,15 +67,14 @@ introducción se muestra como texto simple.
 
 ## Los videos
 
-Hay dos lugares para un video de YouTube. En cada uno, cambie
-`PEGAR_ID_AQUI` por el código del video (las 11 letras y números después
-de `v=` en el enlace):
+El video corto sobre usted, en la página de inicio, está guardado en el
+sitio (`public/videos/richard.mp4`, con sus subtítulos en
+`public/videos/richard.vtt`). Para cambiarlo, pídaselo a Jose.
 
-- `content/inicio.md`: el video corto sobre usted, en la página de inicio.
-- `content/equipos-medicos.md`: el video del programa, en la página para
-  equipos médicos.
-
-Mientras diga `PEGAR_ID_AQUI`, esa página no muestra ningún video.
+El video del programa, en la página para equipos médicos, está en
+YouTube. En `content/equipos-medicos.md`, cambie `PEGAR_ID_AQUI` por el
+código del video (las 11 letras y números después de `v=` en el enlace).
+Mientras diga `PEGAR_ID_AQUI`, esa página muestra "Video disponible pronto".
 
 ## Su número de WhatsApp y su correo
 

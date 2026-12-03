@@ -123,14 +123,15 @@ title screen stops the downloads it had started.
 ### Richard's video on the home page
 A 62-second Spanish video about Richard and the program (made 2026-12-02
 with Runway and ElevenLabs from his photos; AI images and an AI narrator
-voice, not his own). Unlisted on YouTube, its ID in `content/inicio.md`;
-the home page shows it, with the same tap-to-load player, only once the
-ID is real. The video file itself is not in the repo.
-- Done when: Richard has approved the video (script and how he looks), it
-  is on YouTube as Unlisted, and with its ID tapping play on the home page
-  starts it and nothing loads from YouTube before that. Layout checked
-  2026-12-02 with a stand-in ID (380 px and desktop, site check green);
-  the rest waits for Richard and the upload.
+voice, not his own). Served by the site itself since 2026-12-03 (Jose
+chose this over YouTube): `public/videos/richard.mp4`, 720p, about 6 MB,
+with Spanish subtitles, in a plain player that downloads nothing until
+someone taps play.
+- Done when: tapping play on the home page starts the video on Jose's
+  phone, nothing of it downloads before the tap, and Richard has approved
+  it (script and how he looks). Verified 2026-12-03 in Chromium at 380 px
+  and desktop (plays, subtitles load, no request before the tap, site
+  check green). Not verified yet: Jose's phone, and Richard's OK.
 
 ### Light and fast
 - Done when: every published image is under 300 KB, every page works with
@@ -179,8 +180,7 @@ ID is real. The video file itself is not in the repo.
 - [ ] An answer from HMH HR on outside projects and using the hospital's
       name
 - [ ] The YouTube video ID (unlisted upload of the 90 MB video)
-- [ ] Richard's OK on his home-page video, then its YouTube ID (unlisted)
-      into `content/inicio.md`
+- [ ] Richard's OK on his home-page video (it is already live on the site)
 - [ ] A domain name, if he wants one
 - [ ] Where the watercolor illustrations came from and their license
       (`CREDITS.md`)
