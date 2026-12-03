@@ -76,7 +76,8 @@ contact details in the repo's Actions variables, then the TO FILL list in `SPEC.
 - **Images**: originals in `content/img/` (WebP, named in the content
   files as `/img/name.webp`, each with Spanish `imagen_alt`). The build
   makes phone-sized copies and a small JPEG for WhatsApp previews; every
-  file it publishes must stay under 300 KB (the site check measures it).
+  file it publishes must stay under 300 KB (the site check measures it;
+  the only exception is Richard's home-page video, below).
 - **Mobile first.** Design for a 380 px phone, then desktop. Body text at
   least 18 px, tap targets at least 44 px, text only in the contrast pairs
   `DESIGN.md` marks "text". Every page works with JavaScript off (the menu
@@ -95,9 +96,15 @@ contact details in the repo's Actions variables, then the TO FILL list in `SPEC.
   raw files (fonts, art) can't be committed (`docs/assets.md`, section 9).
   The watercolors came with Richard's kit; their source is TO FILL in
   `CREDITS.md`.
-- **The video** (90 MB) never goes in the repo: it's an unlisted YouTube
-  video, its ID in `content/equipos-medicos.md` (`video_youtube_id`). The
-  player loads nothing from YouTube until someone taps play.
+- **The program video** (90 MB) never goes in the repo: it's an unlisted
+  YouTube video, its ID in `content/equipos-medicos.md` (`video_youtube_id`).
+  The player loads nothing from YouTube until someone taps play.
+- **Richard's home-page video** is the one exception (Jose, 2026-12-03):
+  `public/videos/richard.mp4` (720p, about 6 MB) with Spanish subtitles
+  `richard.vtt`, played by a plain `<video preload="none">` on the home page,
+  so nothing downloads until someone taps play. The site check allows this
+  one file up to 10 MB and fails if `preload="none"` is missing. Every other
+  file stays under 300 KB.
 
 ## Commands
 
