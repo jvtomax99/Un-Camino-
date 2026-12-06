@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { render } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
-import { pagina } from '../lib/contenido';
+import { pagina, charlasOrdenadas } from '../lib/contenido';
 import { ruta } from '../lib/rutas';
 import { imagen } from '../lib/imagenes';
 import { htmlDe } from '../lib/html';
@@ -12,9 +12,9 @@ const p = await pagina('inicio');
 const { Content } = await render(p);
 const img = imagen(p.data.imagen)!;
 const html = htmlDe(p);
-// The home page shows only page titles from other files (the tiles), no
-// clinical text, so its own clinico setting decides the clinical note.
-const clinico = p.data.clinico;
+// The home page shows each talk's line (its descripcion): if any talk page
+// is clinical, the home page carries the clinical note too.
+const clinico = p.data.clinico || (await charlasOrdenadas()).some((c) => c.data.clinico);
 // Richard's 62-second video, served by the site itself (public/videos/).
 // preload="none": nothing of it downloads until someone taps play. It is the
 // one file allowed over 300 KB (see .github/site-check.cjs).
@@ -126,10 +126,10 @@ const portadaVideo = await getImage({ src: imagen('/img/video-richard.webp')!, w
     position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0;
   }
   .inicio :global(.prose h1 + p) { font-family: var(--font-heading); font-size: 1.5rem; line-height: 1.35; font-style: italic; font-weight: 380; }
-  /* The links at the end of inicio.md: the tiles just below open the same
-     pages (and more), so here they would only make the page longer. */
+  /* The links at the end of inicio.md: the section just below opens the
+     same pages (and more), so here they would only make the page longer. */
   .inicio :global(.prose ul:last-child) { display: none; }
-  /* The video: a navy band after the tiles ("Ver el video" jumps to it). */
+  /* The video: a navy band after the talks ("Ver el video" jumps to it). */
   .video-inicio { background: var(--navy); color: var(--cream); padding: var(--sp-7) var(--gutter); }
   .video-inicio > * { max-width: calc(var(--max) - 2 * var(--gutter)); margin-inline: auto; }
   .video-inicio h2 { margin-block: 0; color: var(--cream); font-size: var(--fs-h1); line-height: 1.1; }
