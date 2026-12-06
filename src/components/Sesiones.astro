@@ -1,12 +1,14 @@
 ---
 // Upcoming sessions. modo "proxima": only the next one for one talk (talk
 // pages and cards). modo "todas": every upcoming session (Sesiones page).
+// Each date (except on the small cards) has its reminders: AccionesSesion.
 // The script at the bottom re-checks dates in the visitor's browser, so a
 // past session disappears even if the site was built before it happened.
 import { pagina, charlasOrdenadas, nombreCorto } from '../lib/contenido';
 import { proximas, fechaISO, fechaLarga } from '../lib/sesiones';
 import { TEXTOS } from '../config';
 import { ruta } from '../lib/rutas';
+import AccionesSesion from './AccionesSesion.astro';
 
 interface Props { modo: 'proxima' | 'todas'; charla?: number; compacto?: boolean }
 const { modo, charla, compacto = false } = Astro.props;
@@ -15,6 +17,7 @@ const datos = (await pagina('sesiones')).data;
 const lista = proximas(datos.sesiones, charla);
 const charlas = await charlasOrdenadas();
 const nombre = (n: number) => nombreCorto(charlas.find((c) => c.data.numero === n)?.data.titulo ?? `Charla ${n}`);
+const nombres = (ns: number[]) => ns.map((n) => `Charla ${n}: ${nombre(n)}`);
 const Titulo = compacto ? 'h3' : 'h2';
 ---
 {modo === 'proxima' ? (
@@ -25,6 +28,7 @@ const Titulo = compacto ? 'h3' : 'h2';
         <li data-fecha={fechaISO(s.fecha)} hidden={i > 0}>
           <p><time datetime={fechaISO(s.fecha)}>{fechaLarga(s.fecha)}</time>, {s.hora}</p>
           {!compacto && <p>{s.lugar}</p>}
+          {!compacto && <AccionesSesion sesion={s} nombres={nombres(s.charlas)} />}
         </li>
       ))}
     </ul>
@@ -40,6 +44,7 @@ const Titulo = compacto ? 'h3' : 'h2';
           <ul>
             {s.charlas.map((n) => <li><a href={ruta(`/charlas/${n}`)}>Charla {n}: {nombre(n)}</a></li>)}
           </ul>
+          <AccionesSesion sesion={s} nombres={nombres(s.charlas)} />
         </li>
       ))}
     </ul>

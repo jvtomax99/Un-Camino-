@@ -1,0 +1,24 @@
+---
+// Two plain links under a session date: its calendar file (made when the
+// site is built, src/pages/calendario/) and a WhatsApp message with the
+// date, time and place ready to send to the family. Nothing is stored and
+// both work without JavaScript.
+import type { Sesion } from '../lib/sesiones';
+import { archivoCalendario, fechaLarga } from '../lib/sesiones';
+import { ruta } from '../lib/rutas';
+import IconoWhatsApp from './IconoWhatsApp.astro';
+interface Props { sesion: Sesion; nombres: string[] }
+const { sesion, nombres } = Astro.props;
+const pagina = new URL(ruta('/sesiones'), Astro.site).href;
+const mensaje = `Un Camino de Esperanza. ${nombres.join('; ')}. ${fechaLarga(sesion.fecha)}, ${sesion.hora}. ${sesion.lugar}. ${pagina}`;
+---
+<p class="acciones-sesion">
+  <a class="accion" href={ruta(archivoCalendario(sesion))}>
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    Agregar al calendario
+  </a>
+  <a class="accion" href={`https://wa.me/?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noopener">
+    <IconoWhatsApp />
+    Avisar por WhatsApp
+  </a>
+</p>
