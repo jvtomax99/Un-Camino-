@@ -37,11 +37,11 @@ faq:
     enlace: /preguntas
     enlace_texto: Preguntas para llevar a su equipo
   - pregunta: ¿Qué materiales recibe la familia?
-    respuesta: Tres materiales impresos, un folleto para la familia, una lista para el alta y una tarjeta de alerta.
+    respuesta: "Tres materiales impresos: un folleto para la familia, una lista para el alta y una tarjeta de alerta."
     enlace: /materiales
     enlace_texto: Materiales para llevar a casa
   - pregunta: ¿Quién está detrás del programa?
-    respuesta: Richard Caicedo, asistente médico certificado (CMA), con 22 años de experiencia en Estados Unidos. No es un título de médico.
+    respuesta: Richard Caicedo, asistente médico certificado (CMA), con 22 años de experiencia en Estados Unidos. El título CMA no es un título de médico.
     enlace: /sobre-richard
     enlace_texto: Sobre Richard
   - pregunta: ¿Cómo me comunico?

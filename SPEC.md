@@ -126,7 +126,8 @@ date, the materials, three links for the family (FAQ, glossary, questions)
 and Richard. Each talk page shows its stages on the journey and the
 questions for those stages. Ten pages end with a "Siguiente paso" link to
 the page that comes next. Everything is read from the content files; only
-headings and link labels are new.
+headings and link labels are new. A page that shows text from a clinical
+page (the stages, the questions) carries the clinical note too.
 - Done when: the home page shows every section at 380 px and 1440 px, a
   talk page shows its stages and questions, and an edit in a content file
   shows up in them. ✅ 2026-12-06
@@ -283,8 +284,12 @@ non-clinical, all still `revisado_por_solca: false`:
   durante la estadía en el hospital y después de volver a casa.", "Son
   cinco charlas prácticas. Cada una acompaña un momento del camino.",
   "Unos 75 minutos, en grupos pequeños.", "Las fechas se anuncian en este
-  sitio." and "Por WhatsApp o por correo.", which are new wording of what
-  those files say. `content/glosario.md`: its title, description and three
+  sitio." (from `sesiones.md`), "Tres materiales impresos: un folleto para
+  la familia, una lista para el alta y una tarjeta de alerta.", "Richard
+  Caicedo, asistente médico certificado (CMA), con 22 años de experiencia
+  en Estados Unidos. El título CMA no es un título de médico." and "Por
+  WhatsApp o por correo. Por favor, no envíe por ahí datos de salud del
+  paciente.", which are new wording of what those files say. `content/glosario.md`: its title, description and three
   lines (the definitions are NCI's). On the glossary: "Fuente: Diccionario
   de cáncer del NCI", "Definiciones tomadas, sin cambios, del «Diccionario
   de cáncer del NCI», publicación original del Instituto Nacional del

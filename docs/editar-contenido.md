@@ -71,7 +71,7 @@ Debajo del video, la página de inicio se arma sola con lo que dicen los
 otros archivos: las charlas, las etapas, "Cómo funciona cada sesión" (la
 lista numerada de `programa.md`), los materiales y las descripciones.
 Si cambia un texto en su archivo, cambia también ahí. Importante: no
-cambie el título "Cómo funciona cada sesión" en `programa.md`, o esa parte
+cambie el título "Cómo funciona cada sesión" en `programa.md`, o la lista
 deja de verse en el inicio.
 
 ## Los afiches para imprimir

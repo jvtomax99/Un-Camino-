@@ -17,11 +17,15 @@ const { c, anterior, siguiente } = Astro.props;
 // Where this talk sits on the journey (recorrido.md) and the questions for
 // those stages (preguntas.md, matched by the stage's name). Both come from
 // the content files; a talk with no stage of its own shows neither.
-const todas = (await pagina('recorrido')).data.etapas ?? [];
+const recorrido = await pagina('recorrido');
+const preguntas = await pagina('preguntas');
+const todas = recorrido.data.etapas ?? [];
 const etapas = todas.map((e, i) => ({ ...e, n: i + 1 })).filter((e) => e.charla === c.data.numero);
-const grupos = ((await pagina('preguntas')).data.preguntas ?? []).filter((g) => etapas.some((e) => e.nombre.trim().toLowerCase() === g.etapa.trim().toLowerCase()));
+const grupos = (preguntas.data.preguntas ?? []).filter((g) => etapas.some((e) => e.nombre.trim().toLowerCase() === g.etapa.trim().toLowerCase()));
+// Showing text from a clinical page brings its clinical note along.
+const clinico = c.data.clinico || (etapas.length > 0 && recorrido.data.clinico) || (grupos.length > 0 && preguntas.data.clinico);
 ---
-<Base titulo={c.data.titulo} descripcion={c.data.descripcion} revisado={c.data.revisado_por_solca} clinico={c.data.clinico} imagen={imagen(c.data.imagen)} imagenAlt={c.data.imagen_alt}>
+<Base titulo={c.data.titulo} descripcion={c.data.descripcion} revisado={c.data.revisado_por_solca} clinico={clinico} imagen={imagen(c.data.imagen)} imagenAlt={c.data.imagen_alt}>
   <PaginaContenido entrada={c}>
     {etapas.length > 0 && (
       <section class="en-el-camino" style={`--color: var(--charla-${c.data.numero})`}>

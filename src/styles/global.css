@@ -528,4 +528,11 @@ button.boton { font-family: inherit; cursor: pointer; }
 .acordeon .respuesta { padding: 0 var(--sp-4) var(--sp-3); }
 .acordeon .respuesta p { margin: 0 0 var(--sp-2); }
 @media (prefers-reduced-motion: reduce) { .acordeon summary::after { transition: none; } }
-@media print { .acordeon details { box-shadow: none; border: 1pt solid #c9bda8; break-inside: avoid; } }
+/* On paper every answer shows, opened or not (browsers that can't do this
+   print the ones the reader opened). */
+@media print {
+  .acordeon details { box-shadow: none; border: 1pt solid #c9bda8; break-inside: avoid; }
+  .acordeon details::details-content { content-visibility: visible; display: block; block-size: auto; }
+  .acordeon summary::after { display: none; }
+  .acordeon .pendiente { display: block !important; }
+}

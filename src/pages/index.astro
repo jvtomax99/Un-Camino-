@@ -12,12 +12,15 @@ const p = await pagina('inicio');
 const { Content } = await render(p);
 const img = imagen(p.data.imagen)!;
 const html = htmlDe(p);
+// The home page shows the six stages from recorrido.md: if that page is
+// clinical, the home page carries the clinical note too.
+const clinico = p.data.clinico || (await pagina('recorrido')).data.clinico;
 // Richard's 62-second video, served by the site itself (public/videos/).
 // preload="none": nothing of it downloads until someone taps play. It is the
 // one file allowed over 300 KB (see .github/site-check.cjs).
 const portadaVideo = await getImage({ src: imagen('/img/video-richard.webp')!, width: 960, format: 'webp', quality: 75 });
 ---
-<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico} imagen={img} imagenAlt={p.data.imagen_alt} tituloPestana={`${p.data.titulo} | Charlas para familias de trasplante en Guayaquil`}>
+<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={clinico} imagen={img} imagenAlt={p.data.imagen_alt} tituloPestana={`${p.data.titulo} | Charlas para familias de trasplante en Guayaquil`}>
   <div class="inicio">
     <div class="portada">
       <div class="pie-portada">

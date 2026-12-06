@@ -22,10 +22,12 @@ const glosario = await pagina('glosario');
 const preguntas = await pagina('preguntas');
 
 // "Cómo funciona cada sesión": the numbered list under that heading in
-// programa.md, as Richard wrote it. If he renames or removes the heading,
-// this section simply isn't shown.
+// programa.md (with the line before it), as Richard wrote it, never
+// reading past the next heading. If he renames or removes the heading, the
+// band shows only the next session.
 const htmlPrograma = htmlDe(programa) ?? '';
-const pasos = htmlPrograma.match(/<h2[^>]*>\s*Cómo funciona cada sesión\s*<\/h2>\s*(?:<p>[\s\S]*?<\/p>\s*)?(<ol>[\s\S]*?<\/ol>)/)?.[1];
+const pasos = htmlPrograma.match(/<h2[^>]*>\s*Cómo funciona cada sesión\s*<\/h2>((?:(?!<h2)[\s\S])*?<ol[^>]*>(?:(?!<h2)[\s\S])*?<\/ol>)/)?.[1];
+const sesiones = await pagina('sesiones');
 
 const mas = [faq, glosario, preguntas].map((x) => ({ titulo: x.data.titulo, texto: x.data.descripcion, ruta: `/${x.id}` }));
 ---
@@ -64,14 +66,12 @@ const mas = [faq, glosario, preguntas].map((x) => ({ titulo: x.data.titulo, text
     </section>
   )}
 
-  {pasos && (
-    <section aria-labelledby="s-sesion" class="banda">
-      <h2 id="s-sesion">Cómo funciona cada sesión</h2>
-      <div class="pasos" set:html={pasos} />
-      <Sesiones modo="proxima" />
-      <p><a class="boton boton-secundario" href={ruta('/sesiones')}>{(await pagina('sesiones')).data.titulo}</a></p>
-    </section>
-  )}
+  <section aria-labelledby="s-sesion" class="banda">
+    <h2 id="s-sesion">{pasos ? 'Cómo funciona cada sesión' : sesiones.data.titulo}</h2>
+    {pasos && <div class="pasos" set:html={pasos} />}
+    <Sesiones modo="proxima" />
+    <p><a class="boton boton-secundario" href={ruta('/sesiones')}>{sesiones.data.titulo}</a></p>
+  </section>
 
   <section aria-labelledby="s-materiales">
     <h2 id="s-materiales">{materiales.data.titulo}</h2>
@@ -152,6 +152,7 @@ const mas = [faq, glosario, preguntas].map((x) => ({ titulo: x.data.titulo, text
   .banda { background: var(--sand); border-radius: var(--radius); padding: var(--sp-5) var(--sp-4); }
   .pasos :global(ol) { list-style: decimal; padding-left: 1.4em; margin: 0 0 var(--sp-4); max-width: var(--prose); }
   .pasos :global(li) { margin-bottom: var(--sp-2); }
+  .pasos :global(p) { margin: 0 0 var(--sp-3); max-width: var(--prose); }
   .pasos :global(li::marker) { font-weight: 700; color: var(--navy); }
   .banda p { margin: var(--sp-4) 0 0; }
 
