@@ -26,46 +26,54 @@ const grupos = (preguntas.data.preguntas ?? []).filter((g) => etapas.some((e) =>
 const clinico = c.data.clinico || (etapas.length > 0 && recorrido.data.clinico) || (grupos.length > 0 && preguntas.data.clinico);
 ---
 <Base titulo={c.data.titulo} descripcion={c.data.descripcion} revisado={c.data.revisado_por_solca} clinico={clinico} imagen={imagen(c.data.imagen)} imagenAlt={c.data.imagen_alt}>
-  <PaginaContenido entrada={c}>
+  <PaginaContenido entrada={c} bandasPropias>
     {etapas.length > 0 && (
-      <section class="en-el-camino" style={`--color: var(--charla-${c.data.numero})`}>
-        <h2>En el camino del paciente</h2>
-        <ul class="etapas">
-          {etapas.map((e) => (
-            <li>
-              <a href={ruta(`/recorrido#etapa-${e.n}`)}>
-                <span class="punto" aria-hidden="true">{e.n}</span>
-                <span><strong>{e.nombre}</strong><br />{e.cuando}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+      <section class="banda b-azul en-el-camino" style={`--color: var(--charla-${c.data.numero})`}>
+        <div class="banda-dentro">
+          <h2 class="titulo-banda">En el camino del paciente</h2>
+          <ul class="etapas">
+            {etapas.map((e) => (
+              <li>
+                <a href={ruta(`/recorrido#etapa-${e.n}`)}>
+                  <span class="punto" aria-hidden="true">{e.n}</span>
+                  <span><strong>{e.nombre}</strong><br />{e.cuando}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
     )}
     {grupos.length > 0 && (
-      <section class="para-preguntar">
-        <h2>Preguntas para llevar a su equipo</h2>
-        <ul>
-          {grupos.flatMap((g) => g.lista).map((q) => <li>{q}</li>)}
-        </ul>
-        <p><a class="enlace-solo" href={ruta('/preguntas')}>Ver todas las preguntas</a></p>
+      <section class="banda b-crema para-preguntar">
+        <div class="banda-dentro">
+          <h2 class="titulo-banda">Preguntas para llevar a su equipo</h2>
+          <ul>
+            {grupos.flatMap((g) => g.lista).map((q) => <li>{q}</li>)}
+          </ul>
+          <p><a class="enlace-solo" href={ruta('/preguntas')}>Ver todas las preguntas</a></p>
+        </div>
       </section>
     )}
-    <Sesiones modo="proxima" charla={c.data.numero} />
-    <nav class="entre-charlas" aria-label="Otras charlas">
-      {anterior ? <a href={ruta(`/charlas/${anterior.data.numero}`)}><span>Anterior</span>{nombreCorto(anterior.data.titulo)}</a> : <span></span>}
-      {siguiente ? <a href={ruta(`/charlas/${siguiente.data.numero}`)} class="sig"><span>Siguiente</span>{nombreCorto(siguiente.data.titulo)}</a> : <a href={ruta('/charlas')} class="sig"><span>Volver</span>Las cinco charlas</a>}
-    </nav>
+    <section class="banda b-arena">
+      <div class="banda-dentro">
+        <Sesiones modo="proxima" charla={c.data.numero} />
+        <nav class="entre-charlas" aria-label="Otras charlas">
+          {anterior ? <a href={ruta(`/charlas/${anterior.data.numero}`)}><span>Anterior</span>{nombreCorto(anterior.data.titulo)}</a> : <span></span>}
+          {siguiente ? <a href={ruta(`/charlas/${siguiente.data.numero}`)} class="sig"><span>Siguiente</span>{nombreCorto(siguiente.data.titulo)}</a> : <a href={ruta('/charlas')} class="sig"><span>Volver</span>Las cinco charlas</a>}
+        </nav>
+      </div>
+    </section>
   </PaginaContenido>
 </Base>
 
 <style>
-  .en-el-camino, .para-preguntar { max-width: var(--prose); margin-top: var(--sp-6); }
-  .en-el-camino h2, .para-preguntar h2 { font-size: var(--fs-h3); margin: 0 0 var(--sp-3); }
+  .para-preguntar ul, .etapas { max-width: var(--prose); }
   .etapas { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
-  .etapas a { display: flex; align-items: center; gap: var(--sp-3); min-height: 64px; padding: var(--sp-2) var(--sp-3); background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); text-decoration: none; color: var(--navy); line-height: 1.3; }
+  .etapas a:not(.boton) { display: flex; align-items: center; gap: var(--sp-3); min-height: 64px; padding: var(--sp-2) var(--sp-3); background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); text-decoration: none; color: var(--navy) !important; line-height: 1.3; }
   .etapas .punto { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--color); color: var(--white); display: grid; place-items: center; font-family: var(--font-heading); font-weight: 700; font-size: 1.25rem; }
   .en-el-camino[style*='charla-3'] .punto { color: var(--navy); }
+  .banda :global(.sesion-proxima) { margin-top: 0; }
   .para-preguntar ul { margin: 0; padding-left: 1.3em; }
   .para-preguntar li { margin-bottom: var(--sp-2); }
   .para-preguntar li::marker { color: var(--teal); }

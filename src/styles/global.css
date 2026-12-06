@@ -536,3 +536,48 @@ button.boton { font-family: inherit; cursor: pointer; }
   .acordeon summary::after { display: none; }
   .acordeon .pendiente { display: block !important; }
 }
+
+/* ---------- Bands: every page in full-width sections ---------- */
+/* Backgrounds and text only in DESIGN.md's pairs: navy on cream, sand or
+   white; cream on navy. */
+
+.banda { padding: var(--sp-6) var(--gutter); }
+.banda-dentro { max-width: var(--max); margin: 0 auto; }
+.banda-dentro > :first-child, .banda .prose > :first-child { margin-top: 0; }
+.banda-dentro > :last-child, .banda .prose > :last-child { margin-bottom: 0; }
+.b-crema { background: var(--cream); }
+.b-arena { background: var(--sand); }
+.b-blanca { background: var(--white); }
+.b-azul { background: var(--navy); color: var(--cream); }
+.b-azul :focus-visible { outline-color: var(--gold); }
+.b-azul a:not(.boton):not(.cubre) { color: var(--cream); }
+.b-azul h1, .b-azul h2 { color: var(--cream); }
+/* a short sunrise-gold bar under a band's title */
+.banda h1::after, .banda .prose > h2:first-child::after, .banda h2.titulo-banda::after {
+  content: ''; display: block; width: 3.5rem; height: 5px; border-radius: 3px; background: var(--gold); margin-top: var(--sp-3);
+}
+.banda .prose > h2:first-child, .banda h2.titulo-banda { font-size: var(--fs-h2); margin: 0 0 var(--sp-4); }
+/* quiet boxes sit on white when their band is sand */
+.b-arena .sesion-proxima, .b-arena .vacio { background: var(--white); }
+
+/* The title band: title and first paragraph, the picture in a white frame. */
+.portada-pagina .prose h1 { margin: 0 0 var(--sp-4); }
+.portada-pagina .prose p { font-size: var(--fs-lead); line-height: 1.5; margin: 0; }
+.portada-pagina .ilustracion { margin: 0 0 var(--sp-5); }
+.portada-pagina .ilustracion img { mix-blend-mode: normal; background: var(--white); box-shadow: 0 12px 40px rgb(0 0 0 / 0.3); }
+.pagina-bandas .extras > :first-child { margin-top: 0; }
+/* after the last band: the next step and the share button */
+.pagina-bandas ~ .wrap .siguiente-paso { margin-top: var(--sp-6); }
+
+@media (min-width: 56rem) {
+  .banda { padding-block: var(--sp-7); }
+  .portada-pagina .con-imagen { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: var(--sp-7); align-items: center; }
+  .portada-pagina .con-imagen .ilustracion { grid-column: 2; grid-row: 1; margin: 0; }
+  .portada-pagina .con-imagen .prose { grid-column: 1; grid-row: 1; }
+}
+
+@media print {
+  .banda { padding: 5mm 0; background: none; color: inherit; }
+  .b-azul h1, .b-azul h2 { color: inherit; }
+  .portada-pagina .ilustracion img { box-shadow: none; }
+}

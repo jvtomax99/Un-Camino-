@@ -21,7 +21,8 @@ in `content/`; the code in `src/` turns each file into a page.
    menu, the draft banner, the share button, the clinical note when
    `clinico` is true, and the footer.
 4. `src/components/PaginaContenido.astro` shows the file's illustration and
-   its text as written. `src/lib/html.ts` marks `[PENDIENTE` paragraphs so
+   its text as written, in full-width bands: the title and the paragraph
+   under it on navy, then one band per `## ` heading. `src/lib/html.ts` marks `[PENDIENTE` paragraphs so
    they show as a dashed box.
 
 ## Folders and key files
@@ -70,8 +71,14 @@ in `content/`; the code in `src/` turns each file into a page.
     and address.
   - `Ilustracion.astro`: one picture at 480, 800 and full width, so a
     phone downloads only what it needs.
-  - `PaginaContenido.astro`: illustration plus the Markdown text, and a
-    slot for extras.
+  - `PaginaContenido.astro`: every page except the home page, in
+    full-width bands (Jose, 2026-12-06). It cuts the page's HTML at each
+    `<h2>`: the title, the paragraph under it and the illustration go in a
+    navy band, each `## ` part in its own band (cream, sand, cream...), and
+    the slot for extras in one more. `bandasPropias` lets a page draw its
+    own bands in the slot (the talk pages do). The band classes (`.banda`,
+    `.banda-dentro`, `.b-crema`, `.b-arena`, `.b-blanca`, `.b-azul`) are in
+    `global.css`.
   - `Recorrido.astro`: the six-stage timeline (its own styles inside).
     Each stage has its own address (`#etapa-1` to `#etapa-6`) and an
     "Estamos aquí" WhatsApp link naming it; arriving on one opens the page at that stage.
