@@ -12,7 +12,7 @@ import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
 import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
-import { SITIO, MENU, PIE } from '../config';
+import { SITIO, MENU, PIE, SIGUIENTE } from '../config';
 import { imagenPorDefecto, IMAGEN_POR_DEFECTO_ALT } from '../lib/imagenes';
 import { ruta, esActual } from '../lib/rutas';
 import Borrador from '../components/Borrador.astro';
@@ -53,6 +53,8 @@ const ogUrl = new URL(og.src, Astro.site).href;
 const ogAlt = imagen ? imagenAlt : IMAGEN_POR_DEFECTO_ALT;
 
 const actual = (destino: string) => esActual(Astro.url.pathname, destino);
+const aqui = Astro.url.pathname.replace(/\/?$/, '/');
+const siguiente = Object.entries(SIGUIENTE).find(([desde]) => ruta(desde) === aqui)?.[1];
 ---
 <!doctype html>
 <html lang={SITIO.idioma}>
@@ -118,6 +120,14 @@ const actual = (destino: string) => esActual(Astro.url.pathname, destino);
 
     <main id="contenido" tabindex="-1">
       <slot />
+      {siguiente && (
+        <div class="wrap">
+          <a class="siguiente-paso solo-pantalla" href={ruta(siguiente.ruta)}>
+            <span><span class="etiqueta-paso">Siguiente paso</span>{siguiente.texto}</span>
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      )}
       {compartir && (
         <div class="wrap">
           <CompartirWhatsApp titulo={titulo} url={canonica} />

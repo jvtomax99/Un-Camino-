@@ -495,3 +495,44 @@ button.boton { font-family: inherit; cursor: pointer; }
 }
 
 .mas { margin: var(--sp-6) 0 0; }
+
+/* ---------- "Siguiente paso": the page that comes next ---------- */
+
+.siguiente-paso {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4);
+  max-width: var(--prose); min-height: 64px; margin-top: var(--sp-6); padding: var(--sp-3) var(--sp-5);
+  background: var(--navy); color: var(--cream); border-radius: var(--radius);
+  font-family: var(--font-heading); font-weight: var(--fw-heading); font-size: var(--fs-h3); line-height: 1.25; text-decoration: none;
+}
+.siguiente-paso:hover { text-decoration: none; filter: brightness(1.12); }
+.siguiente-paso:focus-visible { outline-color: var(--gold); }
+.siguiente-paso svg { flex: none; }
+.etiqueta-paso { display: block; font-family: var(--font-body); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gold); }
+
+/* ---------- Tap to open (FAQ, glossary): plain <details>, no JavaScript ---------- */
+
+.acordeon { max-width: var(--prose); margin-top: var(--sp-5); display: grid; gap: var(--sp-3); }
+.acordeon details { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); }
+.acordeon summary {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  min-height: 56px; padding: var(--sp-3) var(--sp-4); cursor: pointer; list-style: none;
+  font-family: var(--font-heading); font-weight: var(--fw-heading); font-size: var(--fs-h3); line-height: 1.25;
+}
+.acordeon summary::-webkit-details-marker { display: none; }
+.acordeon summary::after {
+  content: ''; flex: none; width: 0.7rem; height: 0.7rem; margin-right: var(--sp-1);
+  border-right: 3px solid var(--teal); border-bottom: 3px solid var(--teal); transform: rotate(45deg); transition: transform 0.15s;
+}
+.acordeon details[open] summary::after { transform: rotate(-135deg); }
+.acordeon summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius); }
+.acordeon .respuesta { padding: 0 var(--sp-4) var(--sp-3); }
+.acordeon .respuesta p { margin: 0 0 var(--sp-2); }
+@media (prefers-reduced-motion: reduce) { .acordeon summary::after { transition: none; } }
+/* On paper every answer shows, opened or not (browsers that can't do this
+   print the ones the reader opened). */
+@media print {
+  .acordeon details { box-shadow: none; border: 1pt solid #c9bda8; break-inside: avoid; }
+  .acordeon details::details-content { content-visibility: visible; display: block; block-size: auto; }
+  .acordeon summary::after { display: none; }
+  .acordeon .pendiente { display: block !important; }
+}

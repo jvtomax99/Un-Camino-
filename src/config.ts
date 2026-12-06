@@ -24,9 +24,27 @@ export const MENU = [
 export const PIE = [
   { texto: 'El camino del paciente', ruta: '/recorrido' },
   { texto: 'Sobre Richard', ruta: '/sobre-richard' },
+  { texto: 'Preguntas frecuentes', ruta: '/preguntas-frecuentes' },
+  { texto: 'Palabras que va a escuchar', ruta: '/glosario' },
   { texto: 'Lo que el programa no es', ruta: '/limites' },
   { texto: 'Contacto', ruta: '/contacto' },
 ];
+
+// "Siguiente paso": at the foot of these pages, one link to the page that
+// naturally comes next, so a family can walk the whole site without the
+// menu. A page not listed here shows none.
+export const SIGUIENTE: Record<string, { texto: string; ruta: string }> = {
+  '/programa': { texto: 'El camino del paciente', ruta: '/recorrido' },
+  '/recorrido': { texto: 'Las cinco charlas', ruta: '/charlas' },
+  '/charlas': { texto: 'Próximas sesiones', ruta: '/sesiones' },
+  '/sesiones': { texto: 'Materiales para llevar a casa', ruta: '/materiales' },
+  '/materiales': { texto: 'Preguntas para su equipo', ruta: '/preguntas' },
+  '/preguntas': { texto: 'Palabras que va a escuchar', ruta: '/glosario' },
+  '/glosario': { texto: 'Preguntas frecuentes', ruta: '/preguntas-frecuentes' },
+  '/preguntas-frecuentes': { texto: 'Contacto', ruta: '/contacto' },
+  '/sobre-richard': { texto: 'El programa', ruta: '/programa' },
+  '/limites': { texto: 'El programa', ruta: '/programa' },
+};
 
 const limpio = (v: string | undefined) => {
   const s = (v ?? '').trim();

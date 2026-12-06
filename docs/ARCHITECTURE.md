@@ -41,6 +41,8 @@ in `content/`; the code in `src/` turns each file into a page.
   scrolls to it and starts it (a plain `#` link without JavaScript). The one file allowed over 300 KB (site check). Content files name them
     as `/img/name.webp`; `src/lib/imagenes.ts` finds them here.
 - `src/config.ts`: the one config file: site name, menu, footer links,
+  `SIGUIENTE` (which page each page's "Siguiente paso" link leads to;
+  `Base.astro` shows it),
   fixed texts (draft banner, clinical note), and the contact details read
   from the repo's Actions variables (passed in by `pages.yml`).
 - `src/lib/rutas.ts`: `ruta()` turns `/charlas` into `/Un-Camino-/charlas/`
@@ -49,14 +51,18 @@ in `content/`; the code in `src/` turns each file into a page.
 - `src/layouts/Base.astro`: the shared page frame (above).
 - `src/pages/`: one file per address. `index.astro` (Inicio, its own hero
   layout), `programa`, `recorrido`, `sesiones`, `materiales`,
-  `equipos-medicos`, `contacto`, `sobre-richard`, `limites`, `preguntas` (questions for the SOLCA team by
+  `equipos-medicos`, `contacto`, `sobre-richard`, `limites`, `preguntas-frecuentes` (the `faq` list, each question a
+  `<details>`), `glosario` (the `glosario` list: the National Cancer
+  Institute's definitions word for word, each a `<details>` with its
+  source link; see `CREDITS.md`), `preguntas` (questions for the SOLCA team by
   stage, from the `preguntas` list in `preguntas.md`; prints with room to
   write), `imprimir` (posters with a QR code for the site and each talk,
   made at build time with the `qrcode` package; one sheet each on paper),
   `calendario/[sesion].ics.ts` (one calendar file per session), `404` (no
   canonical link: Pages shows it at any missing address), `sitemap.xml.ts`;
   `charlas/index.astro` (cards) and `charlas/[numero].astro` (one page per
-  talk, `/charlas/1` to `/charlas/5`, with previous and next).
+  talk, with the stages of `recorrido.md` that name it and the questions
+  of `preguntas.md` for those stages, matched by the stage's name; `/charlas/1` to `/charlas/5`, with previous and next).
 - `src/components/`:
   - `Borrador.astro`, `NotaClinica.astro`: the draft banner and clinical
     note.
@@ -79,6 +85,11 @@ in `content/`; the code in `src/` turns each file into a page.
     browser's own Print gives the same pages). Inside a `.hoja` it prints
     only that sheet.
   - `IconoWhatsApp.astro`: the WhatsApp mark.
+  - `InicioSecciones.astro`: the home page below the video: talks, the
+    six stages, how a session works (the numbered list under that heading
+    in `programa.md`, lifted from its HTML; hidden if the heading goes),
+    next session, materials, three links and Richard. All from the content
+    files.
   - `Introduccion.astro`: the home page's intro (the full-screen
     `<dialog>`, its styles and script). No button opens it (2026-12-03):
     it opens only by itself, when the visitor arrives from outside the

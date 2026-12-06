@@ -1,0 +1,37 @@
+---
+// Words the family hears during the transplant (content/glosario.md). The
+// definitions are the US National Cancer Institute's, word for word: its
+// text has no copyright and may be reused with credit and a link
+// (cancer.gov/espanol/politicas/derechos-de-autor-y-uso). Nobody on this
+// project writes or rewords them; SOLCA reviews the page like any other.
+// Each word opens with a tap (a plain <details>), so the page stays short.
+import Base from '../layouts/Base.astro';
+import PaginaContenido from '../components/PaginaContenido.astro';
+import { pagina } from '../lib/contenido';
+const p = await pagina('glosario');
+const palabras = p.data.glosario ?? [];
+const NCI = 'https://www.cancer.gov/espanol/publicaciones/diccionarios/diccionario-cancer';
+const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+---
+<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico}>
+  <PaginaContenido entrada={p}>
+    <div class="acordeon">
+      {palabras.map((w) => (
+        <details>
+          <summary>{mayuscula(w.termino)}</summary>
+          <div class="respuesta">
+            <p>{w.definicion}</p>
+            <p class="fuente"><a href={`${NCI}/def/${w.fuente}`} rel="noopener" aria-label={`Fuente de «${w.termino}»: Diccionario de cáncer del NCI`}>Fuente: Diccionario de cáncer del NCI</a></p>
+          </div>
+        </details>
+      ))}
+    </div>
+    <p class="credito">Definiciones tomadas, sin cambios, del <a href={NCI} rel="noopener">«Diccionario de cáncer del NCI», publicación original del Instituto Nacional del Cáncer</a> de Estados Unidos. El Instituto no participa en este programa ni lo respalda.</p>
+  </PaginaContenido>
+</Base>
+
+<style>
+  .fuente { font-size: var(--fs-small); }
+  .fuente a { display: inline-flex; align-items: center; min-height: var(--tap); }
+  .credito { max-width: var(--prose); margin-top: var(--sp-5); font-size: var(--fs-small); }
+</style>

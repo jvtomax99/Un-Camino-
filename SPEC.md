@@ -119,6 +119,36 @@ SOLCA (`[PENDIENTE]` box).
 - Done when: the page lists the questions by stage and prints cleanly.
   ✅ 2026-12-06
 
+### A fuller home page and talk pages (2026-12-06)
+Jose: "It feels barebone." Below the video the home page now tours the
+site: the five talks, the six stages, how a session works with the next
+date, the materials, three links for the family (FAQ, glossary, questions)
+and Richard. Each talk page shows its stages on the journey and the
+questions for those stages. Ten pages end with a "Siguiente paso" link to
+the page that comes next. Everything is read from the content files; only
+headings and link labels are new. A page that shows text from a clinical
+page (the stages, the questions) carries the clinical note too.
+- Done when: the home page shows every section at 380 px and 1440 px, a
+  talk page shows its stages and questions, and an edit in a content file
+  shows up in them. ✅ 2026-12-06
+
+### Preguntas frecuentes (2026-12-06)
+Twelve questions about the program itself, each opening with a tap
+(`content/preguntas-frecuentes.md`). Answers reuse Richard's existing
+sentences; cost and sign-up are `[PENDIENTE]` until he answers.
+- Done when: every question opens without JavaScript and the two
+  unknowns show as placeholder boxes. ✅ 2026-12-06
+
+### Palabras que va a escuchar (2026-12-06)
+A glossary of 23 transplant words (`content/glosario.md`). The definitions
+are the US National Cancer Institute's Spanish dictionary, word for word,
+each linked to its source (reuse terms and credit in `CREDITS.md`). Nobody
+on the project writes or rewords a definition; the page is `clinico: true`
+and a draft until SOLCA reviews it (Jose's OK for this source, 2026-12-06).
+- Done when: each word opens with a tap, shows NCI's text unchanged and
+  links to it. ✅ 2026-12-06 (the 23 texts were written to the file by a
+  script straight from NCI's dictionary service)
+
 ### The intro on the home page
 Since 2026-12-03 (Jose: "I don't want the comenzar video button", "I
 want the intro only when the app is opened") there is no button for the
@@ -215,7 +245,8 @@ someone taps play.
       variables, never the code)
 - [ ] Two or three lines on what he does on the unit (`sobre-richard.md`
       has a `[PENDIENTE]` box)
-- [ ] Whether the talks are free for families
+- [ ] Whether the talks are free for families, and how a family signs up
+      (two `[PENDIENTE]` answers in `preguntas-frecuentes.md`)
 - [ ] Session dates, once SOLCA agrees
 - [ ] SOLCA's approved clinical content, warning signs and the unit's
       phone number (charlas 2, 3, 4 have `[PENDIENTE]` boxes)
@@ -245,6 +276,28 @@ non-clinical, all still `revisado_por_solca: false`:
 - Speaks for the program: the heading "El programa en video" (Para
   equipos médicos and, with Richard's video, Inicio) and the WhatsApp message Contacto fills in, "Hola,
   quisiera información sobre Un Camino de Esperanza."
+- Added 2026-12-06 (fuller pages, FAQ, glossary). `content/preguntas-frecuentes.md`:
+  the twelve questions and the page's two lines are new; the answers are
+  stitched from Richard's own sentences (`inicio.md`, `programa.md`,
+  `limites.md`, `sobre-richard.md`, `contacto.md`, `materiales.md`), except
+  "Para la familia y los cuidadores del paciente, antes del trasplante,
+  durante la estadía en el hospital y después de volver a casa.", "Son
+  cinco charlas prácticas. Cada una acompaña un momento del camino.",
+  "Unos 75 minutos, en grupos pequeños.", "Las fechas se anuncian en este
+  sitio." (from `sesiones.md`), "Tres materiales impresos: un folleto para
+  la familia, una lista para el alta y una tarjeta de alerta.", "Richard
+  Caicedo, asistente médico certificado (CMA), con 22 años de experiencia
+  en Estados Unidos. El título CMA no es un título de médico." and "Por
+  WhatsApp o por correo. Por favor, no envíe por ahí datos de salud del
+  paciente.", which are new wording of what those files say. `content/glosario.md`: its title, description and three
+  lines (the definitions are NCI's). On the glossary: "Fuente: Diccionario
+  de cáncer del NCI", "Definiciones tomadas, sin cambios, del «Diccionario
+  de cáncer del NCI», publicación original del Instituto Nacional del
+  Cáncer de Estados Unidos. El Instituto no participa en este programa ni
+  lo respalda." Home page: "Más para la familia", "Ver los materiales",
+  "Conozca a Richard" (the other headings are the pages' own titles). Talk
+  pages: "En el camino del paciente", "Preguntas para llevar a su equipo",
+  "Ver todas las preguntas". Every page: "Siguiente paso".
 - Added 2026-12-06 (four features). `content/preguntas.md`: all of it,
   the eighteen questions included (practical only: who to call, what to
   bring, visits). `content/imprimir.md`: all of it. Labels: "Estamos aquí:
