@@ -4,20 +4,33 @@
 // Each stage links to the talk that covers it (etapas in content/recorrido.md).
 import { charlasOrdenadas, nombreCorto } from '../lib/contenido';
 import { ruta } from '../lib/rutas';
+import IconoWhatsApp from './IconoWhatsApp.astro';
 interface Props { etapas: { nombre: string; cuando: string; texto: string; charla: number }[] }
 const { etapas } = Astro.props;
 const charlas = await charlasOrdenadas();
+// "Estamos aquí": every stage has its own address (#etapa-3) and a WhatsApp
+// link with a message naming the stage, so a caregiver can tell the family
+// where they are. Nothing is remembered: it is only a link.
+const pagina = new URL(ruta('/recorrido'), Astro.site).href;
+const aviso = (e: Props['etapas'][number], i: number) =>
+  `https://wa.me/?text=${encodeURIComponent(`Estamos en la etapa ${i + 1} de ${etapas.length} del trasplante: ${e.nombre}. ${pagina}#etapa-${i + 1}`)}`;
 const nombre = (n: number) => nombreCorto(charlas.find((c) => c.data.numero === n)?.data.titulo ?? '');
 ---
 <ol class="recorrido">
   {etapas.map((e, i) => (
-    <li style={`--color: var(--charla-${e.charla})`}>
+    <li id={`etapa-${i + 1}`} style={`--color: var(--charla-${e.charla})`}>
       <span class="punto" aria-hidden="true">{i + 1}</span>
       <div class="etapa">
         <p class="cuando">{e.cuando}</p>
         <h2>{e.nombre}</h2>
         <p>{e.texto}</p>
-        <a href={ruta(`/charlas/${e.charla}`)}>Charla {e.charla}: {nombre(e.charla)}</a>
+        <div class="enlaces">
+          <a href={ruta(`/charlas/${e.charla}`)}>Charla {e.charla}: {nombre(e.charla)}</a>
+          <a class="accion" href={aviso(e, i)} target="_blank" rel="noopener" aria-label={`Estamos aquí: avisar a la familia por WhatsApp que están en la etapa ${e.nombre}`}>
+            <IconoWhatsApp />
+            Estamos aquí: avisar a la familia
+          </a>
+        </div>
       </div>
     </li>
   ))}
@@ -74,6 +87,10 @@ const nombre = (n: number) => nombreCorto(charlas.find((c) => c.data.numero === 
   .etapa p { margin: 0 0 var(--sp-2); }
   .cuando { font-size: var(--fs-small); font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; }
   .etapa a { font-weight: 700; display: inline-flex; min-height: var(--tap); align-items: center; }
+  .enlaces { display: flex; flex-direction: column; align-items: flex-start; }
+  /* Arriving from a shared link: the stage the family is in stands out. */
+  .recorrido li { scroll-margin-top: var(--sp-4); }
+  .recorrido li:target .etapa { outline: 3px solid var(--navy); outline-offset: 3px; }
 
   @media (min-width: 64rem) {
     .recorrido { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-5); }
@@ -85,6 +102,6 @@ const nombre = (n: number) => nombreCorto(charlas.find((c) => c.data.numero === 
     /* the end of each row: no path running off to the right */
     .recorrido li:nth-child(3n)::before { display: none; }
     .etapa { height: 100%; display: flex; flex-direction: column; }
-    .etapa a { margin-top: auto; }
+    .enlaces { margin-top: auto; }
   }
 </style>
