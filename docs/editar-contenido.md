@@ -49,6 +49,31 @@ cambie el texto después del guion. Para agregar una, copie una línea con
 su guion y escriba la nueva (los espacios al inicio importan). Son solo
 preguntas: las respuestas las da el equipo de SOLCA.
 
+## Las preguntas frecuentes
+
+Están en `content/preguntas-frecuentes.md`. Cada una tiene `pregunta` y
+`respuesta`. Para cambiar una respuesta, cambie el texto después de
+`respuesta:`. Dos respuestas dicen `[PENDIENTE: ...]` (si las charlas
+tienen costo y cómo inscribirse): reemplace esa línea completa, comillas
+incluidas, por su respuesta.
+
+## Las palabras (glosario)
+
+Están en `content/glosario.md`. Las definiciones son del Instituto
+Nacional del Cáncer de Estados Unidos, copiadas palabra por palabra: por
+favor no las cambie. Si SOLCA prefiere que una palabra no esté, borre sus
+tres líneas (`termino`, `definicion`, `fuente`). Para agregar una palabra
+nueva, avise a Jose.
+
+## La página de inicio
+
+Debajo del video, la página de inicio se arma sola con lo que dicen los
+otros archivos: las charlas, las etapas, "Cómo funciona cada sesión" (la
+lista numerada de `programa.md`), los materiales y las descripciones.
+Si cambia un texto en su archivo, cambia también ahí. Importante: no
+cambie el título "Cómo funciona cada sesión" en `programa.md`, o esa parte
+deja de verse en el inicio.
+
 ## Los afiches para imprimir
 
 La página "Afiches para imprimir" (se llega desde "Para equipos médicos")

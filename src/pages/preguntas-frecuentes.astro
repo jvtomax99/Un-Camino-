@@ -1,0 +1,28 @@
+---
+// Questions and answers about the program itself (content/preguntas-frecuentes.md).
+// Each one is a plain <details>: it opens with a tap, no JavaScript.
+// An answer still waiting for Richard starts with [PENDIENTE and shows as
+// the dashed placeholder box.
+import Base from '../layouts/Base.astro';
+import PaginaContenido from '../components/PaginaContenido.astro';
+import { pagina } from '../lib/contenido';
+import { ruta } from '../lib/rutas';
+const p = await pagina('preguntas-frecuentes');
+const faq = p.data.faq ?? [];
+---
+<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico}>
+  <PaginaContenido entrada={p}>
+    <div class="acordeon">
+      {faq.map((f) => (
+        <details>
+          <summary>{f.pregunta}</summary>
+          <div class="respuesta">
+            <p class={f.respuesta.trimStart().startsWith('[PENDIENTE') ? 'pendiente' : undefined}>{f.respuesta}</p>
+            {f.enlace && <p><a class="enlace-solo" href={ruta(f.enlace)}>{f.enlace_texto ?? 'Ver más'}</a></p>}
+          </div>
+        </details>
+      ))}
+    </div>
+  </PaginaContenido>
+</Base>
+

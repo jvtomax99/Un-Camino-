@@ -7,6 +7,7 @@ import { ruta } from '../lib/rutas';
 import { imagen } from '../lib/imagenes';
 import { htmlDe } from '../lib/html';
 import Introduccion from '../components/Introduccion.astro';
+import InicioSecciones from '../components/InicioSecciones.astro';
 const p = await pagina('inicio');
 const { Content } = await render(p);
 const img = imagen(p.data.imagen)!;
@@ -42,6 +43,7 @@ const portadaVideo = await getImage({ src: imagen('/img/video-richard.webp')!, w
       <a href={ruta('/videos/richard.mp4')}>Ver el video</a>
     </video>
   </section>
+  <InicioSecciones />
   <Introduccion />
 </Base>
 

@@ -1,0 +1,172 @@
+---
+// The home page below the video: a tour of the site made only from what the
+// content files already say (the talks, the six stages, how a session works,
+// the next date, the materials, Richard). Nothing here is new text except
+// the section headings and link labels (listed in SPEC.md), so the home page
+// follows Richard's edits by itself.
+import Ilustracion from './Ilustracion.astro';
+import Sesiones from './Sesiones.astro';
+import { pagina, charlasOrdenadas, nombreCorto } from '../lib/contenido';
+import { imagen } from '../lib/imagenes';
+import { ruta } from '../lib/rutas';
+import { htmlDe } from '../lib/html';
+
+const charlas = await charlasOrdenadas();
+const recorrido = await pagina('recorrido');
+const etapas = recorrido.data.etapas ?? [];
+const programa = await pagina('programa');
+const materiales = await pagina('materiales');
+const richard = await pagina('sobre-richard');
+const faq = await pagina('preguntas-frecuentes');
+const glosario = await pagina('glosario');
+const preguntas = await pagina('preguntas');
+
+// "Cómo funciona cada sesión": the numbered list under that heading in
+// programa.md, as Richard wrote it. If he renames or removes the heading,
+// this section simply isn't shown.
+const htmlPrograma = htmlDe(programa) ?? '';
+const pasos = htmlPrograma.match(/<h2[^>]*>\s*Cómo funciona cada sesión\s*<\/h2>\s*(?:<p>[\s\S]*?<\/p>\s*)?(<ol>[\s\S]*?<\/ol>)/)?.[1];
+
+const mas = [faq, glosario, preguntas].map((x) => ({ titulo: x.data.titulo, texto: x.data.descripcion, ruta: `/${x.id}` }));
+---
+<div class="secciones">
+  <section aria-labelledby="s-charlas">
+    <h2 id="s-charlas">Las cinco charlas</h2>
+    <ol class="charlas">
+      {charlas.map((c) => (
+        <li style={`--color: var(--charla-${c.data.numero})`}>
+          <Ilustracion src={imagen(c.data.imagen)!} alt={c.data.imagen_alt!} clase="mini" tamanos="6rem" />
+          <div>
+            <p class="num">Charla {c.data.numero}</p>
+            <h3><a class="cubre" href={ruta(`/charlas/${c.data.numero}`)}>{nombreCorto(c.data.titulo)}</a></h3>
+            <p>{c.data.descripcion}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {etapas.length > 0 && (
+    <section aria-labelledby="s-camino">
+      <h2 id="s-camino">{recorrido.data.titulo}</h2>
+      <p>{recorrido.data.descripcion}</p>
+      <ol class="camino">
+        {etapas.map((e, i) => (
+          <li style={`--color: var(--charla-${e.charla})`}>
+            <a href={ruta(`/recorrido#etapa-${i + 1}`)}>
+              <span class="punto" aria-hidden="true">{i + 1}</span>
+              <span class="nombre">{e.nombre}</span>
+              <span class="cuando">{e.cuando}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  {pasos && (
+    <section aria-labelledby="s-sesion" class="banda">
+      <h2 id="s-sesion">Cómo funciona cada sesión</h2>
+      <div class="pasos" set:html={pasos} />
+      <Sesiones modo="proxima" />
+      <p><a class="boton boton-secundario" href={ruta('/sesiones')}>{(await pagina('sesiones')).data.titulo}</a></p>
+    </section>
+  )}
+
+  <section aria-labelledby="s-materiales">
+    <h2 id="s-materiales">{materiales.data.titulo}</h2>
+    <ul class="materiales">
+      {(materiales.data.materiales ?? []).map((m) => (
+        <li>
+          <Ilustracion src={imagen(m.imagen)!} alt={m.imagen_alt} clase="mini" tamanos="6rem" />
+          <div>
+            <h3>{m.nombre}</h3>
+            <p>{m.texto}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p><a class="enlace-solo" href={ruta('/materiales')}>Ver los materiales</a></p>
+  </section>
+
+  <section aria-labelledby="s-mas">
+    <h2 id="s-mas">Más para la familia</h2>
+    <ul class="mas-enlaces">
+      {mas.map((m) => (
+        <li>
+          <h3><a class="cubre" href={ruta(m.ruta)}>{m.titulo}</a></h3>
+          <p>{m.texto}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="s-richard" class="richard">
+    <h2 id="s-richard">Sobre Richard</h2>
+    <p>{richard.data.descripcion}</p>
+    <p><a class="enlace-solo" href={ruta('/sobre-richard')}>Conozca a Richard</a></p>
+  </section>
+</div>
+
+<style>
+  .secciones { max-width: var(--max); margin: 0 auto; padding: var(--sp-5) var(--gutter) 0; display: grid; gap: var(--sp-7); }
+  section > h2 { margin: 0 0 var(--sp-3); }
+  section > p { max-width: var(--prose); margin: 0 0 var(--sp-3); }
+  ol, ul { list-style: none; margin: 0; padding: 0; }
+  h3 { margin: 0; font-size: var(--fs-h3); }
+
+  /* Talks and materials: a small picture beside the words. */
+  .charlas, .materiales, .mas-enlaces { display: grid; gap: var(--sp-3); }
+  .charlas li, .materiales li, .mas-enlaces li {
+    position: relative; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: var(--sp-3) var(--sp-4); 
+  }
+  .charlas li, .materiales li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--sp-4); align-items: center; }
+  .charlas li { border-left: 6px solid var(--color); }
+  .secciones :global(.mini) { margin: 0; }
+  .secciones :global(.mini img) { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-sm); }
+  .charlas p, .materiales p, .mas-enlaces p { margin: 0; }
+  .num { font-size: var(--fs-small); font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; }
+  a.cubre { text-decoration: none; color: var(--navy); }
+  a.cubre::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+  a.cubre:hover { text-decoration: underline; }
+  .mas-enlaces li { border-top: 5px solid var(--teal); }
+
+  /* The six stages, as a path of numbered stones. */
+  .camino { display: grid; gap: var(--sp-3); margin-top: var(--sp-4); }
+  @media (min-width: 30rem) { .camino { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .camino a {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: var(--sp-3); align-items: center;
+    min-height: 64px; padding: var(--sp-2) var(--sp-3); background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow);
+    text-decoration: none; color: var(--navy);
+  }
+  .punto {
+    grid-row: 1 / span 2; width: 44px; height: 44px; border-radius: 50%; background: var(--color); color: var(--white);
+    display: grid; place-items: center; font-family: var(--font-heading); font-weight: 700; font-size: 1.25rem;
+  }
+  li[style*='charla-3'] .punto { color: var(--navy); }
+  .nombre { font-weight: 700; line-height: 1.2; align-self: end; }
+  .cuando { font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.25; align-self: start; }
+
+  /* How a session works: Richard's numbered list on a sand band. */
+  .banda { background: var(--sand); border-radius: var(--radius); padding: var(--sp-5) var(--sp-4); }
+  .pasos :global(ol) { list-style: decimal; padding-left: 1.4em; margin: 0 0 var(--sp-4); max-width: var(--prose); }
+  .pasos :global(li) { margin-bottom: var(--sp-2); }
+  .pasos :global(li::marker) { font-weight: 700; color: var(--navy); }
+  .banda p { margin: var(--sp-4) 0 0; }
+
+  .richard { border-top: 1px solid var(--line); padding-top: var(--sp-5); }
+
+  @media (min-width: 48rem) {
+    .charlas, .materiales, .mas-enlaces { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .camino { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .banda { padding: var(--sp-6); }
+  }
+  @media (min-width: 64rem) {
+    .materiales, .mas-enlaces { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .charlas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .camino { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .camino a { grid-template-columns: 1fr; justify-items: center; text-align: center; row-gap: var(--sp-1); padding: var(--sp-3) var(--sp-2); height: 100%; }
+    .punto { grid-row: auto; }
+  }
+</style>

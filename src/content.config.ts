@@ -67,6 +67,15 @@ const paginas = defineCollection({
         )
         .nullable()
         .optional(),
+      // preguntas-frecuentes.md: questions and answers about the program.
+      faq: z
+        .array(z.object({ pregunta: z.string().min(1), respuesta: z.string().min(1), enlace: z.string().startsWith('/').optional(), enlace_texto: z.string().optional() }))
+        .optional(),
+      // glosario.md: words with the National Cancer Institute's definition,
+      // word for word; "fuente" is the word's address in its dictionary.
+      glosario: z
+        .array(z.object({ termino: z.string().min(1), definicion: z.string().min(1), fuente: z.string().regex(/^[a-z0-9-]+$/) }))
+        .optional(),
       // preguntas.md: questions for the family to take to the SOLCA team.
       preguntas: z
         .array(z.object({ etapa: z.string(), lista: z.array(z.string().min(1)).min(1) }))
