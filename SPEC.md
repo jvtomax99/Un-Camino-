@@ -133,9 +133,17 @@ full-width band with its own background (navy, cream, sand, white), the
 stages are cards (no strip), and Richard's band shows his picture (the
 cover of his video). Since "Make the other pages sectional too" (Jose,
 2026-12-06) every other page is in bands as well: the title on navy, then
-one band per heading; no words changed. A page that shows text from a clinical
+one band per heading; no words changed. Since "The app is a long strip. I
+don't want that" (Jose, 2026-12-06) the home page no longer tours the whole
+site: after the welcome it shows the next session and a grid of ten tiles
+("¿Qué quiere ver?"), one per page, each opening that page; then Richard's
+video. The talks, stages, how a session works, materials and Richard each
+live on their own page. Home went from 12.8 phone screens to 4.3 (with the
+footer). The links at the end of `inicio.md` are hidden there, since the
+tiles open the same pages. A page that shows text from a clinical
 page (the stages, the questions) carries the clinical note too.
-- Done when: the home page shows every section at 380 px and 1440 px, a
+- Done when: the home page shows the tiles at 380 px (two across) and
+  1440 px (five across), every tile opens its page, a
   talk page shows its stages and questions, and an edit in a content file
   shows up in them. ✅ 2026-12-06
 
@@ -301,9 +309,10 @@ non-clinical, all still `revisado_por_solca: false`:
   de cáncer del NCI", "Definiciones tomadas, sin cambios, del «Diccionario
   de cáncer del NCI», publicación original del Instituto Nacional del
   Cáncer de Estados Unidos. El Instituto no participa en este programa ni
-  lo respalda." Home page: the description of Richard's picture, "Richard Caicedo sonríe
-  junto al río Guayas al atardecer."; "Más para la familia", "Ver los materiales",
-  "Conozca a Richard" (the other headings are the pages' own titles). Talk
+  lo respalda." Home page: the tiles' heading "¿Qué quiere ver?" (the tiles are the pages'
+  own titles). The earlier home sections ("Más para la familia", "Ver los
+  materiales", "Conozca a Richard", the description of Richard's picture)
+  were removed with the tiles. Talk
   pages: "En el camino del paciente", "Preguntas para llevar a su equipo",
   "Ver todas las preguntas". Every page: "Siguiente paso".
 - Added 2026-12-06 (four features). `content/preguntas.md`: all of it,

@@ -1,222 +1,97 @@
 ---
-// The home page below the video, as full-width bands (each section edge to
-// edge with its own background): a tour of the site made only from what the
-// content files already say (the talks, the six stages, how a session works,
-// the next date, the materials, Richard). Nothing here is new text except
-// the section headings and link labels (listed in SPEC.md), so the home page
-// follows Richard's edits by itself.
-import { Image } from 'astro:assets';
-import Ilustracion from './Ilustracion.astro';
+// The home page below the welcome: the next session, then a grid of tiles,
+// one per part of the site (Jose, 2026-12-06: "The app is a long strip. I
+// don't want that"). Each tile opens its own page, so a family sees every
+// choice on one or two screens instead of scrolling through the whole site.
+// Tile names are the pages' own titles (from content/), so a title Richard
+// changes changes here too. Icons are drawn here: nothing to download.
 import Sesiones from './Sesiones.astro';
-import { pagina, charlasOrdenadas, nombreCorto } from '../lib/contenido';
-import { imagen } from '../lib/imagenes';
+import { pagina } from '../lib/contenido';
 import { ruta } from '../lib/rutas';
-import { htmlDe } from '../lib/html';
 
-const charlas = await charlasOrdenadas();
-const recorrido = await pagina('recorrido');
-const etapas = recorrido.data.etapas ?? [];
-const programa = await pagina('programa');
-const materiales = await pagina('materiales');
-const richard = await pagina('sobre-richard');
-const faq = await pagina('preguntas-frecuentes');
-const glosario = await pagina('glosario');
-const preguntas = await pagina('preguntas');
+// Order: what a family needs first, then reference, then the people.
+const TEJAS = [
+  { id: 'programa', icono: 'info' },
+  { id: 'charlas', icono: 'charla' },
+  { id: 'recorrido', icono: 'camino' },
+  { id: 'sesiones', icono: 'calendario' },
+  { id: 'materiales', icono: 'libro' },
+  { id: 'preguntas', icono: 'lista' },
+  { id: 'preguntas-frecuentes', icono: 'ayuda' },
+  { id: 'glosario', icono: 'palabras' },
+  { id: 'sobre-richard', icono: 'persona' },
+  { id: 'contacto', icono: 'sobre' },
+] as const;
 
-// "Cómo funciona cada sesión": the numbered list under that heading in
-// programa.md (with the line before it), as Richard wrote it, never
-// reading past the next heading. If he renames or removes the heading, the
-// band shows only the next session.
-const htmlPrograma = htmlDe(programa) ?? '';
-const pasos = htmlPrograma.match(/<h2[^>]*>\s*Cómo funciona cada sesión\s*<\/h2>((?:(?!<h2)[\s\S])*?<ol[^>]*>(?:(?!<h2)[\s\S])*?<\/ol>)/)?.[1];
-const sesiones = await pagina('sesiones');
+const tejas = await Promise.all(
+  TEJAS.map(async (t, i) => ({ ...t, titulo: (await pagina(t.id)).data.titulo, color: (i % 5) + 1 })),
+);
 
-const mas = [faq, glosario, preguntas].map((x) => ({ titulo: x.data.titulo, texto: x.data.descripcion, ruta: `/${x.id}` }));
+const ICONOS: Record<string, string> = {
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.01"/>',
+  charla: '<path d="M4 4h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M19.5 8H20a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-3.5-3H12"/>',
+  camino: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/>',
+  libro: '<path d="M5 4h11a3 3 0 0 1 3 3v14H8a3 3 0 0 1-3-3z"/><path d="M5 18a3 3 0 0 1 3-3h11"/>',
+  lista: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="M9 11h6"/><path d="M9 15h6"/>',
+  ayuda: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17v.01"/>',
+  palabras: '<path d="M4 4h16v12H9l-5 4z"/><path d="M8 8.5h8"/><path d="M8 12h5"/>',
+  persona: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  sobre: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+};
 ---
-<div class="secciones">
-  <section aria-labelledby="s-charlas" class="banda crema">
-    <div class="dentro">
-      <h2 id="s-charlas">Las cinco charlas</h2>
-      <p class="bajada">{(await pagina('charlas')).data.descripcion}</p>
-      <ol class="charlas">
-        {charlas.map((c) => (
-          <li style={`--color: var(--charla-${c.data.numero})`}>
-            <Ilustracion src={imagen(c.data.imagen)!} alt={c.data.imagen_alt!} clase="foto" tamanos="(min-width: 64rem) 21rem, (min-width: 40rem) 50vw, 100vw" />
-            <div class="cuerpo">
-              <p class="num">Charla {c.data.numero}</p>
-              <h3><a class="cubre" href={ruta(`/charlas/${c.data.numero}`)}>{nombreCorto(c.data.titulo)}</a></h3>
-              <p>{c.data.descripcion}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  {etapas.length > 0 && (
-    <section aria-labelledby="s-camino" class="banda azul">
-      <div class="dentro">
-        <h2 id="s-camino">{recorrido.data.titulo}</h2>
-        <p class="bajada">{recorrido.data.descripcion}</p>
-        <ol class="camino">
-          {etapas.map((e, i) => (
-            <li style={`--color: var(--charla-${e.charla})`}>
-              <span class="punto" aria-hidden="true">{i + 1}</span>
-              <p class="cuando">{e.cuando}</p>
-              <h3><a class="cubre" href={ruta(`/recorrido#etapa-${i + 1}`)}>{e.nombre}</a></h3>
-              <p>{e.texto}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  )}
-
-  <section aria-labelledby="s-sesion" class="banda arena">
-    <div class="dentro dos">
-      <div>
-        <h2 id="s-sesion">{pasos ? 'Cómo funciona cada sesión' : sesiones.data.titulo}</h2>
-        {pasos && <div class="pasos" set:html={pasos} />}
-      </div>
-      <div class="lado">
-        <Ilustracion src={imagen(programa.data.imagen ?? '/img/guayaquil.webp')!} alt={programa.data.imagen_alt ?? ''} clase="foto-lado" tamanos="(min-width: 56rem) 26rem, 100vw" />
-        <Sesiones modo="proxima" />
-        <p><a class="boton boton-principal" href={ruta('/sesiones')}>{sesiones.data.titulo}</a></p>
-      </div>
-    </div>
-  </section>
-
-  <section aria-labelledby="s-materiales" class="banda blanca">
-    <div class="dentro">
-      <h2 id="s-materiales">{materiales.data.titulo}</h2>
-      <p class="bajada">{materiales.data.descripcion}</p>
-      <ul class="materiales">
-        {(materiales.data.materiales ?? []).map((m) => (
-          <li>
-            <Ilustracion src={imagen(m.imagen)!} alt={m.imagen_alt} clase="foto" tamanos="(min-width: 64rem) 21rem, (min-width: 40rem) 50vw, 100vw" />
-            <div class="cuerpo">
-              <h3>{m.nombre}</h3>
-              <p>{m.texto}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p class="pie-banda"><a class="boton boton-secundario" href={ruta('/materiales')}>Ver los materiales</a></p>
-    </div>
-  </section>
-
-  <section aria-labelledby="s-mas" class="banda crema">
-    <div class="dentro">
-      <h2 id="s-mas">Más para la familia</h2>
-      <ul class="mas-enlaces">
-        {mas.map((m) => (
-          <li>
-            <h3><a class="cubre" href={ruta(m.ruta)}>{m.titulo}</a></h3>
-            <p>{m.texto}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <section aria-labelledby="s-richard" class="banda azul">
-    <div class="dentro dos">
-      <Image src={imagen('/img/video-richard.webp')!} alt="Richard Caicedo sonríe junto al río Guayas al atardecer." widths={[480, 800]} sizes="(min-width: 56rem) 26rem, 100vw" format="webp" quality={75} loading="lazy" class="retrato" />
-      <div>
-        <h2 id="s-richard">Sobre Richard</h2>
-        <p class="bajada">{richard.data.descripcion}</p>
-        <p><a class="boton boton-claro" href={ruta('/sobre-richard')}>Conozca a Richard</a></p>
-      </div>
-    </div>
-  </section>
-</div>
+<section class="accesos" aria-labelledby="s-accesos">
+  <div class="dentro">
+    <Sesiones modo="proxima" />
+    <h2 id="s-accesos">¿Qué quiere ver?</h2>
+    <ul class="tejas">
+      {tejas.map((t) => (
+        <li style={`--color: var(--charla-${t.color})`} class={t.color === 3 ? 'claro' : undefined}>
+          <a href={ruta(`/${t.id}`)}>
+            <span class="icono" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={ICONOS[t.icono]} />
+            </span>
+            <span class="nombre">{t.titulo}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
 
 <style>
-  /* Each section is a band from edge to edge; its content stays in the
-     page's column. Backgrounds and text colors: only the pairs DESIGN.md
-     allows (navy on cream, sand or white; cream on navy). */
-  .banda { padding: var(--sp-7) var(--gutter); }
-  .dentro { max-width: var(--max); margin: 0 auto; }
-  .crema { background: var(--cream); }
-  .blanca { background: var(--white); }
-  .arena { background: var(--sand); }
-  .azul { background: var(--navy); color: var(--cream); }
-  .azul :focus-visible { outline-color: var(--gold); }
-
-  h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-h1); line-height: 1.1; }
-  /* a short sunrise-gold bar under every band's title */
+  /* One sand band: white tiles with navy text (a DESIGN.md text pair). */
+  .accesos { background: var(--sand); padding: var(--sp-6) var(--gutter); margin-top: var(--sp-6); }
+  /* same column as the welcome text above */
+  .dentro { max-width: calc(var(--max) - 2 * var(--gutter)); margin: 0 auto; }
+  .dentro > :global(.sesion-proxima) { margin: 0 0 var(--sp-6); background: var(--white); }
+  h2 { margin: 0 0 var(--sp-4); font-size: var(--fs-h2); line-height: 1.15; }
   h2::after { content: ''; display: block; width: 3.5rem; height: 5px; border-radius: 3px; background: var(--gold); margin-top: var(--sp-3); }
-  .azul h2 { color: var(--cream); }
-  .bajada { font-size: var(--fs-lead); line-height: 1.45; max-width: var(--prose); margin: 0 0 var(--sp-5); }
-  ol, ul { list-style: none; margin: 0; padding: 0; }
-  h3 { margin: 0; font-size: var(--fs-h3); }
 
-  /* Cards with a picture on top: talks and materials. */
-  .charlas, .materiales, .mas-enlaces, .camino { display: grid; gap: var(--sp-4); }
-  .charlas li, .materiales li {
-    position: relative; display: flex; flex-direction: column; overflow: hidden;
-    background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow);
+  .tejas { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tejas li { margin: 0; display: flex; }
+  .tejas a {
+    flex: 1; display: flex; flex-direction: column; gap: var(--sp-3);
+    min-height: 8.5rem; padding: var(--sp-4);
+    background: var(--white); color: var(--navy); text-decoration: none;
+    border-radius: var(--radius); box-shadow: var(--shadow); border-top: 5px solid var(--color);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
-  .blanca .materiales li { background: var(--cream); }
-  .charlas li { border-top: 6px solid var(--color); }
-  .secciones :global(.foto) { margin: 0; }
-  .secciones :global(.foto img) { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-  .cuerpo { padding: var(--sp-4) var(--sp-5) var(--sp-5); display: grid; gap: var(--sp-1); }
-  .cuerpo p, .mas-enlaces p, .camino p { margin: 0; }
-  .num, .cuando { font-size: var(--fs-small); font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; }
-  a.cubre { text-decoration: none; color: var(--navy); }
-  a.cubre::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
-  a.cubre:hover { text-decoration: underline; }
-  .pie-banda { margin: var(--sp-5) 0 0; }
-
-  /* The six stages: white cards on the navy band, each with its number. */
-  .camino li {
-    position: relative; background: var(--white); color: var(--navy); border-radius: var(--radius);
-    padding: var(--sp-4) var(--sp-4) var(--sp-4) calc(var(--sp-4) + 44px + var(--sp-3)); min-height: 76px;
+  .tejas a:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgb(18 50 74 / 0.18); }
+  .tejas a:hover .nombre { text-decoration: underline; }
+  .tejas a:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+  .icono {
+    display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+    background: var(--color); color: var(--white);
   }
-  .punto {
-    position: absolute; left: var(--sp-4); top: var(--sp-4); width: 44px; height: 44px; border-radius: 50%;
-    background: var(--color); color: var(--white); display: grid; place-items: center;
-    font-family: var(--font-heading); font-weight: 700; font-size: 1.25rem;
-  }
-  li[style*='charla-3'] .punto { color: var(--navy); }
+  .claro .icono { color: var(--navy); }
+  .nombre { font-weight: 700; font-size: var(--fs-body); line-height: 1.25; overflow-wrap: break-word; }
 
-  /* How a session works, beside the next date. */
-  .dos { display: grid; gap: var(--sp-5); }
-  .pasos :global(ol) { list-style: decimal; padding-left: 1.4em; margin: 0; max-width: var(--prose); }
-  .pasos :global(li) { margin-bottom: var(--sp-3); }
-  .pasos :global(li::marker) { font-weight: 700; color: var(--navy); }
-  .pasos :global(p) { margin: 0 0 var(--sp-3); max-width: var(--prose); font-size: var(--fs-lead); }
-  .secciones :global(.foto-lado) { margin: 0; }
-  .secciones :global(.foto-lado img) { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius); mix-blend-mode: multiply; }
-  .lado { display: grid; gap: var(--sp-4); align-content: start; }
-  .lado :global(.sesion-proxima) { margin: 0; background: var(--white); }
-  .lado p { margin: 0; }
-
-  .mas-enlaces li {
-    position: relative; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow);
-    padding: var(--sp-4) var(--sp-5) var(--sp-5); border-left: 6px solid var(--teal);
-  }
-
-  /* Richard: his picture beside the words. */
-  .retrato { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius); }
-  .boton-claro { background: var(--cream); color: var(--navy); }
-  .azul .bajada { margin-bottom: var(--sp-4); }
-
-  @media (min-width: 40rem) {
-    .charlas, .materiales, .camino { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
+  @media (prefers-reduced-motion: reduce) { .tejas a { transition: none; } .tejas a:hover { transform: none; } }
+  @media (min-width: 40rem) { .tejas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (min-width: 56rem) {
-    .banda { padding-block: var(--sp-8); }
-    .dos { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--sp-7); align-items: center; }
-    .mas-enlaces { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .accesos { padding-block: var(--sp-7); }
+    .tejas { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-4); }
   }
-  @media (min-width: 64rem) {
-    .charlas, .materiales, .camino { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    /* five talks: three above, two centered below */
-    .charlas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    .charlas li { grid-column: span 2; }
-    .charlas li:nth-child(4) { grid-column: 2 / span 2; }
-  }
-  @media print { .banda { padding: 6mm 0; background: none; color: inherit; } .azul h2 { color: inherit; } }
+  @media print { .accesos { background: none; padding: 6mm 0; } .tejas a { box-shadow: none; border: 1px solid var(--navy); } }
 </style>

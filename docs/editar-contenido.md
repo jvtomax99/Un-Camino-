@@ -72,12 +72,12 @@ nueva, avise a Jose.
 
 ## La página de inicio
 
-Debajo del video, la página de inicio se arma sola con lo que dicen los
-otros archivos: las charlas, las etapas, "Cómo funciona cada sesión" (la
-lista numerada de `programa.md`), los materiales y las descripciones.
-Si cambia un texto en su archivo, cambia también ahí. Importante: no
-cambie el título "Cómo funciona cada sesión" en `programa.md`, o la lista
-deja de verse en el inicio.
+Debajo de la bienvenida, la página de inicio muestra la próxima sesión y
+diez cuadros, uno por página ("¿Qué quiere ver?"). Cada cuadro lleva el
+título de su página: si cambia el `titulo:` de un archivo, cambia también
+en el cuadro. Los enlaces al final de `inicio.md` no se ven en el inicio,
+porque los cuadros llevan a las mismas páginas. Para agregar o quitar un
+cuadro, avise a Jose.
 
 ## Los afiches para imprimir
 

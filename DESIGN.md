@@ -52,13 +52,15 @@ Measured 2026-11-27 (WCAG ratio; 4.5 is the minimum for body text).
 
 Never text: gold, coral or teal on cream or white (2.0, 3.4, 4.4).
 
-### The home page's bands
+### The home page
 
-Below the hero, each part of the home page is a band from edge to edge
-(`InicioSecciones.astro`), alternating navy, cream, sand and white so the
-parts read as separate. Titles are h1-size with a short gold bar under
-them. Text in a band uses only the pairs above: navy on cream, sand or
-white; cream on navy. Cards on a navy band are white with navy text.
+Not a long scroll (Jose, 2026-12-06). After the welcome, one sand band
+holds the next session and a grid of tiles (`InicioSecciones.astro`): two
+across on a phone, three on a tablet, five on a computer. Each tile is
+white with navy text, a 5 px top border and a 48 px icon circle in a talk
+color (navy icon on gold, white on the others). Then Richard's video on
+navy. Band titles are big with a short gold bar under them; text in a band
+uses only the pairs above: navy on cream, sand or white; cream on navy.
 
 Every other page is in bands too (`PaginaContenido.astro`, Jose,
 2026-12-06): the title, its first paragraph and the illustration on navy

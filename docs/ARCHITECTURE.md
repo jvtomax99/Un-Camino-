@@ -92,12 +92,11 @@ in `content/`; the code in `src/` turns each file into a page.
     browser's own Print gives the same pages). Inside a `.hoja` it prints
     only that sheet.
   - `IconoWhatsApp.astro`: the WhatsApp mark.
-  - `InicioSecciones.astro`: the home page below the video, as full-width
-    bands with alternating backgrounds (Jose, 2026-12-06): talks, the
-    six stages, how a session works (the numbered list under that heading
-    in `programa.md`, lifted from its HTML; hidden if the heading goes),
-    next session, materials, three links and Richard. All from the content
-    files.
+  - `InicioSecciones.astro`: the home page below the welcome (Jose,
+    2026-12-06, "The app is a long strip"): the next session and a grid
+    of ten tiles, one per page, each with a drawn icon (no download) and
+    the page's own `titulo`. The list of pages is `TEJAS` at the top of
+    the file. Richard's video band follows it in `index.astro`.
   - `Introduccion.astro`: the home page's intro (the full-screen
     `<dialog>`, its styles and script). No button opens it (2026-12-03):
     it opens only by itself, when the visitor arrives from outside the
