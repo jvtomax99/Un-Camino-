@@ -74,7 +74,7 @@ in `content/`; the code in `src/` turns each file into a page.
     slot for extras.
   - `Recorrido.astro`: the six-stage timeline (its own styles inside).
     Each stage has its own address (`#etapa-1` to `#etapa-6`) and an
-    "Estamos aquí" WhatsApp link naming it; arriving on one outlines it.
+    "Estamos aquí" WhatsApp link naming it; arriving on one opens the page at that stage.
   - `Sesiones.astro`: "next session" for one talk, or the full list. Its
     small script re-checks the dates in the visitor's browser (Guayaquil
     time) and hides past ones.
@@ -85,7 +85,8 @@ in `content/`; the code in `src/` turns each file into a page.
     browser's own Print gives the same pages). Inside a `.hoja` it prints
     only that sheet.
   - `IconoWhatsApp.astro`: the WhatsApp mark.
-  - `InicioSecciones.astro`: the home page below the video: talks, the
+  - `InicioSecciones.astro`: the home page below the video, as full-width
+    bands with alternating backgrounds (Jose, 2026-12-06): talks, the
     six stages, how a session works (the numbered list under that heading
     in `programa.md`, lifted from its HTML; hidden if the heading goes),
     next session, materials, three links and Richard. All from the content
