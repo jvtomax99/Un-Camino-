@@ -88,7 +88,8 @@ where they are. Nothing is remembered. The WhatsApp preview shows the
 journey page's picture, not one per stage.
 - Done when: tapping "Estamos aquí" on stage 3 opens WhatsApp with a
   message naming Trasplante, and its link opens the journey with that
-  stage outlined. ✅ 2026-12-06 in the test browser; not yet on a phone.
+  stage on screen (no outline: Jose, 2026-12-06). ✅ 2026-12-06 in the
+  test browser; not yet on a phone.
 
 ### Session reminders (2026-12-06)
 Every session date (Sesiones and the talk pages) has "Agregar al
@@ -126,7 +127,11 @@ date, the materials, three links for the family (FAQ, glossary, questions)
 and Richard. Each talk page shows its stages on the journey and the
 questions for those stages. Ten pages end with a "Siguiente paso" link to
 the page that comes next. Everything is read from the content files; only
-headings and link labels are new. A page that shows text from a clinical
+headings and link labels are new. Since Jose's "I want the website to have
+multiple sectional part" (2026-12-06) each part of the home page is a
+full-width band with its own background (navy, cream, sand, white), the
+stages are cards (no strip), and Richard's band shows his picture (the
+cover of his video). A page that shows text from a clinical
 page (the stages, the questions) carries the clinical note too.
 - Done when: the home page shows every section at 380 px and 1440 px, a
   talk page shows its stages and questions, and an edit in a content file
@@ -294,7 +299,8 @@ non-clinical, all still `revisado_por_solca: false`:
   de cáncer del NCI", "Definiciones tomadas, sin cambios, del «Diccionario
   de cáncer del NCI», publicación original del Instituto Nacional del
   Cáncer de Estados Unidos. El Instituto no participa en este programa ni
-  lo respalda." Home page: "Más para la familia", "Ver los materiales",
+  lo respalda." Home page: the description of Richard's picture, "Richard Caicedo sonríe
+  junto al río Guayas al atardecer."; "Más para la familia", "Ver los materiales",
   "Conozca a Richard" (the other headings are the pages' own titles). Talk
   pages: "En el camino del paciente", "Preguntas para llevar a su equipo",
   "Ver todas las preguntas". Every page: "Siguiente paso".

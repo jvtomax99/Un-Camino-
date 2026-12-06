@@ -52,6 +52,14 @@ Measured 2026-11-27 (WCAG ratio; 4.5 is the minimum for body text).
 
 Never text: gold, coral or teal on cream or white (2.0, 3.4, 4.4).
 
+### The home page's bands
+
+Below the hero, each part of the home page is a band from edge to edge
+(`InicioSecciones.astro`), alternating navy, cream, sand and white so the
+parts read as separate. Titles are h1-size with a short gold bar under
+them. Text in a band uses only the pairs above: navy on cream, sand or
+white; cream on navy. Cards on a navy band are white with navy text.
+
 ### One color per talk
 
 Used for the stripe on each talk card, the bar beside "Próxima sesión"
