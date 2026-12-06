@@ -138,13 +138,18 @@ don't want that" (Jose, 2026-12-06) the home page no longer tours the whole
 site: after the welcome it shows the next session and a list of ten rows
 ("¿Qué quiere ver?"), one per page, each opening that page; then Richard's
 video. (First built as big tiles; Jose, "I don't like the design", picked
-calm list rows: small icon, the page's title, one short line, an arrow.) The talks, stages, how a session works, materials and Richard each
+calm list rows; then, from five mocks, layout "B": the home page asks
+"¿En qué momento está su familia?" and shows the five talks as painted
+cards (picture, "Charla N", name, the talk's own line), then the next
+session with a button to Próximas sesiones, then "También le puede
+servir" with a link to each other page. Since the talk lines come from
+clinical talk pages, the home page carries the clinical note again.) The talks, stages, how a session works, materials and Richard each
 live on their own page. Home went from 12.8 phone screens to 4.3 (with the
 footer; with the rows, 4.3). The links at the end of `inicio.md` are hidden there, since the
 tiles open the same pages. A page that shows text from a clinical
 page (the stages, the questions) carries the clinical note too.
-- Done when: the home page shows the rows at 380 px (one column) and
-  1440 px (two columns), every row opens its page, a
+- Done when: the home page shows the five talk cards at 380 px (one
+  column) and 1440 px (five across), every card and link opens its page, a
   talk page shows its stages and questions, and an edit in a content file
   shows up in them. ✅ 2026-12-06
 
@@ -310,11 +315,10 @@ non-clinical, all still `revisado_por_solca: false`:
   de cáncer del NCI", "Definiciones tomadas, sin cambios, del «Diccionario
   de cáncer del NCI», publicación original del Instituto Nacional del
   Cáncer de Estados Unidos. El Instituto no participa en este programa ni
-  lo respalda." Home page: the list's heading "¿Qué quiere ver?" and the short line under
-  each row: "Qué es y para quién", "Una para cada momento", "Las seis
-  etapas", "Fechas y lugares", "Folleto, lista y tarjeta", "Para llevar a
-  la cita", "Respuestas cortas", "Qué significa cada una", "Quién creó el
-  programa", "WhatsApp o correo" (the row titles are the pages' own). The earlier home sections ("Más para la familia", "Ver los
+  lo respalda." Home page: "¿En qué momento está su familia?", "Toque el suyo para ver la
+  charla de ese momento.", "También le puede servir" (the cards and links
+  use the talks' and pages' own words). The earlier home headings and
+  short lines ("¿Qué quiere ver?", "Qué es y para quién"...) are gone. The earlier home sections ("Más para la familia", "Ver los
   materiales", "Conozca a Richard", the description of Richard's picture)
   were removed with the tiles. Talk
   pages: "En el camino del paciente", "Preguntas para llevar a su equipo",

@@ -93,10 +93,11 @@ in `content/`; the code in `src/` turns each file into a page.
     only that sheet.
   - `IconoWhatsApp.astro`: the WhatsApp mark.
   - `InicioSecciones.astro`: the home page below the welcome (Jose,
-    2026-12-06, "The app is a long strip"): the next session and a list
-    of ten rows, one per page, each with a drawn icon (no download), the
-    page's own `titulo` and a short line. The rows, their order and short
-    lines are `FILAS` at the top of the file. Richard's video band follows it in `index.astro`.
+    2026-12-06, layout "B" from the mocks): "¿En qué momento está su
+    familia?" with the five talks as cards (picture, number, name, line,
+    all from `content/charlas/`), the next session, and "También le puede
+    servir", a link to each other page (`OTRAS` at the top of the file).
+    Richard's video band follows it in `index.astro`.
   - `Introduccion.astro`: the home page's intro (the full-screen
     `<dialog>`, its styles and script). No button opens it (2026-12-03):
     it opens only by itself, when the visitor arrives from outside the

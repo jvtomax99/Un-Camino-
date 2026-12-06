@@ -72,13 +72,14 @@ nueva, avise a Jose.
 
 ## La página de inicio
 
-Debajo de la bienvenida, la página de inicio muestra la próxima sesión y
-una lista de diez filas, una por página ("¿Qué quiere ver?"). Cada fila
-lleva el título de su página: si cambia el `titulo:` de un archivo, cambia
-también en la fila. La línea corta debajo del título no está en `content/`:
-para cambiarla, o para agregar o quitar una fila, avise a Jose. Los enlaces
-al final de `inicio.md` no se ven en el inicio, porque la lista lleva a las
-mismas páginas.
+Debajo de la bienvenida, la página de inicio pregunta "¿En qué momento
+está su familia?" y muestra las cinco charlas, cada una con su ilustración,
+su nombre y su frase (`titulo:`, `descripcion:` e `imagen:` del archivo de
+la charla en `content/charlas/`). Si cambia esas líneas, cambian también en
+el inicio. Debajo van la próxima sesión y un enlace a cada otra página, con
+el título de esa página. Para agregar o quitar un enlace, avise a Jose. Los
+enlaces al final de `inicio.md` no se ven en el inicio, porque esa parte
+lleva a las mismas páginas.
 
 ## Los afiches para imprimir
 

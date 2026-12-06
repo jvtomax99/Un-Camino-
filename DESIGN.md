@@ -55,13 +55,14 @@ Never text: gold, coral or teal on cream or white (2.0, 3.4, 4.4).
 ### The home page
 
 Not a long scroll (Jose, 2026-12-06). After the welcome, one sand band
-holds the next session and one white panel of rows (`InicioSecciones.astro`),
-one column on a phone, two on a computer. Each row: a 44 px sand circle
-with a navy line icon, the page title in bold navy, a short line in
-ink-soft (both 18 px), a navy arrow, a sand hairline between rows. Calm on
-purpose: Jose turned down big colored tiles. Then Richard's video on
-navy. Band titles are big with a short gold bar under them; text in a band
-uses only the pairs above: navy on cream, sand or white; cream on navy.
+(`InicioSecciones.astro`) asks "¿En qué momento está su familia?" and
+shows the five talks as white cards: the talk's painting, "Charla N" in
+ink-soft capitals, the name in Fraunces, the talk's line in ink-soft, and
+the talk's color as a 6 px edge (left on a phone, where the picture sits
+beside the text; top on a computer, five across with the picture above).
+Then the next session with its button, and white pill links (navy border)
+to the other pages. Then Richard's video on navy. Big colored tiles and a
+plain list were tried and turned down.
 
 Every other page is in bands too (`PaginaContenido.astro`, Jose,
 2026-12-06): the title, its first paragraph and the illustration on navy
