@@ -12,9 +12,9 @@ const p = await pagina('inicio');
 const { Content } = await render(p);
 const img = imagen(p.data.imagen)!;
 const html = htmlDe(p);
-// The home page shows the six stages from recorrido.md: if that page is
-// clinical, the home page carries the clinical note too.
-const clinico = p.data.clinico || (await pagina('recorrido')).data.clinico;
+// The home page shows only page titles from other files (the tiles), no
+// clinical text, so its own clinico setting decides the clinical note.
+const clinico = p.data.clinico;
 // Richard's 62-second video, served by the site itself (public/videos/).
 // preload="none": nothing of it downloads until someone taps play. It is the
 // one file allowed over 300 KB (see .github/site-check.cjs).
@@ -38,6 +38,7 @@ const portadaVideo = await getImage({ src: imagen('/img/video-richard.webp')!, w
       {html !== null ? <article class="prose" set:html={html} /> : <article class="prose"><Content /></article>}
     </div>
   </div>
+  <InicioSecciones />
   <section class="video-inicio" aria-labelledby="titulo-video">
     <h2 id="titulo-video">El programa en video</h2>
     <div class="marco">
@@ -48,7 +49,6 @@ const portadaVideo = await getImage({ src: imagen('/img/video-richard.webp')!, w
     </video>
     </div>
   </section>
-  <InicioSecciones />
   <Introduccion />
 </Base>
 
@@ -126,16 +126,12 @@ const portadaVideo = await getImage({ src: imagen('/img/video-richard.webp')!, w
     position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0;
   }
   .inicio :global(.prose h1 + p) { font-family: var(--font-heading); font-size: 1.5rem; line-height: 1.35; font-style: italic; font-weight: 380; }
-  .inicio :global(.prose ul:last-child) { list-style: none; padding: 0; display: grid; gap: var(--sp-3); margin-top: var(--sp-5); }
-  .inicio :global(.prose ul:last-child a) {
-    display: flex; align-items: center; justify-content: center; min-height: 52px; padding: var(--sp-2) var(--sp-5);
-    border-radius: 999px; font-weight: 700; text-decoration: none; border: 2px solid var(--navy); color: var(--navy);
-  }
-  .inicio :global(.prose ul:last-child li:first-child a) { background: var(--navy); color: var(--cream); }
-  .inicio :global(.prose ul:last-child li) { margin: 0; }
-  /* The video: the first of the home page's full-width bands, in navy. */
-  .video-inicio { background: var(--navy); color: var(--cream); margin-top: var(--sp-6); padding: var(--sp-7) var(--gutter); }
-  .video-inicio > * { max-width: var(--max); margin-inline: auto; }
+  /* The links at the end of inicio.md: the tiles just below open the same
+     pages (and more), so here they would only make the page longer. */
+  .inicio :global(.prose ul:last-child) { display: none; }
+  /* The video: a navy band after the tiles ("Ver el video" jumps to it). */
+  .video-inicio { background: var(--navy); color: var(--cream); padding: var(--sp-7) var(--gutter); }
+  .video-inicio > * { max-width: calc(var(--max) - 2 * var(--gutter)); margin-inline: auto; }
   .video-inicio h2 { margin-block: 0; color: var(--cream); font-size: var(--fs-h1); line-height: 1.1; }
   .video-inicio h2::after { content: ''; display: block; width: 3.5rem; height: 5px; border-radius: 3px; background: var(--gold); margin-top: var(--sp-3); }
   .video-inicio .marco { margin-top: var(--sp-5); }
@@ -157,9 +153,5 @@ const portadaVideo = await getImage({ src: imagen('/img/video-richard.webp')!, w
     .portada > :global(img) { height: auto; min-height: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
     .wrap-texto { padding: 0; }
     .inicio :global(.prose h1) { position: static !important; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; color: var(--navy); font-size: 3.5rem; margin: 0 0 var(--sp-4); }
-    /* Two buttons side by side only when both fit on one line each;
-       otherwise stacked, so no button is taller than its neighbour. */
-    .inicio :global(.prose ul:last-child) { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
-    .inicio :global(.prose ul:last-child li:first-child) { grid-column: 1 / -1; }
   }
 </style>
