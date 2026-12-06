@@ -37,8 +37,10 @@ sesiones:
 - Las sesiones pasadas se ocultan solas; puede borrarlas cuando quiera.
 - Cada fecha muestra dos enlaces: "Agregar al calendario" y "Avisar por
   WhatsApp". Se hacen solos con la fecha, la hora y el lugar que usted
-  escribió. El recordatorio dura una hora; si la sesión dura otra cosa,
+  escribió. El recordatorio dura una hora; si dura más o menos tiempo,
   agregue debajo de `hora` una línea `hora_fin: "11:30"`.
+- Si cambia la hora o el lugar de una sesión ya anunciada, avise a las
+  familias: quien ya la guardó en su calendario conserva los datos viejos.
 
 ## Las preguntas para el equipo
 

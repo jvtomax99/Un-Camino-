@@ -255,7 +255,7 @@ non-clinical, all still `revisado_por_solca: false`:
   código.", "Para imprimir, use la opción «Imprimir» de su navegador. Cada
   afiche sale en su propia hoja." Messages WhatsApp fills in, which the
   family sends as their own words: "Estamos en la etapa 3 de 6 del
-  trasplante: Trasplante." and "Un Camino de Esperanza. Charla 1: Antes
+  camino del trasplante: Trasplante." and "Un Camino de Esperanza. Charla 1: Antes
   del trasplante. Lunes, 15 de marzo de 2027, 10:00. SOLCA Guayaquil."
   (each followed by the link). The calendar reminder's title: "Un Camino
   de Esperanza: charla 1".

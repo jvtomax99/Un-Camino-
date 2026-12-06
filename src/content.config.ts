@@ -60,6 +60,9 @@ const paginas = defineCollection({
               .optional(),
             charlas: z.array(z.number().int().min(1).max(5)).min(1),
             lugar: z.string(),
+          })
+          .refine((s) => !s.hora_fin || s.hora_fin.padStart(5, '0') > s.hora.padStart(5, '0'), {
+            message: 'hora_fin debe ser más tarde que hora.',
           }),
         )
         .nullable()

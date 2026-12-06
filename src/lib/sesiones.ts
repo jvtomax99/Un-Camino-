@@ -44,8 +44,15 @@ export function proximas(sesiones: Sesion[] | null | undefined, charla?: number)
 
 // ---------- Reminders: a calendar file per session ----------
 
-/** "2027-03-15" + "9:00" -> "2027-03-15-0900": the session's file name. */
-export const claveSesion = (s: Sesion) => `${fechaISO(s.fecha)}-${horaOrden(s.hora).replace(':', '')}`;
+/**
+ * The session's file name: date, hour and talk numbers
+ * ("2027-03-15-0900-c12"), so two sessions at the same hour in different
+ * rooms each get their own file.
+ */
+export const claveSesion = (s: Sesion) => `${fechaISO(s.fecha)}-${horaOrden(s.hora).replace(':', '')}-c${s.charlas.join('')}`;
+
+/** [1, 2, 3] -> "1, 2 y 3" */
+export const enLista = (cosas: (string | number)[]) => new Intl.ListFormat('es', { style: 'long', type: 'conjunction' }).format(cosas.map(String));
 
 /** The address of a session's calendar file (give it to ruta()). */
 export const archivoCalendario = (s: Sesion) => `/calendario/sesion-${claveSesion(s)}.ics`;

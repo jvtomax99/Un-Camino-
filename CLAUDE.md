@@ -82,7 +82,8 @@ contact details in the repo's Actions variables, then the TO FILL list in `SPEC.
   least 18 px, tap targets at least 44 px, text only in the contrast pairs
   `DESIGN.md` marks "text". Every page works with JavaScript off (the menu
   is a plain `<details>`; scripts only add the session-date re-check, the
-  video player, the home page's "Ver el video" start (without JavaScript
+  print buttons (without JavaScript the browser's own Print gives the same
+  pages), the video player, the home page's "Ver el video" start (without JavaScript
   a link that jumps to the video) and the intro, which opens by itself
   only for someone opening the site from outside).
 - **Packages**: Astro and the two font packages only

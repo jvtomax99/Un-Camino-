@@ -10,7 +10,7 @@ import IconoWhatsApp from './IconoWhatsApp.astro';
 interface Props { sesion: Sesion; nombres: string[] }
 const { sesion, nombres } = Astro.props;
 const pagina = new URL(ruta('/sesiones'), Astro.site).href;
-const mensaje = `Un Camino de Esperanza. ${nombres.join('; ')}. ${fechaLarga(sesion.fecha)}, ${sesion.hora}. ${sesion.lugar}. ${pagina}`;
+const mensaje = `Un Camino de Esperanza. ${nombres.join('; ')}. ${fechaLarga(sesion.fecha)}, ${sesion.hora}. ${sesion.lugar.trim().replace(/\.+$/, '')}. ${pagina}`;
 ---
 <p class="acciones-sesion">
   <a class="accion" href={ruta(archivoCalendario(sesion))}>

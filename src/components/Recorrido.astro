@@ -13,7 +13,7 @@ const charlas = await charlasOrdenadas();
 // where they are. Nothing is remembered: it is only a link.
 const pagina = new URL(ruta('/recorrido'), Astro.site).href;
 const aviso = (e: Props['etapas'][number], i: number) =>
-  `https://wa.me/?text=${encodeURIComponent(`Estamos en la etapa ${i + 1} de ${etapas.length} del trasplante: ${e.nombre}. ${pagina}#etapa-${i + 1}`)}`;
+  `https://wa.me/?text=${encodeURIComponent(`Estamos en la etapa ${i + 1} de ${etapas.length} del camino del trasplante: ${e.nombre}. ${pagina}#etapa-${i + 1}`)}`;
 const nombre = (n: number) => nombreCorto(charlas.find((c) => c.data.numero === n)?.data.titulo ?? '');
 ---
 <ol class="recorrido">

@@ -17,7 +17,7 @@ const { texto = 'Imprimir', clase = 'boton-secundario' } = Astro.props;
     boton.hidden = false;
     boton.addEventListener('click', async () => {
       const una = boton.closest('.hoja');
-      hojas().forEach((h) => h.classList.toggle('no-imprimir', !!una && h !== una));
+      hojas().forEach((h) => { h.classList.toggle('no-imprimir', !!una && h !== una); h.classList.toggle('sola', h === una); });
       // Pictures further down the page load only when scrolled to: fetch
       // them now, or they would print as empty boxes.
       const fotos = [...document.querySelectorAll<HTMLImageElement>('main img')];
@@ -31,5 +31,5 @@ const { texto = 'Imprimir', clase = 'boton-secundario' } = Astro.props;
   });
   document.querySelectorAll<HTMLElement>('[data-sin-javascript]').forEach((e) => { e.hidden = true; });
   // After printing one sheet, the browser's own Print gives all of them again.
-  window.addEventListener('afterprint', () => hojas().forEach((h) => h.classList.remove('no-imprimir')));
+  window.addEventListener('afterprint', () => hojas().forEach((h) => h.classList.remove('no-imprimir', 'sola')));
 </script>

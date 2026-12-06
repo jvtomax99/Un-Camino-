@@ -484,7 +484,7 @@ button.boton { font-family: inherit; cursor: pointer; }
 @media print {
   @page { margin: 14mm; }
   body { background: #fff; }
-  .skip, .cabecera .nav-movil, .cabecera .nav-escritorio, .pie, .compartir, .solo-pantalla, .entre-charlas, .accion, .acciones-sesion, .mas { display: none !important; }
+  .skip, .cabecera .nav-movil, .cabecera .nav-escritorio, .pie, .compartir, .solo-pantalla, .entre-charlas, .accion, .acciones-sesion, .mas, .pendiente { display: none !important; }
   .punto { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .cabecera { background: none; padding: 0 0 6pt; border-bottom: 1pt solid #12324a; }
   .cabecera .marca { color: #12324a; }

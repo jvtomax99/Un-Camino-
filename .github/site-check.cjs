@@ -117,6 +117,18 @@ for (const [urlPath, info] of pages) {
     if (marked !== drafts) problems.push(`imprimir: ${marked} posters carry the draft line, but ${drafts} of their pages are drafts`);
   }
 }
+// Calendar files (one per session date, none while sesiones.md is empty):
+// the format phones expect, and an end after the start.
+{
+  const dir = path.join(ROOT, 'calendario');
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.ics')) : []) {
+    const raw = fs.readFileSync(path.join(dir, f), 'utf8');
+    if (/[^\r]\n/.test(raw)) problems.push(`calendario/${f}: line ends must be CRLF`);
+    if (raw.split('\r\n').some((l) => Buffer.byteLength(l) > 75)) problems.push(`calendario/${f}: a line is longer than 75 bytes`);
+    const t = (k) => (raw.match(new RegExp(`^${k}:(\\d{8}T\\d{6}Z)`, 'm')) || [])[1];
+    if (!t('DTSTART') || !t('DTEND') || t('DTEND') <= t('DTSTART')) problems.push(`calendario/${f}: needs a start and a later end`);
+  }
+}
 const VIDEO_RICHARD = 'videos/richard.mp4';
 const big = [];
 const walk = (d) => fs.readdirSync(d).forEach((f) => {

@@ -1,10 +1,10 @@
 // One calendar file per session in content/sesiones.md
-// (/calendario/sesion-2027-03-15-1000.ics), linked from "Agregar al
+// (/calendario/sesion-2027-03-15-1000-c12.ics), linked from "Agregar al
 // calendario". Built with the site: nothing runs on a server and nothing
 // about the visitor is stored.
 import type { APIRoute } from 'astro';
 import { pagina, charlasOrdenadas, nombreCorto } from '../../lib/contenido';
-import { claveSesion, calendarioDe, type Sesion } from '../../lib/sesiones';
+import { claveSesion, calendarioDe, enLista, type Sesion } from '../../lib/sesiones';
 import { ruta } from '../../lib/rutas';
 import { SITIO } from '../../config';
 
@@ -20,7 +20,7 @@ export const GET: APIRoute = async ({ props, site }) => {
   const s = props.s as Sesion;
   const charlas = await charlasOrdenadas();
   const titulo = (n: number) => charlas.find((c) => c.data.numero === n)?.data.titulo ?? `Charla ${n}`;
-  const numeros = s.charlas.join(' y ');
+  const numeros = enLista(s.charlas);
   const direccion = new URL(ruta('/sesiones'), site).href;
   const cuerpo = calendarioDe(
     s,
