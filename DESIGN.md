@@ -55,10 +55,11 @@ Never text: gold, coral or teal on cream or white (2.0, 3.4, 4.4).
 ### The home page
 
 Not a long scroll (Jose, 2026-12-06). After the welcome, one sand band
-holds the next session and a grid of tiles (`InicioSecciones.astro`): two
-across on a phone, three on a tablet, five on a computer. Each tile is
-white with navy text, a 5 px top border and a 48 px icon circle in a talk
-color (navy icon on gold, white on the others). Then Richard's video on
+holds the next session and one white panel of rows (`InicioSecciones.astro`),
+one column on a phone, two on a computer. Each row: a 44 px sand circle
+with a navy line icon, the page title in bold navy, a short line in
+ink-soft (both 18 px), a navy arrow, a sand hairline between rows. Calm on
+purpose: Jose turned down big colored tiles. Then Richard's video on
 navy. Band titles are big with a short gold bar under them; text in a band
 uses only the pairs above: navy on cream, sand or white; cream on navy.
 

@@ -1,30 +1,32 @@
 ---
-// The home page below the welcome: the next session, then a grid of tiles,
-// one per part of the site (Jose, 2026-12-06: "The app is a long strip. I
-// don't want that"). Each tile opens its own page, so a family sees every
-// choice on one or two screens instead of scrolling through the whole site.
-// Tile names are the pages' own titles (from content/), so a title Richard
-// changes changes here too. Icons are drawn here: nothing to download.
+// The home page below the welcome: the next session, then one calm list,
+// a row per part of the site (Jose, 2026-12-06: "The app is a long strip"
+// and then, about big tiles, "I don't like the design"). Each row opens its
+// page. Its title is the page's own `titulo` (from content/), so a title
+// Richard changes changes here too; the short line under it is written
+// here (listed in SPEC.md for Richard to check). Icons are drawn here:
+// nothing to download.
 import Sesiones from './Sesiones.astro';
 import { pagina } from '../lib/contenido';
 import { ruta } from '../lib/rutas';
 
 // Order: what a family needs first, then reference, then the people.
-const TEJAS = [
-  { id: 'programa', icono: 'info' },
-  { id: 'charlas', icono: 'charla' },
-  { id: 'recorrido', icono: 'camino' },
-  { id: 'sesiones', icono: 'calendario' },
-  { id: 'materiales', icono: 'libro' },
-  { id: 'preguntas', icono: 'lista' },
-  { id: 'preguntas-frecuentes', icono: 'ayuda' },
-  { id: 'glosario', icono: 'palabras' },
-  { id: 'sobre-richard', icono: 'persona' },
-  { id: 'contacto', icono: 'sobre' },
+// Add, remove or reorder rows here.
+const FILAS = [
+  { id: 'programa', icono: 'info', linea: 'Qué es y para quién' },
+  { id: 'charlas', icono: 'charla', linea: 'Una para cada momento' },
+  { id: 'recorrido', icono: 'camino', linea: 'Las seis etapas' },
+  { id: 'sesiones', icono: 'calendario', linea: 'Fechas y lugares' },
+  { id: 'materiales', icono: 'libro', linea: 'Folleto, lista y tarjeta' },
+  { id: 'preguntas', icono: 'lista', linea: 'Para llevar a la cita' },
+  { id: 'preguntas-frecuentes', icono: 'ayuda', linea: 'Respuestas cortas' },
+  { id: 'glosario', icono: 'palabras', linea: 'Qué significa cada una' },
+  { id: 'sobre-richard', icono: 'persona', linea: 'Quién creó el programa' },
+  { id: 'contacto', icono: 'sobre', linea: 'WhatsApp o correo' },
 ] as const;
 
-const tejas = await Promise.all(
-  TEJAS.map(async (t, i) => ({ ...t, titulo: (await pagina(t.id)).data.titulo, color: (i % 5) + 1 })),
+const filas = await Promise.all(
+  FILAS.map(async (t) => ({ ...t, titulo: (await pagina(t.id)).data.titulo })),
 );
 
 const ICONOS: Record<string, string> = {
@@ -44,14 +46,18 @@ const ICONOS: Record<string, string> = {
   <div class="dentro">
     <Sesiones modo="proxima" />
     <h2 id="s-accesos">¿Qué quiere ver?</h2>
-    <ul class="tejas">
-      {tejas.map((t) => (
-        <li style={`--color: var(--charla-${t.color})`} class={t.color === 3 ? 'claro' : undefined}>
+    <ul class="filas">
+      {filas.map((t) => (
+        <li>
           <a href={ruta(`/${t.id}`)}>
             <span class="icono" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={ICONOS[t.icono]} />
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={ICONOS[t.icono]} />
             </span>
-            <span class="nombre">{t.titulo}</span>
+            <span class="textos">
+              <span class="nombre">{t.titulo}</span>
+              <span class="linea">{t.linea}</span>
+            </span>
+            <svg class="flecha" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
           </a>
         </li>
       ))}
@@ -60,7 +66,8 @@ const ICONOS: Record<string, string> = {
 </section>
 
 <style>
-  /* One sand band: white tiles with navy text (a DESIGN.md text pair). */
+  /* A sand band holding one white panel of rows: navy titles and ink-soft
+     lines on white (DESIGN.md text pairs), hairlines between rows. */
   .accesos { background: var(--sand); padding: var(--sp-6) var(--gutter); margin-top: var(--sp-6); }
   /* same column as the welcome text above */
   .dentro { max-width: calc(var(--max) - 2 * var(--gutter)); margin: 0 auto; }
@@ -68,30 +75,33 @@ const ICONOS: Record<string, string> = {
   h2 { margin: 0 0 var(--sp-4); font-size: var(--fs-h2); line-height: 1.15; }
   h2::after { content: ''; display: block; width: 3.5rem; height: 5px; border-radius: 3px; background: var(--gold); margin-top: var(--sp-3); }
 
-  .tejas { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tejas li { margin: 0; display: flex; }
-  .tejas a {
-    flex: 1; display: flex; flex-direction: column; gap: var(--sp-3);
-    min-height: 8.5rem; padding: var(--sp-4);
-    background: var(--white); color: var(--navy); text-decoration: none;
-    border-radius: var(--radius); box-shadow: var(--shadow); border-top: 5px solid var(--color);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  .filas {
+    list-style: none; margin: 0; padding: 0 var(--sp-4);
+    background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow);
   }
-  .tejas a:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgb(18 50 74 / 0.18); }
-  .tejas a:hover .nombre { text-decoration: underline; }
-  .tejas a:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+  .filas li { margin: 0; border-bottom: 1px solid var(--sand); }
+  .filas li:last-child { border-bottom: 0; }
+  .filas a {
+    display: flex; align-items: center; gap: var(--sp-4);
+    min-height: 72px; padding: var(--sp-3) 0;
+    color: var(--navy); text-decoration: none;
+  }
+  .filas a:hover .nombre { text-decoration: underline; }
+  .filas a:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; border-radius: 6px; }
   .icono {
-    display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
-    background: var(--color); color: var(--white);
+    flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    background: var(--sand); color: var(--navy);
   }
-  .claro .icono { color: var(--navy); }
-  .nombre { font-weight: 700; font-size: var(--fs-body); line-height: 1.25; overflow-wrap: break-word; }
+  .textos { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .nombre { font-weight: 700; font-size: var(--fs-body); line-height: 1.3; }
+  .linea { font-size: var(--fs-body); line-height: 1.35; color: var(--ink-soft); }
+  .flecha { flex: none; color: var(--navy); }
 
-  @media (prefers-reduced-motion: reduce) { .tejas a { transition: none; } .tejas a:hover { transform: none; } }
-  @media (min-width: 40rem) { .tejas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* Computer: two columns of rows in the same panel. */
   @media (min-width: 56rem) {
     .accesos { padding-block: var(--sp-7); }
-    .tejas { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-4); }
+    .filas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-7); padding: 0 var(--sp-5); }
+    .filas li:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
   }
-  @media print { .accesos { background: none; padding: 6mm 0; } .tejas a { box-shadow: none; border: 1px solid var(--navy); } }
+  @media print { .accesos { background: none; padding: 6mm 0; } .filas { box-shadow: none; border: 1px solid var(--navy); } }
 </style>

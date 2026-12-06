@@ -73,11 +73,12 @@ nueva, avise a Jose.
 ## La página de inicio
 
 Debajo de la bienvenida, la página de inicio muestra la próxima sesión y
-diez cuadros, uno por página ("¿Qué quiere ver?"). Cada cuadro lleva el
-título de su página: si cambia el `titulo:` de un archivo, cambia también
-en el cuadro. Los enlaces al final de `inicio.md` no se ven en el inicio,
-porque los cuadros llevan a las mismas páginas. Para agregar o quitar un
-cuadro, avise a Jose.
+una lista de diez filas, una por página ("¿Qué quiere ver?"). Cada fila
+lleva el título de su página: si cambia el `titulo:` de un archivo, cambia
+también en la fila. La línea corta debajo del título no está en `content/`:
+para cambiarla, o para agregar o quitar una fila, avise a Jose. Los enlaces
+al final de `inicio.md` no se ven en el inicio, porque la lista lleva a las
+mismas páginas.
 
 ## Los afiches para imprimir
 
