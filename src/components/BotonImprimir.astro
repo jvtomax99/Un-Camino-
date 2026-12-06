@@ -1,0 +1,35 @@
+---
+// A print button. It needs JavaScript, so it starts hidden and the script
+// shows it; without JavaScript the browser's own Print still gives the same
+// clean pages (the print styles are plain CSS). Inside a .hoja it prints
+// only that sheet.
+interface Props { texto?: string; clase?: string }
+const { texto = 'Imprimir', clase = 'boton-secundario' } = Astro.props;
+---
+<button type="button" class={`boton ${clase} solo-pantalla`} data-imprimir hidden>
+  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-5A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+  {texto}
+</button>
+
+<script>
+  const hojas = () => [...document.querySelectorAll<HTMLElement>('.hoja')];
+  document.querySelectorAll<HTMLButtonElement>('[data-imprimir]').forEach((boton) => {
+    boton.hidden = false;
+    boton.addEventListener('click', async () => {
+      const una = boton.closest('.hoja');
+      hojas().forEach((h) => h.classList.toggle('no-imprimir', !!una && h !== una));
+      // Pictures further down the page load only when scrolled to: fetch
+      // them now, or they would print as empty boxes.
+      const fotos = [...document.querySelectorAll<HTMLImageElement>('main img')];
+      fotos.forEach((f) => { f.loading = 'eager'; });
+      await Promise.race([
+        Promise.all(fotos.map((f) => f.decode().catch(() => {}))),
+        new Promise((listo) => setTimeout(listo, 8000)),
+      ]);
+      window.print();
+    });
+  });
+  document.querySelectorAll<HTMLElement>('[data-sin-javascript]').forEach((e) => { e.hidden = true; });
+  // After printing one sheet, the browser's own Print gives all of them again.
+  window.addEventListener('afterprint', () => hojas().forEach((h) => h.classList.remove('no-imprimir')));
+</script>

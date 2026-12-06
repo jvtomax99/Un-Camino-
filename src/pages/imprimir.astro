@@ -1,0 +1,117 @@
+---
+// Posters for SOLCA staff to print: one for the waiting room and one per
+// talk, each with a QR code to its page (made when the site is built, with
+// the "qrcode" package; nothing extra reaches the visitor's phone). On
+// screen they are cards; on paper each one is a full sheet.
+import QRCode from 'qrcode';
+import Base from '../layouts/Base.astro';
+import PaginaContenido from '../components/PaginaContenido.astro';
+import Ilustracion from '../components/Ilustracion.astro';
+import BotonImprimir from '../components/BotonImprimir.astro';
+import { pagina, charlasOrdenadas } from '../lib/contenido';
+import { imagen } from '../lib/imagenes';
+import { ruta } from '../lib/rutas';
+import { SITIO, TEXTOS } from '../config';
+
+const p = await pagina('imprimir');
+const inicio = await pagina('inicio');
+const charlas = await charlasOrdenadas();
+
+const hojas = await Promise.all(
+  [
+    { titulo: SITIO.nombre, texto: inicio.data.descripcion, imagen: inicio.data.imagen, alt: inicio.data.imagen_alt, destino: '/', revisado: inicio.data.revisado_por_solca, color: 'var(--gold)' },
+    ...charlas.map((c) => ({ titulo: c.data.titulo, texto: c.data.descripcion, imagen: c.data.imagen, alt: c.data.imagen_alt, destino: `/charlas/${c.data.numero}`, revisado: c.data.revisado_por_solca, color: `var(--charla-${c.data.numero})` })),
+  ].map(async (h) => {
+    const direccion = new URL(ruta(h.destino), Astro.site).href;
+    return {
+      ...h,
+      direccion,
+      // Shown under the code, for someone who types it instead.
+      corta: direccion.replace(/^https?:\/\//, '').replace(/\/$/, ''),
+      qr: await QRCode.toString(direccion, { type: 'svg', errorCorrectionLevel: 'M', margin: 0, color: { dark: '#12324a', light: '#ffffff' } }),
+    };
+  }),
+);
+---
+<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico}>
+  <PaginaContenido entrada={p}>
+    <p class="solo-pantalla">
+      <BotonImprimir texto="Imprimir todas las hojas" clase="boton-principal" />
+    </p>
+    <p class="solo-pantalla" data-sin-javascript>Para imprimir, use la opción «Imprimir» de su navegador. Cada afiche sale en su propia hoja.</p>
+    <div class="hojas">
+      {hojas.map((h) => (
+        <article class="hoja" style={`--color: ${h.color}`}>
+          <p class="hoja-marca">
+            <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="27" r="13" fill="#E8A33D"/><path d="M10 56c9-7 16-10 22-17 6 7 13 10 22 17" fill="none" stroke="#12324A" stroke-width="5" stroke-linecap="round"/></svg>
+            {SITIO.nombre}
+          </p>
+          {imagen(h.imagen) && <Ilustracion src={imagen(h.imagen)!} alt={h.alt ?? ''} clase="hoja-imagen" tamanos="(min-width: 64rem) 60rem, 100vw" />}
+          <h2>{h.titulo}</h2>
+          <p class="hoja-texto">{h.texto}</p>
+          <div class="hoja-codigo">
+            <div class="qr" role="img" aria-label={`Código QR que abre la página ${h.titulo}`} set:html={h.qr} />
+            <div>
+              <p class="hoja-instruccion">Abra la cámara de su teléfono y apunte a este código.</p>
+              <p class="hoja-direccion">{h.corta}</p>
+            </div>
+          </div>
+          {!h.revisado && <p class="hoja-borrador">{TEXTOS.borrador}</p>}
+          <p class="solo-pantalla hoja-boton"><BotonImprimir texto="Imprimir esta hoja" /></p>
+        </article>
+      ))}
+    </div>
+  </PaginaContenido>
+</Base>
+
+<style>
+  .hojas { display: grid; gap: var(--sp-5); margin-top: var(--sp-5); }
+  .hoja {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border-top: 6px solid var(--color);
+    padding: var(--sp-4) var(--sp-4) var(--sp-5);
+  }
+  .hoja-marca { display: flex; align-items: center; gap: var(--sp-2); font-family: var(--font-heading); font-weight: 700; margin: 0 0 var(--sp-3); }
+  .hoja :global(.hoja-imagen) { margin: 0 0 var(--sp-3); }
+  .hoja :global(.hoja-imagen img) { width: 100%; height: auto; max-height: 14rem; object-fit: contain; border-radius: var(--radius-sm); }
+  .hoja h2 { font-size: var(--fs-h3); margin: 0 0 var(--sp-2); }
+  .hoja-texto { margin: 0 0 var(--sp-4); }
+  .hoja-codigo { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--sp-4); align-items: center; }
+  .qr :global(svg) { display: block; width: 100%; height: auto; }
+  .hoja-instruccion { margin: 0 0 var(--sp-1); font-weight: 700; }
+  .hoja-direccion { margin: 0; font-size: var(--fs-small); color: var(--ink-soft); overflow-wrap: anywhere; }
+  .hoja-borrador { margin: var(--sp-4) 0 0; padding: var(--sp-2) var(--sp-3); border: 2px dashed var(--coral); border-radius: var(--radius-sm); font-weight: 700; font-size: var(--fs-small); }
+  .hoja-boton { margin: var(--sp-4) 0 0; }
+
+  @media (min-width: 64rem) {
+    .hojas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .hoja { display: flex; flex-direction: column; }
+    .hoja-codigo { margin-top: auto; }
+  }
+
+  /* On paper: only the posters, one per sheet. */
+  @media print {
+    :global(.cabecera), :global(.borrador), :global(.prose) { display: none !important; }
+    :global(.pagina) { padding: 0; }
+    .hojas { display: block; margin: 0; }
+    .hoja {
+      box-shadow: none; border: 0; border-top: 5mm solid var(--color); border-radius: 0;
+      padding: 8mm 4mm 0; text-align: center;
+      break-after: page; break-inside: avoid;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .hoja:last-child { break-after: auto; }
+    .hoja.no-imprimir { display: none; }
+    .hoja-marca { justify-content: center; font-size: 16pt; margin-bottom: 6mm; }
+    .hoja :global(.hoja-imagen) { margin-bottom: 6mm; }
+    .hoja :global(.hoja-imagen img) { max-height: 88mm; width: auto; max-width: 100%; margin: 0 auto; }
+    .hoja h2 { font-size: 32pt; line-height: 1.1; margin-bottom: 4mm; }
+    .hoja-texto { font-size: 17pt; line-height: 1.35; margin: 0 auto 8mm; max-width: 150mm; }
+    .hoja-codigo { grid-template-columns: 58mm minmax(0, 80mm); justify-content: center; gap: 8mm; text-align: left; }
+    .hoja-instruccion { font-size: 17pt; line-height: 1.3; }
+    .hoja-direccion { font-size: 11pt; color: #12324a; }
+    .hoja-borrador { display: inline-block; font-size: 11pt; margin-top: 8mm; }
+  }
+</style>
