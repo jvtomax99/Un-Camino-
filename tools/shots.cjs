@@ -9,7 +9,7 @@ const out = process.argv[3] || 'shots';
 const scale = Number(process.argv[4] || 1);
 const PAGES = ['', 'programa/', 'recorrido/', 'charlas/', 'charlas/1/', 'charlas/2/', 'charlas/3/',
   'charlas/4/', 'charlas/5/', 'sesiones/', 'materiales/', 'equipos-medicos/', 'contacto/',
-  'sobre-richard/', 'limites/'];
+  'sobre-richard/', 'limites/', 'preguntas/', 'imprimir/'];
 const SIZES = [{ name: 'phone', width: 380, height: 800 }, { name: 'desktop', width: 1440, height: 900 }];
 (async () => {
   fs.mkdirSync(out, { recursive: true });

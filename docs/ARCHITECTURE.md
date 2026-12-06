@@ -49,7 +49,11 @@ in `content/`; the code in `src/` turns each file into a page.
 - `src/layouts/Base.astro`: the shared page frame (above).
 - `src/pages/`: one file per address. `index.astro` (Inicio, its own hero
   layout), `programa`, `recorrido`, `sesiones`, `materiales`,
-  `equipos-medicos`, `contacto`, `sobre-richard`, `limites`, `404` (no
+  `equipos-medicos`, `contacto`, `sobre-richard`, `limites`, `preguntas` (questions for the SOLCA team by
+  stage, from the `preguntas` list in `preguntas.md`; prints with room to
+  write), `imprimir` (posters with a QR code for the site and each talk,
+  made at build time with the `qrcode` package; one sheet each on paper),
+  `calendario/[sesion].ics.ts` (one calendar file per session), `404` (no
   canonical link: Pages shows it at any missing address), `sitemap.xml.ts`;
   `charlas/index.astro` (cards) and `charlas/[numero].astro` (one page per
   talk, `/charlas/1` to `/charlas/5`, with previous and next).
@@ -63,9 +67,18 @@ in `content/`; the code in `src/` turns each file into a page.
   - `PaginaContenido.astro`: illustration plus the Markdown text, and a
     slot for extras.
   - `Recorrido.astro`: the six-stage timeline (its own styles inside).
+    Each stage has its own address (`#etapa-1` to `#etapa-6`) and an
+    "Estamos aquí" WhatsApp link naming it; arriving on one outlines it.
   - `Sesiones.astro`: "next session" for one talk, or the full list. Its
     small script re-checks the dates in the visitor's browser (Guayaquil
     time) and hides past ones.
+  - `AccionesSesion.astro`: under a session date, "Agregar al calendario"
+    (the session's `.ics` file) and "Avisar por WhatsApp" (date, time and
+    place prefilled). Plain links.
+  - `BotonImprimir.astro`: a print button (hidden without JavaScript; the
+    browser's own Print gives the same pages). Inside a `.hoja` it prints
+    only that sheet.
+  - `IconoWhatsApp.astro`: the WhatsApp mark.
   - `Introduccion.astro`: the home page's intro (the full-screen
     `<dialog>`, its styles and script). No button opens it (2026-12-03):
     it opens only by itself, when the visitor arrives from outside the
@@ -95,10 +108,11 @@ in `content/`; the code in `src/` turns each file into a page.
     (youtube-nocookie) loads only on tap; without JavaScript it's a link.
 - `src/lib/`: `contenido.ts` (find a page, the talks in order, the video
   ID check), `imagenes.ts`, `sesiones.ts` (today in Guayaquil, Spanish
-  dates, upcoming sessions), `html.ts` (placeholders, and the subfolder
+  dates, upcoming sessions, the calendar file's text), `html.ts` (placeholders, and the subfolder
   added to the content files' links), `rutas.ts`.
 - `src/styles/global.css`: every color, font and size as a variable
-  (`DESIGN.md`), and the shared styles.
+  (`DESIGN.md`), the shared styles, and the print styles (`@media print`:
+  no menu, footer or buttons; `.solo-pantalla` never prints).
 - `public/sonidos/introduccion-2.m4a`: the intro's music (ElevenLabs,
   trimmed and compressed with ffmpeg); `public/videos/intro-*.mp4`: its
   four clips (Runway, slowed to 6.2 s with generated in-between frames

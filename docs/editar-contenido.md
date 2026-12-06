@@ -35,6 +35,25 @@ sesiones:
 - `charlas` son los números de las charlas de esa sesión.
 - Para otra sesión, repita el bloque desde el guion.
 - Las sesiones pasadas se ocultan solas; puede borrarlas cuando quiera.
+- Cada fecha muestra dos enlaces: "Agregar al calendario" y "Avisar por
+  WhatsApp". Se hacen solos con la fecha, la hora y el lugar que usted
+  escribió. El recordatorio dura una hora; si la sesión dura otra cosa,
+  agregue debajo de `hora` una línea `hora_fin: "11:30"`.
+
+## Las preguntas para el equipo
+
+Están en `content/preguntas.md`, agrupadas por etapa. Para cambiar una,
+cambie el texto después del guion. Para agregar una, copie una línea con
+su guion y escriba la nueva (los espacios al inicio importan). Son solo
+preguntas: las respuestas las da el equipo de SOLCA.
+
+## Los afiches para imprimir
+
+La página "Afiches para imprimir" (se llega desde "Para equipos médicos")
+se arma sola: toma el título, la descripción y la ilustración de cada
+charla y les pone su código QR. No hay nada que editar ahí, salvo el texto
+de arriba, en `content/imprimir.md`. Mientras una charla diga
+`revisado_por_solca: false`, su afiche sale con el aviso de "Borrador".
 
 ## Cuando SOLCA apruebe una página
 

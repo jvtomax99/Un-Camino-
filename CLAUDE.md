@@ -88,7 +88,9 @@ contact details in the repo's Actions variables, then the TO FILL list in `SPEC.
 - **Packages**: Astro and the two font packages only
   (`@fontsource-variable/fraunces`, `@fontsource-variable/atkinson-hyperlegible-next`;
   Jose, 2026-12-02), plus `@fontsource/great-vibes` for the intro's
-  handwritten "Esperanza" only.
+  handwritten "Esperanza" only, and `qrcode` (Jose, 2026-12-06) for the
+  posters' QR codes: it runs only while the site builds, nothing of it
+  reaches a phone.
   Anything else: ask Jose first and say why. Playwright is used by the
   checks only and is not in `package.json` (installed in the cloud and in
   CI).
