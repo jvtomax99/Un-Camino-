@@ -464,3 +464,34 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Small actions: calendar, WhatsApp notice, print ---------- */
+
+.accion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  font-weight: 700;
+}
+.accion svg { flex: none; }
+.acciones-sesion { display: flex; flex-wrap: wrap; gap: 0 var(--sp-5); margin: var(--sp-2) 0 0; }
+.sesion-proxima .acciones-sesion { margin-top: var(--sp-2); }
+button.boton { font-family: inherit; cursor: pointer; }
+
+/* ---------- Paper ---------- */
+
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff; }
+  .skip, .cabecera .nav-movil, .cabecera .nav-escritorio, .pie, .compartir, .solo-pantalla, .entre-charlas, .accion, .acciones-sesion, .mas, .pendiente { display: none !important; }
+  .punto { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cabecera { background: none; padding: 0 0 6pt; border-bottom: 1pt solid #12324a; }
+  .cabecera .marca { color: #12324a; }
+  .cabecera .marca path { stroke: #12324a; }
+  a { color: inherit; text-decoration: none; }
+  .ilustracion img { mix-blend-mode: normal; }
+  .etapa, .lista-sesiones > li { box-shadow: none; border: 1pt solid #c9bda8; break-inside: avoid; }
+}
+
+.mas { margin: var(--sp-6) 0 0; }

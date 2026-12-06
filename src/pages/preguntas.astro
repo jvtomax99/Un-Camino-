@@ -1,0 +1,48 @@
+---
+// Questions for the family to take to the SOLCA team, stage by stage
+// (content/preguntas.md). Only questions: the answers come from the team.
+// It prints as a sheet with room to write under each question.
+import Base from '../layouts/Base.astro';
+import PaginaContenido from '../components/PaginaContenido.astro';
+import BotonImprimir from '../components/BotonImprimir.astro';
+import { pagina } from '../lib/contenido';
+import { ruta } from '../lib/rutas';
+const p = await pagina('preguntas');
+const grupos = p.data.preguntas ?? [];
+---
+<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico}>
+  <PaginaContenido entrada={p}>
+    <p class="solo-pantalla"><BotonImprimir texto="Imprimir las preguntas" /></p>
+    <div class="grupos">
+      {grupos.map((g, i) => (
+        <section class="grupo">
+          <h2><span class="numero" aria-hidden="true">{i + 1}</span>{g.etapa}</h2>
+          <ul>
+            {g.lista.map((q) => <li>{q}</li>)}
+          </ul>
+        </section>
+      ))}
+    </div>
+    <p class="solo-pantalla volver"><a class="enlace-solo" href={ruta('/recorrido')}>Ver las seis etapas del camino</a></p>
+  </PaginaContenido>
+</Base>
+
+<style>
+  .grupos { max-width: var(--prose); margin-top: var(--sp-5); display: grid; gap: var(--sp-4); }
+  .grupo { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--sp-4) var(--sp-4) var(--sp-3); }
+  .grupo h2 { font-size: var(--fs-h3); margin: 0 0 var(--sp-3); display: flex; align-items: center; gap: var(--sp-3); }
+  .numero { flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--navy); color: var(--white); display: grid; place-items: center; font-size: 1.125rem; }
+  .grupo ul { list-style: none; margin: 0; padding: 0; }
+  .grupo li { position: relative; padding-left: 2rem; margin-bottom: var(--sp-3); }
+  /* an empty box to tick on paper; decoration on screen */
+  .grupo li::before { content: ''; position: absolute; left: 0; top: 0.2em; width: 1.1rem; height: 1.1rem; border: 2px solid var(--navy); border-radius: 4px; }
+  .volver { margin-top: var(--sp-5); }
+
+  @media print {
+    .grupos { max-width: none; display: block; margin-top: 4mm; }
+    .grupo { box-shadow: none; border-radius: 0; padding: 0; margin: 0 0 5mm; }
+    .grupo h2 { font-size: 15pt; margin-bottom: 2mm; break-after: avoid; }
+    .numero { width: 7mm; height: 7mm; font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .grupo li { font-size: 12pt; margin-bottom: 0; padding-bottom: 7mm; border-bottom: 0.5pt solid #8a8a8a; margin-top: 3mm; break-inside: avoid; }
+  }
+</style>

@@ -14,6 +14,8 @@
 //     itself, arriving from outside the site: from inside nothing of it
 //     downloads; "Saltar" and Esc close it and the focus lands on the video
 //     button; its pictures and music exist.
+//  4. The posters page: one QR code per poster, and the draft line on
+//     every poster whose page is still a draft.
 //  Every published file (pictures, music, everything) is under 300 KB,
 //  except Richard's home-page video (under 10 MB, preload="none").
 // The site is served from a subfolder like GitHub Pages does (BASE, default
@@ -99,6 +101,34 @@ for (const [urlPath, info] of pages) {
   if (/<form\b/i.test(html)) problems.push(`${tag}: has a form (v1 has no forms)`);
   if (/\[PENDIENTE/.test(html) && !/class="pendiente"/.test(html)) problems.push(`${tag}: [PENDIENTE] text not marked as a placeholder`);
 }
+// The posters page: one QR code per sheet (the home page and each talk),
+// and each sheet whose page is still a draft says so on the sheet itself.
+{
+  const f = path.join(ROOT, 'imprimir', 'index.html');
+  if (fs.existsSync(f)) {
+    const html = fs.readFileSync(f, 'utf8');
+    const hojas = html.split(/<article class="hoja"/).slice(1);
+    const esCharla = (p) => /charlas\/\d+\/$/.test(p);
+    const charlas = [...pages.keys()].filter(esCharla).length;
+    if (hojas.length !== charlas + 1) problems.push(`imprimir: ${hojas.length} posters, expected ${charlas + 1} (the site and each talk)`);
+    hojas.forEach((h, i) => { if (!/class="qr"[^>]*>\s*<svg/.test(h)) problems.push(`imprimir: poster ${i + 1} has no QR code`); });
+    const drafts = [pages.get(BASE), ...[...pages].filter(([p]) => esCharla(p)).map(([, v]) => v)].filter((v) => v && v.revisado === 'false').length;
+    const marked = hojas.filter((h) => h.includes(BANNER)).length;
+    if (marked !== drafts) problems.push(`imprimir: ${marked} posters carry the draft line, but ${drafts} of their pages are drafts`);
+  }
+}
+// Calendar files (one per session date, none while sesiones.md is empty):
+// the format phones expect, and an end after the start.
+{
+  const dir = path.join(ROOT, 'calendario');
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.ics')) : []) {
+    const raw = fs.readFileSync(path.join(dir, f), 'utf8');
+    if (/[^\r]\n/.test(raw)) problems.push(`calendario/${f}: line ends must be CRLF`);
+    if (raw.split('\r\n').some((l) => Buffer.byteLength(l) > 75)) problems.push(`calendario/${f}: a line is longer than 75 bytes`);
+    const t = (k) => (raw.match(new RegExp(`^${k}:(\\d{8}T\\d{6}Z)`, 'm')) || [])[1];
+    if (!t('DTSTART') || !t('DTEND') || t('DTEND') <= t('DTSTART')) problems.push(`calendario/${f}: needs a start and a later end`);
+  }
+}
 const VIDEO_RICHARD = 'videos/richard.mp4';
 const big = [];
 const walk = (d) => fs.readdirSync(d).forEach((f) => {
@@ -161,7 +191,7 @@ let chromium;
 try { ({ chromium } = require('playwright')); } catch { console.log('(Playwright not installed: browser part skipped)'); }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
-  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain', '.m4a': 'audio/mp4', '.mp4': 'video/mp4', '.json': 'application/json' };
+  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain', '.m4a': 'audio/mp4', '.mp4': 'video/mp4', '.json': 'application/json', '.ics': 'text/calendar; charset=utf-8' };
 const server = http.createServer((req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]);
   if (!u.startsWith(BASE)) { res.writeHead(404); return res.end(); }

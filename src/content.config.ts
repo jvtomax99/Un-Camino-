@@ -52,11 +52,24 @@ const paginas = defineCollection({
             hora: z
               .string({ message: 'La hora va entre comillas, por ejemplo "10:00".' })
               .regex(/^\d{1,2}:\d{2}$/, 'La hora se escribe así: "10:00" o "15:30".'),
+            // Optional: when the session ends. Without it the calendar
+            // reminder lasts one hour.
+            hora_fin: z
+              .string({ message: 'La hora va entre comillas, por ejemplo "11:30".' })
+              .regex(/^\d{1,2}:\d{2}$/, 'La hora se escribe así: "11:30".')
+              .optional(),
             charlas: z.array(z.number().int().min(1).max(5)).min(1),
             lugar: z.string(),
+          })
+          .refine((s) => !s.hora_fin || s.hora_fin.padStart(5, '0') > s.hora.padStart(5, '0'), {
+            message: 'hora_fin debe ser más tarde que hora.',
           }),
         )
         .nullable()
+        .optional(),
+      // preguntas.md: questions for the family to take to the SOLCA team.
+      preguntas: z
+        .array(z.object({ etapa: z.string(), lista: z.array(z.string().min(1)).min(1) }))
         .optional(),
     })
     .refine(conAlt, mensajeAlt),

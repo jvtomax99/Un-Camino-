@@ -81,6 +81,44 @@ broken to the medical teams).
 - Done when: with the real ID, tapping play starts the video and nothing
   loads from YouTube before that. Not verified yet: the ID is TO FILL.
 
+### "Estamos aquí" (2026-12-06)
+Each stage on El camino del paciente has its own address and a WhatsApp
+link whose message names the stage, so a caregiver can tell relatives
+where they are. Nothing is remembered. The WhatsApp preview shows the
+journey page's picture, not one per stage.
+- Done when: tapping "Estamos aquí" on stage 3 opens WhatsApp with a
+  message naming Trasplante, and its link opens the journey with that
+  stage outlined. ✅ 2026-12-06 in the test browser; not yet on a phone.
+
+### Session reminders (2026-12-06)
+Every session date (Sesiones and the talk pages) has "Agregar al
+calendario" (a calendar file made at build time, Guayaquil time, one hour
+unless `hora_fin` says otherwise) and "Avisar por WhatsApp" (talks, date,
+time, place and link prefilled). Nothing stored, works without JavaScript.
+- Done when: a date in `sesiones.md` gets both links, and the calendar
+  file opens in a phone's calendar at the right local time. ✅ 2026-12-06
+  for the links and the file's contents (made-up dates, put back to
+  empty); opening it on a real phone: not verified.
+
+### Posters with QR codes (2026-12-06)
+"Afiches para imprimir" (linked from Para equipos médicos): one poster
+for the site and one per talk, each with its watercolor, title,
+description and a QR code to its page. On paper each is one sheet. A
+poster whose page is still a draft carries the draft line.
+- Done when: the page prints six single sheets and each code opens its
+  page. Six single sheets: ✅ 2026-12-06 (printed to PDF). The codes
+  opening their pages: not verified (no code reader in the cloud
+  session); Jose scans one with his phone.
+
+### Questions for the team (2026-12-06)
+"Preguntas para su equipo" (linked from El camino del paciente):
+practical questions by stage to take to the appointment, from
+`content/preguntas.md`; it prints with room to write. Only questions; no
+answers, no box to type in, nothing saved. Medical questions wait for
+SOLCA (`[PENDIENTE]` box).
+- Done when: the page lists the questions by stage and prints cleanly.
+  ✅ 2026-12-06
+
 ### The intro on the home page
 Since 2026-12-03 (Jose: "I don't want the comenzar video button", "I
 want the intro only when the app is opened") there is no button for the
@@ -207,6 +245,20 @@ non-clinical, all still `revisado_por_solca: false`:
 - Speaks for the program: the heading "El programa en video" (Para
   equipos médicos and, with Richard's video, Inicio) and the WhatsApp message Contacto fills in, "Hola,
   quisiera información sobre Un Camino de Esperanza."
+- Added 2026-12-06 (four features). `content/preguntas.md`: all of it,
+  the eighteen questions included (practical only: who to call, what to
+  bring, visits). `content/imprimir.md`: all of it. Labels: "Estamos aquí:
+  avisar a la familia", "Agregar al calendario", "Avisar por WhatsApp",
+  "Preguntas para su equipo", "Imprimir las preguntas", "Ver las seis
+  etapas del camino", "Afiches para imprimir", "Imprimir todas las hojas",
+  "Imprimir esta hoja", "Abra la cámara de su teléfono y apunte a este
+  código.", "Para imprimir, use la opción «Imprimir» de su navegador. Cada
+  afiche sale en su propia hoja." Messages WhatsApp fills in, which the
+  family sends as their own words: "Estamos en la etapa 3 de 6 del
+  camino del trasplante: Trasplante." and "Un Camino de Esperanza. Charla 1: Antes
+  del trasplante. Lunes, 15 de marzo de 2027, 10:00. SOLCA Guayaquil."
+  (each followed by the link). The calendar reminder's title: "Un Camino
+  de Esperanza: charla 1".
 - Added 2026-12-03 (the home painting's button): "Ver el video", "El
   programa en un minuto". (The intro's "Comenzar" and "Introducción con
   música, 30 segundos" are gone.)
