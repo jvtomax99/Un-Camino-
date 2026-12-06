@@ -15,6 +15,11 @@ código.
    salvo lo que se explica aquí.
 4. Abajo, toque "Commit changes". Escriba en una línea qué cambió.
 
+Cada página se muestra en secciones de color. El título y el primer
+párrafo debajo de él van arriba, sobre azul. Cada línea que empieza con
+`## ` abre una sección nueva. Usted no tiene que hacer nada más: escriba
+el texto como siempre.
+
 Si Jose le pidió trabajar en una rama, elija "Create a new branch" al
 guardar, y avísele.
 

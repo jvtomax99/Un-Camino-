@@ -131,7 +131,9 @@ headings and link labels are new. Since Jose's "I want the website to have
 multiple sectional part" (2026-12-06) each part of the home page is a
 full-width band with its own background (navy, cream, sand, white), the
 stages are cards (no strip), and Richard's band shows his picture (the
-cover of his video). A page that shows text from a clinical
+cover of his video). Since "Make the other pages sectional too" (Jose,
+2026-12-06) every other page is in bands as well: the title on navy, then
+one band per heading; no words changed. A page that shows text from a clinical
 page (the stages, the questions) carries the clinical note too.
 - Done when: the home page shows every section at 380 px and 1440 px, a
   talk page shows its stages and questions, and an edit in a content file

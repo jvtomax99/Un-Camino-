@@ -1,18 +1,53 @@
 ---
-// A page built from one Markdown file: its illustration (if it names one),
-// its text exactly as written, and room for extras below (slot).
+// A page built from one Markdown file, laid out as full-width bands (Jose,
+// 2026-12-06: every page in sections, like the home page):
+//  1. a navy title band: the page's title, its first paragraph and its
+//     illustration (if the file names one);
+//  2. the rest of the text exactly as written, one band per "## " heading,
+//     cream and sand in turn;
+//  3. the page's extras (slot) in one more band. A page whose extras are
+//     several parts passes bandasPropias and writes its own
+//     <section class="banda ...">s (classes in global.css).
 import { render } from 'astro:content';
 import { imagen } from '../lib/imagenes';
 import Ilustracion from './Ilustracion.astro';
 import { htmlDe } from '../lib/html';
-interface Props { entrada: any; clase?: string }
-const { entrada, clase = '' } = Astro.props;
+interface Props { entrada: any; clase?: string; bandasPropias?: boolean }
+const { entrada, clase = '', bandasPropias = false } = Astro.props;
 const { Content } = await render(entrada);
 const img = imagen(entrada.data.imagen);
 const html = htmlDe(entrada);
+
+// The title band takes the h1 and the paragraph right after it (never a
+// [PENDIENTE] placeholder); everything else is split at each h2.
+const cabeza = html?.match(/^\s*(<h1[^>]*>[\s\S]*?<\/h1>\s*(?:<p>[\s\S]*?<\/p>)?)/)?.[1] ?? '';
+const resto = html ? html.slice(html.indexOf(cabeza) + cabeza.length) : '';
+const partes = resto.split(/(?=<h2[\s>])/).map((s) => s.trim()).filter(Boolean);
+const COLORES = ['b-crema', 'b-arena'];
+const color = (i: number) => COLORES[i % COLORES.length];
+const hayExtras = Astro.slots.has('default');
 ---
-<div class={`wrap pagina ${img ? 'con-imagen' : ''} ${clase}`}>
-  {img && <Ilustracion src={img} alt={entrada.data.imagen_alt} prioridad />}
-  {html !== null ? <article class="prose" set:html={html} /> : <article class="prose"><Content /></article>}
-  <div class="extras"><slot /></div>
-</div>
+{html === null ? (
+  <div class={`wrap pagina ${img ? 'con-imagen' : ''} ${clase}`}>
+    {img && <Ilustracion src={img} alt={entrada.data.imagen_alt} prioridad />}
+    <article class="prose"><Content /></article>
+    <div class="extras"><slot /></div>
+  </div>
+) : (
+  <div class={`pagina-bandas ${clase}`}>
+    <header class="banda b-azul portada-pagina">
+      <div class={`banda-dentro ${img ? 'con-imagen' : ''}`}>
+        {img && <Ilustracion src={img} alt={entrada.data.imagen_alt} prioridad />}
+        <div class="prose" set:html={cabeza} />
+      </div>
+    </header>
+    {partes.map((parte, i) => (
+      <section class={`banda ${color(i)}`}>
+        <div class="banda-dentro"><div class="prose" set:html={parte} /></div>
+      </section>
+    ))}
+    {hayExtras && (bandasPropias
+      ? <slot />
+      : <section class={`banda ${color(partes.length)}`}><div class="banda-dentro extras"><slot /></div></section>)}
+  </div>
+)}

@@ -60,6 +60,11 @@ parts read as separate. Titles are h1-size with a short gold bar under
 them. Text in a band uses only the pairs above: navy on cream, sand or
 white; cream on navy. Cards on a navy band are white with navy text.
 
+Every other page is in bands too (`PaginaContenido.astro`, Jose,
+2026-12-06): the title, its first paragraph and the illustration on navy
+(the picture in a white frame), then one band per heading, cream and sand
+in turn. Boxes on a sand band (a session date, an empty notice) are white.
+
 ### One color per talk
 
 Used for the stripe on each talk card, the bar beside "Próxima sesión"
