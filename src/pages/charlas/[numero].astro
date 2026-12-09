@@ -26,7 +26,7 @@ const grupos = (preguntas.data.preguntas ?? []).filter((g) => etapas.some((e) =>
 const clinico = c.data.clinico || (etapas.length > 0 && recorrido.data.clinico) || (grupos.length > 0 && preguntas.data.clinico);
 ---
 <Base titulo={c.data.titulo} descripcion={c.data.descripcion} revisado={c.data.revisado_por_solca} clinico={clinico} imagen={imagen(c.data.imagen)} imagenAlt={c.data.imagen_alt}>
-  <PaginaContenido entrada={c} bandasPropias>
+  <PaginaContenido entrada={c} bandasPropias charla={c.data.numero}>
     {etapas.length > 0 && (
       <section class="banda b-azul en-el-camino" style={`--color: var(--charla-${c.data.numero})`}>
         <div class="banda-dentro">
@@ -59,8 +59,8 @@ const clinico = c.data.clinico || (etapas.length > 0 && recorrido.data.clinico) 
       <div class="banda-dentro">
         <Sesiones modo="proxima" charla={c.data.numero} />
         <nav class="entre-charlas" aria-label="Otras charlas">
-          {anterior ? <a href={ruta(`/charlas/${anterior.data.numero}`)}><span>Anterior</span>{nombreCorto(anterior.data.titulo)}</a> : <span></span>}
-          {siguiente ? <a href={ruta(`/charlas/${siguiente.data.numero}`)} class="sig"><span>Siguiente</span>{nombreCorto(siguiente.data.titulo)}</a> : <a href={ruta('/charlas')} class="sig"><span>Volver</span>Las cinco charlas</a>}
+          {anterior ? <a href={ruta(`/charlas/${anterior.data.numero}`)} style={`--color: var(--charla-${anterior.data.numero})`}><span>Anterior</span>{nombreCorto(anterior.data.titulo)}</a> : <span></span>}
+          {siguiente ? <a href={ruta(`/charlas/${siguiente.data.numero}`)} class="sig" style={`--color: var(--charla-${siguiente.data.numero})`}><span>Siguiente</span>{nombreCorto(siguiente.data.titulo)}</a> : <a href={ruta('/charlas')} class="sig" style="--color: var(--line)"><span>Volver</span>Las cinco charlas</a>}
         </nav>
       </div>
     </section>
@@ -76,9 +76,9 @@ const clinico = c.data.clinico || (etapas.length > 0 && recorrido.data.clinico) 
   .banda :global(.sesion-proxima) { margin-top: 0; }
   .para-preguntar ul { margin: 0; padding-left: 1.3em; }
   .para-preguntar li { margin-bottom: var(--sp-2); }
-  .para-preguntar li::marker { color: var(--teal); }
+  .para-preguntar li::marker { color: var(--acento, var(--teal)); }
   .entre-charlas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--sp-3); margin-top: var(--sp-6); max-width: var(--prose); }
-  .entre-charlas a { display: flex; flex-direction: column; min-height: var(--tap); padding: var(--sp-3) var(--sp-4); background: var(--white); border-radius: var(--radius-sm); box-shadow: var(--shadow); font-weight: 700; text-decoration: none; color: var(--navy); }
+  .entre-charlas a { display: flex; flex-direction: column; min-height: var(--tap); padding: var(--sp-3) var(--sp-4); background: var(--white); border-radius: var(--radius-sm); box-shadow: var(--shadow); border-top: 5px solid var(--color, var(--line)); font-weight: 700; text-decoration: none; color: var(--navy); }
   .entre-charlas a span { font-size: var(--fs-small); font-weight: 600; color: var(--ink-soft); }
   .entre-charlas .sig { text-align: right; }
 </style>

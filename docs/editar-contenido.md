@@ -108,6 +108,10 @@ Las imágenes están en `content/img/`. Para usar una nueva, súbala ahí
 `imagen: /img/nombre.webp` y, debajo, `imagen_alt:` con una descripción
 corta de lo que se ve.
 
+En `content/recorrido.md` cada etapa tiene su propia pintura: las mismas dos
+líneas (`imagen:` e `imagen_alt:`) debajo de `charla:`, con la misma
+sangría. Si las borra, la etapa se muestra sin pintura.
+
 ## La introducción de la página de inicio
 
 Cuando alguien abre el sitio desde afuera (un enlace de WhatsApp, el

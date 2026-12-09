@@ -12,8 +12,11 @@ import { render } from 'astro:content';
 import { imagen } from '../lib/imagenes';
 import Ilustracion from './Ilustracion.astro';
 import { htmlDe } from '../lib/html';
-interface Props { entrada: any; clase?: string; bandasPropias?: boolean }
-const { entrada, clase = '', bandasPropias = false } = Astro.props;
+// charla: a talk's own page. Its title band takes the talk's color (soft,
+// with navy text) and the bars under headings and the bullets follow it.
+interface Props { entrada: any; clase?: string; bandasPropias?: boolean; charla?: number }
+const { entrada, clase = '', bandasPropias = false, charla } = Astro.props;
+const tono = charla ? `--color: var(--charla-${charla}); --suave: var(--charla-${charla}-suave); --acento: var(--charla-${charla})` : undefined;
 const { Content } = await render(entrada);
 const img = imagen(entrada.data.imagen);
 const html = htmlDe(entrada);
@@ -34,8 +37,8 @@ const hayExtras = Astro.slots.has('default');
     <div class="extras"><slot /></div>
   </div>
 ) : (
-  <div class={`pagina-bandas ${clase}`}>
-    <header class="banda b-azul portada-pagina">
+  <div class={`pagina-bandas ${clase}`} style={tono}>
+    <header class={`banda ${charla ? 'b-charla' : 'b-azul'} portada-pagina`}>
       <div class={`banda-dentro ${img ? 'con-imagen' : ''}`}>
         {img && <Ilustracion src={img} alt={entrada.data.imagen_alt} prioridad />}
         <div class="prose" set:html={cabeza} />

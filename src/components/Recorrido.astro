@@ -4,8 +4,11 @@
 // Each stage links to the talk that covers it (etapas in content/recorrido.md).
 import { charlasOrdenadas, nombreCorto } from '../lib/contenido';
 import { ruta } from '../lib/rutas';
+import { imagen } from '../lib/imagenes';
 import IconoWhatsApp from './IconoWhatsApp.astro';
-interface Props { etapas: { nombre: string; cuando: string; texto: string; charla: number }[] }
+import Ilustracion from './Ilustracion.astro';
+// imagen: the stage's painting (optional), named in content/recorrido.md.
+interface Props { etapas: { nombre: string; cuando: string; texto: string; charla: number; imagen?: string; imagen_alt?: string }[] }
 const { etapas } = Astro.props;
 const charlas = await charlasOrdenadas();
 // "Estamos aquí": every stage has its own address (#etapa-3) and a WhatsApp
@@ -21,6 +24,8 @@ const nombre = (n: number) => nombreCorto(charlas.find((c) => c.data.numero === 
     <li id={`etapa-${i + 1}`} style={`--color: var(--charla-${e.charla})`}>
       <span class="punto" aria-hidden="true">{i + 1}</span>
       <div class="etapa">
+        {e.imagen && <Ilustracion src={imagen(e.imagen)!} alt={e.imagen_alt ?? ''} clase="pintura" tamanos="(min-width: 64rem) 21rem, 100vw" />}
+        <div class="texto">
         <p class="cuando">{e.cuando}</p>
         <h2>{e.nombre}</h2>
         <p>{e.texto}</p>
@@ -30,6 +35,7 @@ const nombre = (n: number) => nombreCorto(charlas.find((c) => c.data.numero === 
             <IconoWhatsApp />
             Estamos aquí: avisar a la familia
           </a>
+        </div>
         </div>
       </div>
     </li>
@@ -81,8 +87,11 @@ const nombre = (n: number) => nombreCorto(charlas.find((c) => c.data.numero === 
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     border-top: 5px solid var(--color);
-    padding: var(--sp-3) var(--sp-4) var(--sp-4);
+    overflow: hidden;
   }
+  .texto { padding: var(--sp-3) var(--sp-4) var(--sp-4); }
+  .etapa :global(.pintura) { margin: 0; }
+  .etapa :global(.pintura img) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; mix-blend-mode: normal; border-radius: 0; }
   .etapa h2 { font-size: var(--fs-h3); margin: 0 0 var(--sp-1); }
   .etapa p { margin: 0 0 var(--sp-2); }
   .cuando { font-size: var(--fs-small); font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; }
@@ -101,6 +110,7 @@ const nombre = (n: number) => nombreCorto(charlas.find((c) => c.data.numero === 
     /* the end of each row: no path running off to the right */
     .recorrido li:nth-child(3n)::before { display: none; }
     .etapa { height: 100%; display: flex; flex-direction: column; }
+    .texto { flex: 1; display: flex; flex-direction: column; }
     .enlaces { margin-top: auto; }
   }
 </style>
