@@ -42,7 +42,10 @@ const paginas = defineCollection({
             cuando: z.string(),
             texto: z.string(),
             charla: z.number().int().min(1).max(5),
-          }),
+            // Optional: the stage's painting on El camino del paciente.
+            imagen: z.string().optional(),
+            imagen_alt: z.string().optional(),
+          }).refine(conAlt, mensajeAlt),
         )
         .optional(),
       sesiones: z

@@ -79,7 +79,8 @@ in `content/`; the code in `src/` turns each file into a page.
     own bands in the slot (the talk pages do). The band classes (`.banda`,
     `.banda-dentro`, `.b-crema`, `.b-arena`, `.b-blanca`, `.b-azul`) are in
     `global.css`.
-  - `Recorrido.astro`: the six-stage timeline (its own styles inside).
+  - `Recorrido.astro`: the six-stage timeline, each stage with its
+    painting (`imagen` per stage in `recorrido.md`; its own styles inside).
     Each stage has its own address (`#etapa-1` to `#etapa-6`) and an
     "Estamos aquí" WhatsApp link naming it; arriving on one opens the page at that stage.
   - `Sesiones.astro`: "next session" for one talk, or the full list. Its

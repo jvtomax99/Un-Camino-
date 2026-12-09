@@ -69,6 +69,20 @@ Every other page is in bands too (`PaginaContenido.astro`, Jose,
 (the picture in a white frame), then one band per heading, cream and sand
 in turn. Boxes on a sand band (a session date, an empty notice) are white.
 
+### A talk's own page, and the paintings inside (Jose, 2026-12-09)
+
+Each talk's page wears its color: the title band is the talk's color mixed
+into cream (`--charla-N-suave`: `#bed2d1`, `#d4c8d9`, `#f4d7ab`, `#f1cbbd`,
+`#ccd0ce`) with an 8 px edge in the full color below it, and the bars under
+headings, the bullets and the top of the "Anterior" and "Siguiente" cards
+follow the talk colors. Navy is the only text on those soft bands (8.3 to
+9.6); never links in teal or ink-soft labels there. Every other page keeps
+its navy title band.
+
+On El camino del paciente each stage's card opens with a painting (named
+per stage in `content/recorrido.md`), so the six stages read as one family's
+story. Contacto and Próximas sesiones have a painting in their title band.
+
 ### One color per talk
 
 Used for the stripe on each talk card, the bar beside "Próxima sesión"

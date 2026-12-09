@@ -32,6 +32,12 @@
   --charla-3: var(--gold);
   --charla-4: var(--coral);
   --charla-5: var(--navy);
+  /* each talk's color mixed into cream: the title band of its page (navy text only) */
+  --charla-1-suave: #bed2d1;
+  --charla-2-suave: #d4c8d9;
+  --charla-3-suave: #f4d7ab;
+  --charla-4-suave: #f1cbbd;
+  --charla-5-suave: #ccd0ce;
 
   --font-heading: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
   --font-body: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -288,7 +294,7 @@ main:focus { outline: none; }
 .prose { max-width: var(--prose); }
 .prose ul, .prose ol { padding-left: 1.3em; }
 .prose li { margin-bottom: var(--sp-2); }
-.prose li::marker { color: var(--teal); }
+.prose li::marker { color: var(--acento, var(--teal)); }
 .prose ol li::marker { font-weight: 700; }
 .prose h1 + p { font-size: var(--fs-lead); line-height: 1.5; }
 /* A link alone on its line gets a full-size tap area */
@@ -548,13 +554,17 @@ button.boton { font-family: inherit; cursor: pointer; }
 .b-crema { background: var(--cream); }
 .b-arena { background: var(--sand); }
 .b-blanca { background: var(--white); }
-.b-azul { background: var(--navy); color: var(--cream); }
+.b-azul { background: var(--navy); color: var(--cream); --acento: var(--gold); }
+/* A talk's own page: its color, soft, behind the title (navy text only),
+   and at full strength as the band's lower edge. */
+.b-charla { background: var(--suave); color: var(--navy); border-bottom: 8px solid var(--color); }
+.b-charla a:not(.boton):not(.cubre) { color: var(--navy); }
 .b-azul :focus-visible { outline-color: var(--gold); }
 .b-azul a:not(.boton):not(.cubre) { color: var(--cream); }
 .b-azul h1, .b-azul h2 { color: var(--cream); }
 /* a short sunrise-gold bar under a band's title */
 .banda h1::after, .banda .prose > h2:first-child::after, .banda h2.titulo-banda::after {
-  content: ''; display: block; width: 3.5rem; height: 5px; border-radius: 3px; background: var(--gold); margin-top: var(--sp-3);
+  content: ''; display: block; width: 3.5rem; height: 5px; border-radius: 3px; background: var(--acento, var(--gold)); margin-top: var(--sp-3);
 }
 .banda .prose > h2:first-child, .banda h2.titulo-banda { font-size: var(--fs-h2); margin: 0 0 var(--sp-4); }
 /* quiet boxes sit on white when their band is sand */
@@ -565,6 +575,7 @@ button.boton { font-family: inherit; cursor: pointer; }
 .portada-pagina .prose p { font-size: var(--fs-lead); line-height: 1.5; margin: 0; }
 .portada-pagina .ilustracion { margin: 0 0 var(--sp-5); }
 .portada-pagina .ilustracion img { mix-blend-mode: normal; background: var(--white); box-shadow: 0 12px 40px rgb(0 0 0 / 0.3); }
+.b-charla .ilustracion img { box-shadow: 0 10px 30px rgb(18 50 74 / 0.18); }
 .pagina-bandas .extras > :first-child { margin-top: 0; }
 /* after the last band: the next step and the share button */
 .pagina-bandas ~ .wrap .siguiente-paso { margin-top: var(--sp-6); }
@@ -577,7 +588,7 @@ button.boton { font-family: inherit; cursor: pointer; }
 }
 
 @media print {
-  .banda { padding: 5mm 0; background: none; color: inherit; }
+  .banda { padding: 5mm 0; background: none; color: inherit; border: 0; }
   .b-azul h1, .b-azul h2 { color: inherit; }
   .portada-pagina .ilustracion img { box-shadow: none; }
 }

@@ -1,6 +1,8 @@
 ---
 titulo: Próximas sesiones
 descripcion: Fechas y lugares de las próximas charlas en Guayaquil.
+imagen: /img/intro-familia-2.webp
+imagen_alt: Acuarela de una familia caminando de la mano por un pasillo luminoso del hospital.
 clinico: false
 revisado_por_solca: false
 sesiones: []
