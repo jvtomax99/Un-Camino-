@@ -318,6 +318,10 @@ non-clinical, all still `revisado_por_solca: false`:
 - Speaks for the program: the heading "El programa en video" (Para
   equipos médicos and, with Richard's video, Inicio) and the WhatsApp message Contacto fills in, "Hola,
   quisiera información sobre Un Camino de Esperanza."
+- Added 2026-12-09 (print buttons): "Preparando…" while the pictures
+  load, and the message shown when a browser will not print: "Este
+  navegador no abrió la impresión. Abra esta página en Chrome o Safari (en
+  el menú, "Abrir en el navegador") y allí toque Imprimir."
 - Added 2026-12-09 (review packet). `content/revision.md`: its title,
   description and two short paragraphs. Labels in `src/pages/revision.astro`:
   "Imprimir el documento", "Generado el ...", "páginas", "contenidos por

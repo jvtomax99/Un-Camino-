@@ -8,14 +8,26 @@ const { texto = 'Imprimir', clase = 'boton-secundario' } = Astro.props;
 ---
 <button type="button" class={`boton ${clase} solo-pantalla`} data-imprimir hidden>
   <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-5A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-  {texto}
+  <span data-rotulo>{texto}</span>
 </button>
+<span class="aviso-imprimir solo-pantalla" data-aviso-imprimir role="status" hidden>
+  Este navegador no abrió la impresión. Abra esta página en Chrome o Safari (en el menú, "Abrir en el navegador") y allí toque Imprimir.
+</span>
 
 <script>
   const hojas = () => [...document.querySelectorAll<HTMLElement>('.hoja')];
   document.querySelectorAll<HTMLButtonElement>('[data-imprimir]').forEach((boton) => {
     boton.hidden = false;
+    const rotulo = boton.querySelector<HTMLElement>('[data-rotulo]');
+    const aviso = boton.nextElementSibling?.matches('[data-aviso-imprimir]') ? (boton.nextElementSibling as HTMLElement) : null;
+    const texto = rotulo?.textContent ?? '';
     boton.addEventListener('click', async () => {
+      if (boton.disabled) return;
+      // Say at once that the tap was heard: on mobile data the pictures can
+      // take a few seconds before the print window opens.
+      boton.disabled = true;
+      if (rotulo) rotulo.textContent = 'Preparando…';
+      if (aviso) aviso.hidden = true;
       const una = boton.closest('.hoja');
       hojas().forEach((h) => { h.classList.toggle('no-imprimir', !!una && h !== una); h.classList.toggle('sola', h === una); });
       // Pictures further down the page load only when scrolled to: fetch
@@ -24,12 +36,30 @@ const { texto = 'Imprimir', clase = 'boton-secundario' } = Astro.props;
       fotos.forEach((f) => { f.loading = 'eager'; });
       await Promise.race([
         Promise.all(fotos.map((f) => f.decode().catch(() => {}))),
-        new Promise((listo) => setTimeout(listo, 8000)),
+        new Promise((listo) => setTimeout(listo, 4000)),
       ]);
-      window.print();
+      // Browsers inside other apps (WhatsApp, Gmail, Facebook) ignore
+      // window.print() without a word. A real print window always sends
+      // "beforeprint"; if none came, tell the person what to do instead.
+      let abrio = false;
+      const visto = () => { abrio = true; };
+      window.addEventListener('beforeprint', visto, { once: true });
+      try { window.print(); } catch { /* treated as not opened */ }
+      boton.disabled = false;
+      if (rotulo) rotulo.textContent = texto;
+      setTimeout(() => {
+        window.removeEventListener('beforeprint', visto);
+        if (!abrio && aviso) aviso.hidden = false;
+      }, 1500);
     });
   });
   document.querySelectorAll<HTMLElement>('[data-sin-javascript]').forEach((e) => { e.hidden = true; });
   // After printing one sheet, the browser's own Print gives all of them again.
   window.addEventListener('afterprint', () => hojas().forEach((h) => h.classList.remove('no-imprimir', 'sola')));
 </script>
+
+<style>
+  .aviso-imprimir:not([hidden]) { display: block; }
+  .aviso-imprimir { max-width: var(--prose); margin: var(--sp-3) 0 0; padding: var(--sp-3); background: var(--white); border-left: 6px solid var(--gold); border-radius: var(--radius-sm); }
+  button[data-imprimir]:disabled { opacity: 0.7; }
+</style>
