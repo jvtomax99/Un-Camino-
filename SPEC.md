@@ -282,7 +282,8 @@ someone taps play.
 
 ### Material para revisión (2026-12-09)
 One page (`/revision/`, `content/revision.md`) that puts every content
-page's text in a single printable document for SOLCA's transplant unit:
+page's text (what is in `content/`, not the buttons and labels in the
+code) in a single printable document for SOLCA's transplant unit:
 a cover with a summary table (page, clinical or not, how many things are
 missing, state), then one section per page with its full text, each
 `[PENDIENTE]` in a box with lines to answer on, and a sign-off strip for a
@@ -296,7 +297,7 @@ scoring checklist, a PDF kept in the repo, a history of changes.
   `[PENDIENTE]` items appear and the counts match; it prints one section
   per sheet on A4 and Letter with JavaScript on and off; a page already
   approved shows "Ya aprobado" instead of the strip. ✅ 2026-12-09 (19
-  sections, 7 pending items, 26 sheets on A4 and 28 on Letter; the
+  sections, 7 pending items, 28 sheets on A4 and 30 on Letter; the
   approved state was tested locally and not kept; the site check counts
   the sections and pending items on every build)
 
@@ -321,7 +322,9 @@ non-clinical, all still `revisado_por_solca: false`:
   description and two short paragraphs. Labels in `src/pages/revision.astro`:
   "Imprimir el documento", "Generado el ...", "páginas", "contenidos por
   completar", "Resumen", "Página", "Clínico", "Falta", "Estado", "Por
-  revisar", "Ya aprobado", "Página N de N", "Falta este contenido",
+  revisar", "Ya aprobado", "Página del sitio N de N", "Descripción corta (en las
+  tarjetas y en la vista previa de WhatsApp)", "Descripción de la
+  imagen", "Imagen", "Enlace", "Falta este contenido",
   "Aprobado", "Aprobado con cambios", "No aprobado", "Revisado por",
   "Fecha", "Observaciones", "Ya aprobado por el equipo de SOLCA.", and the
   note on the glossary ("Las definiciones son del Diccionario de cáncer

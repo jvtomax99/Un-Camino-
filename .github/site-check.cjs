@@ -16,6 +16,8 @@
 //     button; its pictures and music exist.
 //  4. The posters page: one QR code per poster, and the draft line on
 //     every poster whose page is still a draft.
+//  5. The review packet (revision): one section per content page and
+//     every [PENDIENTE] of content/ shown in it.
 //  Every published file (pictures, music, everything) is under 300 KB,
 //  except Richard's home-page video (under 10 MB, preload="none").
 // The site is served from a subfolder like GitHub Pages does (BASE, default
@@ -125,8 +127,10 @@ for (const [urlPath, info] of pages) {
     const html = fs.readFileSync(f, 'utf8');
     const fichas = (html.match(/<article class="ficha"/g) || []).length;
     if (fichas !== pages.size - 1) problems.push(`revision: ${fichas} sections, expected ${pages.size - 1} (one per content page)`);
-    const pendientes = [...pages.values()].reduce((n, v) => n + fs.readFileSync(v.file, 'utf8').split('[PENDIENTE').length - 1, 0);
-    const mostrados = (html.match(/class="pendiente"/g) || []).length;
+    // Notes for Richard in a file's header (lines starting with #) are not content.
+    const sinNotas = (t) => t.replace(/^---\n[\s\S]*?\n---/, (c) => c.replace(/^\s*#.*$/gm, ''));
+    const pendientes = [...pages.values()].reduce((n, v) => n + sinNotas(fs.readFileSync(v.file, 'utf8')).split('[PENDIENTE').length - 1, 0);
+    const mostrados = html.split('[PENDIENTE').length - 1;
     if (mostrados !== pendientes) problems.push(`revision: shows ${mostrados} pending items, but content/ has ${pendientes}`);
   }
 }
