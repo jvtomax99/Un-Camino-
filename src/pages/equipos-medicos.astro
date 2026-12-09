@@ -18,6 +18,13 @@ const id = idYoutube(p.data.video_youtube_id);
         <VideoYoutube id={id} poster={imagen('/img/portada.webp')!} titulo="Un Camino de Esperanza" />
       </>
     )}
-    <p class="mas"><a class="boton boton-secundario" href={ruta('/imprimir')}>Afiches para imprimir</a></p>
+    <p class="mas botones-equipo">
+      <a class="boton boton-principal" href={ruta('/revision')}>Material para revisión</a>
+      <a class="boton boton-secundario" href={ruta('/imprimir')}>Afiches para imprimir</a>
+    </p>
   </PaginaContenido>
 </Base>
+
+<style>
+  .botones-equipo { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+</style>

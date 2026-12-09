@@ -16,6 +16,8 @@
 //     button; its pictures and music exist.
 //  4. The posters page: one QR code per poster, and the draft line on
 //     every poster whose page is still a draft.
+//  5. The review packet (revision): one section per content page and
+//     every [PENDIENTE] of content/ shown in it.
 //  Every published file (pictures, music, everything) is under 300 KB,
 //  except Richard's home-page video (under 10 MB, preload="none").
 // The site is served from a subfolder like GitHub Pages does (BASE, default
@@ -115,6 +117,21 @@ for (const [urlPath, info] of pages) {
     const drafts = [pages.get(BASE), ...[...pages].filter(([p]) => esCharla(p)).map(([, v]) => v)].filter((v) => v && v.revisado === 'false').length;
     const marked = hojas.filter((h) => h.includes(BANNER)).length;
     if (marked !== drafts) problems.push(`imprimir: ${marked} posters carry the draft line, but ${drafts} of their pages are drafts`);
+  }
+}
+// The review packet for SOLCA: one section per content page (all but the
+// packet itself), and every [PENDIENTE] in content/ shown in it.
+{
+  const f = path.join(ROOT, 'revision', 'index.html');
+  if (fs.existsSync(f)) {
+    const html = fs.readFileSync(f, 'utf8');
+    const fichas = (html.match(/<article class="ficha"/g) || []).length;
+    if (fichas !== pages.size - 1) problems.push(`revision: ${fichas} sections, expected ${pages.size - 1} (one per content page)`);
+    // Notes for Richard in a file's header (lines starting with #) are not content.
+    const sinNotas = (t) => t.replace(/^---\n[\s\S]*?\n---/, (c) => c.replace(/^\s*#.*$/gm, ''));
+    const pendientes = [...pages.values()].reduce((n, v) => n + sinNotas(fs.readFileSync(v.file, 'utf8')).split('[PENDIENTE').length - 1, 0);
+    const mostrados = html.split('[PENDIENTE').length - 1;
+    if (mostrados !== pendientes) problems.push(`revision: shows ${mostrados} pending items, but content/ has ${pendientes}`);
   }
 }
 // Calendar files (one per session date, none while sesiones.md is empty):
