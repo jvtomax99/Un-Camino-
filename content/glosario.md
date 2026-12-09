@@ -1,6 +1,8 @@
 ---
 titulo: Palabras que va a escuchar
 descripcion: Palabras del trasplante explicadas por el Instituto Nacional del Cáncer de Estados Unidos.
+imagen: /img/charla-2-hospital.webp
+imagen_alt: Acuarela de una habitación de la unidad de trasplante con un familiar lavándose las manos.
 clinico: true
 revisado_por_solca: false
 # Las definiciones están copiadas palabra por palabra del Diccionario de

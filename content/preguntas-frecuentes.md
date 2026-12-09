@@ -1,6 +1,8 @@
 ---
 titulo: Preguntas frecuentes
 descripcion: Respuestas cortas sobre el programa, las charlas y cómo participar.
+imagen: /img/intro-familia-1.webp
+imagen_alt: Acuarela de una familia, vista de espaldas, saliendo de su casa al amanecer con una maleta pequeña.
 clinico: false
 revisado_por_solca: false
 # Para cambiar una respuesta, cambie el texto después de "respuesta:".
