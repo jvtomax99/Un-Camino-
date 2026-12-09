@@ -81,7 +81,11 @@ its navy title band.
 
 On El camino del paciente each stage's card opens with a painting (named
 per stage in `content/recorrido.md`), so the six stages read as one family's
-story. Contacto and Próximas sesiones have a painting in their title band.
+story. Contacto, Próximas sesiones, Preguntas para su equipo, Preguntas
+frecuentes and Palabras que va a escuchar have a painting in their title
+band; Sobre Richard has the still from his video. Lo que el programa no es
+stays plain on purpose. On Preguntas para su equipo each stage's card takes
+its talk's color (top edge and number), as on the journey page.
 
 ### One color per talk
 

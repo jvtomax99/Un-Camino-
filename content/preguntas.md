@@ -1,6 +1,8 @@
 ---
 titulo: Preguntas para su equipo
 descripcion: Preguntas prácticas para llevar a la cita con el equipo de trasplante, etapa por etapa.
+imagen: /img/charla-1-antes.webp
+imagen_alt: Acuarela de una madre y su hijo preparando la maleta y los documentos en la mesa de la cocina.
 clinico: true
 revisado_por_solca: false
 # Para cambiar una pregunta, cambie el texto después del guion.
