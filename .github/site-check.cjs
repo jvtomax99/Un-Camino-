@@ -117,6 +117,19 @@ for (const [urlPath, info] of pages) {
     if (marked !== drafts) problems.push(`imprimir: ${marked} posters carry the draft line, but ${drafts} of their pages are drafts`);
   }
 }
+// The review packet for SOLCA: one section per content page (all but the
+// packet itself), and every [PENDIENTE] in content/ shown in it.
+{
+  const f = path.join(ROOT, 'revision', 'index.html');
+  if (fs.existsSync(f)) {
+    const html = fs.readFileSync(f, 'utf8');
+    const fichas = (html.match(/<article class="ficha"/g) || []).length;
+    if (fichas !== pages.size - 1) problems.push(`revision: ${fichas} sections, expected ${pages.size - 1} (one per content page)`);
+    const pendientes = [...pages.values()].reduce((n, v) => n + fs.readFileSync(v.file, 'utf8').split('[PENDIENTE').length - 1, 0);
+    const mostrados = (html.match(/class="pendiente"/g) || []).length;
+    if (mostrados !== pendientes) problems.push(`revision: shows ${mostrados} pending items, but content/ has ${pendientes}`);
+  }
+}
 // Calendar files (one per session date, none while sesiones.md is empty):
 // the format phones expect, and an end after the start.
 {

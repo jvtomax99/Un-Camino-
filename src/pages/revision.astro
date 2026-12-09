@@ -1,0 +1,187 @@
+---
+// The review packet for SOLCA (content/revision.md): every content page's
+// text in one printable document, each with a sign-off strip for a pen.
+// It only repeats what is in content/: nothing is written here, nothing is
+// collected (no form, no checkbox that saves), and it never changes
+// revisado_por_solca. Linked from "Para equipos médicos" only.
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PaginaContenido from '../components/PaginaContenido.astro';
+import BotonImprimir from '../components/BotonImprimir.astro';
+import { pagina, charlasOrdenadas } from '../lib/contenido';
+import { htmlDe } from '../lib/html';
+import { ruta } from '../lib/rutas';
+import { imagen } from '../lib/imagenes';
+import Ilustracion from '../components/Ilustracion.astro';
+import { hoyEnGuayaquil, fechaLarga } from '../lib/sesiones';
+
+const p = await pagina('revision');
+const paginas = await getCollection('paginas');
+const charlas = await charlasOrdenadas();
+const de = (id: string) => paginas.find((x) => x.id === id);
+
+// Site order; a content page not named here still appears, at the end.
+const ORDEN = ['inicio', 'programa', 'recorrido', 'charlas', 'CHARLAS', 'preguntas', 'sesiones', 'materiales',
+  'preguntas-frecuentes', 'glosario', 'sobre-richard', 'limites', 'contacto', 'equipos-medicos', 'imprimir'];
+const resto = paginas.filter((x) => x.id !== 'revision' && !ORDEN.includes(x.id));
+const entradas = [
+  ...ORDEN.flatMap((id) => (id === 'CHARLAS' ? charlas : de(id) ? [de(id)!] : [])),
+  ...resto,
+].map((e) => {
+  const esCharla = e.collection === 'charlas';
+  const camino = esCharla ? `/charlas/${(e.data as any).numero}` : e.id === 'inicio' ? '/' : `/${e.id}`;
+  // The page's text with its headings one level down (this page has its own h1).
+  const html = (htmlDe(e) ?? '')
+    .replace(/<(\/?)h3\b/g, '<$1h4').replace(/<(\/?)h2\b/g, '<$1h3').replace(/<(\/?)h1\b/g, '<$1h2')
+    .replace(/<p class="pendiente">([\s\S]*?)<\/p>/g, (_, t) => falta(t));
+  const faltan = ((e.body ?? '') + JSON.stringify(e.data)).split('[PENDIENTE').length - 1;
+  return { e, d: e.data as any, id: esCharla ? `charla-${(e.data as any).numero}` : e.id, camino, html, faltan };
+});
+
+// A [PENDIENTE] item: the request as written, and lines to answer on paper.
+function falta(texto: string) {
+  return `<div class="falta"><p class="falta-rotulo">Falta este contenido</p><p class="pendiente">${texto}</p><div class="renglones" aria-hidden="true"><span></span><span></span><span></span></div></div>`;
+}
+const esFalta = (s: string) => s.trimStart().startsWith('[PENDIENTE');
+const direccion = (camino: string) => new URL(ruta(camino), Astro.site).href.replace(/^https?:\/\//, '');
+const hoy = fechaLarga(new Date(`${hoyEnGuayaquil()}T12:00:00Z`)).replace(/^./, (l) => l.toLowerCase());
+const totalFaltan = entradas.reduce((n, x) => n + x.faltan, 0);
+---
+<Base titulo={p.data.titulo} descripcion={p.data.descripcion} revisado={p.data.revisado_por_solca} clinico={p.data.clinico} noindex>
+  <PaginaContenido entrada={p}>
+    <div class="revision">
+      <p class="solo-pantalla"><BotonImprimir texto="Imprimir el documento" /></p>
+      <p class="generado">Generado el {hoy}. {entradas.length} páginas; {totalFaltan} {totalFaltan === 1 ? 'contenido por completar' : 'contenidos por completar'}.</p>
+
+      <table class="resumen">
+        <caption>Resumen</caption>
+        <thead><tr><th scope="col">Página</th><th scope="col">Clínico</th><th scope="col">Falta</th><th scope="col">Estado</th></tr></thead>
+        <tbody>
+          {entradas.map((x) => (
+            <tr>
+              <th scope="row"><a href={`#rev-${x.id}`}>{x.d.titulo}</a></th>
+              <td>{x.d.clinico ? 'Sí' : 'No'}</td>
+              <td>{x.faltan || ''}</td>
+              <td>{x.d.revisado_por_solca ? 'Ya aprobado' : 'Por revisar'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {entradas.map((x, i) => (
+        <article class="ficha" id={`rev-${x.id}`}>
+          <header class="ficha-cabeza">
+            {x.d.imagen && <Ilustracion src={imagen(x.d.imagen)!} alt={x.d.imagen_alt} clase="ficha-imagen" tamanos="6rem" />}
+            <p class="ficha-numero">Página {i + 1} de {entradas.length}{x.d.clinico && <span class="clinico"> · Clínico</span>}</p>
+            <p class="ficha-direccion">{direccion(x.camino)}</p>
+          </header>
+          <div class="ficha-texto prose" set:html={x.html} />
+
+          {x.d.etapas && (
+            <ol class="lista-rev">
+              {x.d.etapas.map((s: any) => <li><strong>{s.nombre}</strong> ({s.cuando}). {s.texto} <span class="nota">Charla {s.charla}.</span></li>)}
+            </ol>
+          )}
+          {x.d.preguntas && x.d.preguntas.map((g: any) => (
+            <>
+              <h3>{g.etapa}</h3>
+              <ul class="lista-rev">{g.lista.map((q: string) => <li>{q}</li>)}</ul>
+            </>
+          ))}
+          {x.d.materiales && (
+            <ul class="lista-rev">
+              {x.d.materiales.map((m: any) => <li><strong>{m.nombre}.</strong> {m.texto}</li>)}
+            </ul>
+          )}
+          {x.d.faq && x.d.faq.map((f: any) => (
+            <div class="par">
+              <h3>{f.pregunta}</h3>
+              {esFalta(f.respuesta) ? <Fragment set:html={falta(f.respuesta)} /> : <p>{f.respuesta}</p>}
+            </div>
+          ))}
+          {x.d.glosario && (
+            <>
+              <p class="nota">Las definiciones son del Diccionario de cáncer del Instituto Nacional del Cáncer de Estados Unidos, sin cambios. Si prefiere otra explicación, tache la palabra completa.</p>
+              <dl class="glosario-rev">
+                {x.d.glosario.map((w: any) => <div class="par"><dt>{w.termino}</dt><dd>{w.definicion}</dd></div>)}
+              </dl>
+            </>
+          )}
+
+          {x.d.revisado_por_solca ? (
+            <p class="firma ya">Ya aprobado por el equipo de SOLCA.</p>
+          ) : (
+            <div class="firma">
+              <ul class="opciones">
+                <li><span class="casilla" aria-hidden="true"></span>Aprobado</li>
+                <li><span class="casilla" aria-hidden="true"></span>Aprobado con cambios</li>
+                <li><span class="casilla" aria-hidden="true"></span>No aprobado</li>
+              </ul>
+              <p class="linea"><span>Revisado por</span><i aria-hidden="true"></i></p>
+              <p class="linea"><span>Fecha</span><i aria-hidden="true"></i></p>
+              <p class="linea alta"><span>Observaciones</span><i aria-hidden="true"></i></p>
+              <div class="renglones" aria-hidden="true"><span></span><span></span></div>
+            </div>
+          )}
+        </article>
+      ))}
+    </div>
+  </PaginaContenido>
+</Base>
+
+<style is:global>
+  .revision { max-width: var(--prose); }
+  .revision .generado { color: var(--ink-soft); font-size: var(--fs-small); }
+  .revision .resumen { width: 100%; border-collapse: collapse; margin: var(--sp-4) 0 var(--sp-6); background: var(--white); border-radius: var(--radius-sm); font-size: var(--fs-small); }
+  .revision .resumen caption { text-align: left; font-family: var(--font-heading); font-size: var(--fs-h3); font-weight: var(--fw-heading); padding-bottom: var(--sp-2); }
+  .revision .resumen th, .revision .resumen td { text-align: left; padding: var(--sp-2); border-bottom: 1px solid var(--line); vertical-align: top; }
+  .revision .resumen thead th { color: var(--ink-soft); }
+  .revision .resumen tbody th { font-weight: 600; }
+  .revision .resumen tbody th a { display: inline-flex; align-items: center; min-height: var(--tap); }
+
+  .ficha { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--sp-4); margin-bottom: var(--sp-5); scroll-margin-top: var(--sp-4); }
+  .ficha-cabeza { border-bottom: 2px solid var(--navy); margin-bottom: var(--sp-4); padding-bottom: var(--sp-2); }
+  .ficha-cabeza { display: flow-root; }
+  .ficha-cabeza p { margin: 0; font-size: var(--fs-small); }
+  .ficha-imagen { float: right; width: 6rem; margin: 0 0 var(--sp-2) var(--sp-3); }
+  .ficha-imagen img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); mix-blend-mode: normal; }
+  .ficha-numero { font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .ficha-direccion { color: var(--ink-soft); overflow-wrap: anywhere; }
+  .ficha h2 { font-size: var(--fs-h2); margin: 0 0 var(--sp-3); }
+  .ficha h3 { font-size: var(--fs-h3); margin: var(--sp-4) 0 var(--sp-2); }
+  .ficha h4 { font-size: 1.125rem; margin: var(--sp-3) 0 var(--sp-2); }
+  .ficha .lista-rev { padding-left: 1.3em; }
+  .ficha .lista-rev li { margin-bottom: var(--sp-2); }
+  .ficha .nota { color: var(--ink-soft); font-size: var(--fs-small); }
+  .ficha .glosario-rev { margin: 0; }
+  .ficha .glosario-rev dt { font-weight: 700; margin-top: var(--sp-3); }
+  .ficha .glosario-rev dd { margin: 0; }
+
+  .falta { border: 2px dashed var(--coral); border-radius: var(--radius-sm); padding: var(--sp-3); margin: var(--sp-3) 0; }
+  .falta-rotulo { margin: 0 0 var(--sp-1); font-size: var(--fs-small); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .falta .pendiente { border: 0; padding: 0; margin: 0; background: none; }
+  .renglones span { display: block; height: 2.1rem; border-bottom: 1px solid var(--ink-soft); }
+
+  .firma { margin-top: var(--sp-5); padding-top: var(--sp-3); border-top: 2px solid var(--navy); }
+  .firma.ya { font-weight: 700; }
+  .firma .opciones { list-style: none; margin: 0 0 var(--sp-3); padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); font-weight: 700; }
+  .firma .opciones li { display: flex; align-items: center; gap: var(--sp-2); }
+  .casilla { width: 1.2rem; height: 1.2rem; border: 2px solid var(--navy); border-radius: 4px; flex: none; }
+  .firma .linea { display: flex; align-items: flex-end; gap: var(--sp-2); margin: 0; height: 2.4rem; font-size: var(--fs-small); font-weight: 700; }
+  .firma .linea i { flex: 1; border-bottom: 1px solid var(--ink-soft); }
+
+  @media print {
+    .revision { max-width: none; }
+    .revision .pendiente { display: block !important; }
+    .revision .resumen { font-size: 10pt; }
+    .revision .resumen tbody th a { min-height: 0; }
+    .ficha { box-shadow: none; border-radius: 0; padding: 0; margin: 0; break-before: page; font-size: 11pt; }
+    .ficha p, .ficha li, .ficha dd, .ficha dt { font-size: 11.5pt; line-height: 1.45; }
+    .ficha .ficha-cabeza p, .ficha .nota, .ficha .falta-rotulo, .firma .linea { font-size: 9.5pt; }
+    .ficha-imagen { width: 26mm; }
+    .ficha h2 { font-size: 17pt; }
+    .ficha h3 { font-size: 13pt; break-after: avoid; }
+    .falta, .firma, .par, .ficha li { break-inside: avoid; }
+    .falta { border-color: #000; }
+  }
+</style>

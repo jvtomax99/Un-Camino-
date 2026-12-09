@@ -89,6 +89,16 @@ charla y les pone su código QR. No hay nada que editar ahí, salvo el texto
 de arriba, en `content/imprimir.md`. Mientras una charla diga
 `revisado_por_solca: false`, su afiche sale con el aviso de "Borrador".
 
+## El documento para que SOLCA revise
+
+En la página "Para equipos médicos" hay un botón, "Material para
+revisión". Abre un solo documento con todo el texto del sitio, página por
+página, con un espacio para que SOLCA marque "Aprobado", firme y anote
+cambios. Se arma solo con los archivos de `content/`: cuando usted cambia
+un texto, el documento cambia también. Para llevarlo en papel, toque
+"Imprimir el documento". Las dos frases de su portada están en
+`content/revision.md`.
+
 ## Cuando SOLCA apruebe una página
 
 Arriba del archivo, cambie `revisado_por_solca: false` por

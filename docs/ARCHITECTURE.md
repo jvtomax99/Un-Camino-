@@ -59,6 +59,9 @@ in `content/`; the code in `src/` turns each file into a page.
   stage, from the `preguntas` list in `preguntas.md`; prints with room to
   write), `imprimir` (posters with a QR code for the site and each talk,
   made at build time with the `qrcode` package; one sheet each on paper),
+  `revision` (the review packet for SOLCA: every content page's text in
+  one printable document with a sign-off strip per page; its own styles
+  inside; linked from `equipos-medicos` only),
   `calendario/[sesion].ics.ts` (one calendar file per session), `404` (no
   canonical link: Pages shows it at any missing address), `sitemap.xml.ts`;
   `charlas/index.astro` (cards) and `charlas/[numero].astro` (one page per
